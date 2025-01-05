@@ -75,14 +75,13 @@ static int power_smart_decode(r_device *decoder, bitbuffer_t *bitbuffer)
             char const *const control[] = {"Unknown", "Down", "Up", "Stop"};
 
             /* clang-format off */
-            data_t *data = data_make(
-                    "model",    "",         DATA_STRING, "PowerSmart-Remote",
-                    "id",       "",         DATA_FORMAT, "%06x", DATA_INT, id,
-                    "channel",  "Channel",  DATA_INT,    channel,
-                    "button",   "Button",   DATA_INT,    button,
-                    "control",  "Control",  DATA_STRING, control[button],
-                    "mic",      "Integrity", DATA_STRING, "CHECKSUM",
-                    NULL);
+            data_t *data = data_new();
+            data_str(data, "model",    "",         NULL,         "PowerSmart-Remote");
+            data_int(data, "id",       "",         "%06x",       id);
+            data_int(data, "channel",  "Channel",  NULL,         channel);
+            data_int(data, "button",   "Button",   NULL,         button);
+            data_str(data, "control",  "Control",  NULL,         control[button]);
+            data_str(data, "mic",      "Integrity", NULL,         "CHECKSUM");
             /* clang-format on */
 
             decoder_output_data(decoder, data);

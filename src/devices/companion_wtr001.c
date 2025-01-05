@@ -115,11 +115,10 @@ static int companion_wtr001_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     temperature = (temp_whole_raw + (temp_tenth_raw * 0.1f)) - 41.0f;
 
     /* clang-format off */
-    data = data_make(
-            "model",         "",            DATA_STRING, "Companion-WTR001",
-            "temperature_C", "Temperature", DATA_FORMAT, "%.1f C", DATA_DOUBLE, temperature,
-            "mic",           "Integrity",   DATA_STRING, "PARITY",
-            NULL);
+    data = data_new();
+    data_str(data, "model",         "",            NULL,         "Companion-WTR001");
+    data_dbl(data, "temperature_C", "Temperature", "%.1f C",     temperature);
+    data_str(data, "mic",           "Integrity",   NULL,         "PARITY");
     /* clang-format on */
 
     decoder_output_data(decoder, data);

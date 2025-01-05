@@ -498,17 +498,20 @@ static int secplus_v2_callback(r_device *decoder, bitbuffer_t *bitbuffer)
 
     /* clang-format off */
     data_t *data;
-    data = data_make(
-            "model",       "Model",    DATA_STRING, "Secplus-v2",
-            "id",          "",       DATA_INT, (fixed_total & 0xffffffff),
-            "button_id",   "Button-ID",    DATA_INT,    (fixed_total >> 32),
-            "remote_id",   "Remote-ID",    DATA_INT,    (fixed_total & 0xffffffff),
+    data = data_new();
+    data_str(data, "model",       "Model",    NULL,         "Secplus-v2");
+    data_int(data, "id",          "",       NULL,         (fixed_total & 0xffffffff));
+    data_int(data, "button_id",   "Button-ID",    NULL,         (fixed_total >> 32));
+    data_int(data, "remote_id",   "Remote-ID",    NULL,         (fixed_total & 0xffffffff));
             // "fixed",       "",    DATA_INT,    fixed_total,
-            "fixed",       "Fixed_Code",    DATA_STRING,    fixed_str,
-            "rolling",     "Rolling_Code",    DATA_STRING,    rolling_str,
-            "pin",         "PIN",    DATA_COND, is_pin, DATA_STRING, pin_str,
-            "data",        "Data",    DATA_COND, is_pin, DATA_STRING, bytes_str,
-            NULL);
+    data_str(data, "fixed",       "Fixed_Code",    NULL,         fixed_str);
+    data_str(data, "rolling",     "Rolling_Code",    NULL,         rolling_str);
+    if (is_pin) {
+        data_str(data, "pin",         "PIN",    NULL,         pin_str);
+    }
+    if (is_pin) {
+        data_str(data, "data",        "Data",    NULL,         bytes_str);
+    }
     /* clang-format on */
 
     decoder_output_data(decoder, data);

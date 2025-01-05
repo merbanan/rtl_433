@@ -73,13 +73,12 @@ static int ecowitt_lds01_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     snprintf(flags_str, sizeof(flags_str), "%04x", flags);
 
     /* clang-format off */
-    data_t *data = data_make(
-            "model",        "",             DATA_STRING, "Ecowitt-LDS01",
-            "id",           "ID",           DATA_STRING, id_str,
-            "distance_mm",  "Distance",     DATA_FORMAT, "%d mm", DATA_INT, distance_mm,
-            "flags",        "Flags",        DATA_STRING, flags_str,
-            "mic",          "Integrity",    DATA_STRING, "CRC",
-            NULL);
+    data_t *data = data_new();
+    data_str(data, "model",        "",             NULL,         "Ecowitt-LDS01");
+    data_str(data, "id",           "ID",           NULL,         id_str);
+    data_int(data, "distance_mm",  "Distance",     "%d mm",      distance_mm);
+    data_str(data, "flags",        "Flags",        NULL,         flags_str);
+    data_str(data, "mic",          "Integrity",    NULL,         "CRC");
     /* clang-format on */
 
     decoder_output_data(decoder, data);

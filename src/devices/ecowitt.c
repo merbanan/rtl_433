@@ -88,13 +88,12 @@ static int ecowitt_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     }
 
     /* clang-format off */
-    data_t *data = data_make(
-            "model",         "",            DATA_STRING, "Ecowitt-WH53",
-            "id",            "Id",          DATA_INT,    sensor_id,
-            "channel",       "Channel",     DATA_INT,    channel,
-            "temperature_C", "Temperature", DATA_FORMAT, "%.1f C", DATA_DOUBLE, temp_c,
-            "mic",           "Integrity",   DATA_STRING, "CRC",
-            NULL);
+    data_t *data = data_new();
+    data_str(data, "model",         "",            NULL,         "Ecowitt-WH53");
+    data_int(data, "id",            "Id",          NULL,         sensor_id);
+    data_int(data, "channel",       "Channel",     NULL,         channel);
+    data_dbl(data, "temperature_C", "Temperature", "%.1f C",     temp_c);
+    data_str(data, "mic",           "Integrity",   NULL,         "CRC");
     /* clang-format on */
 
     decoder_output_data(decoder, data);

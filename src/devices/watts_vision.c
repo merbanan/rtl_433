@@ -229,12 +229,11 @@ static int watts_vision_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     char const *msg_type = (length == WATTS_VISION_TYPE_SHORT) ? "command" : "status";
 
     /* clang-format off */
-    data_t *data = data_make(
-            "model",    "",            DATA_STRING, "Watts-Vision",
-            "id",       "",            DATA_STRING, id_str,
-            "dest",     "",            DATA_STRING, dest_str,
-            "msg_type", "",            DATA_STRING, msg_type,
-            NULL);
+    data_t *data = data_new();
+    data_str(data, "model",    "",            NULL,         "Watts-Vision");
+    data_str(data, "id",       "",            NULL,         id_str);
+    data_str(data, "dest",     "",            NULL,         dest_str);
+    data_str(data, "msg_type", "",            NULL,         msg_type);
     /* clang-format on */
 
     // Walk the record stream generically: value length is encoded in

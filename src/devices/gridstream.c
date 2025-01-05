@@ -182,13 +182,12 @@ static int gridstream_decode(r_device *decoder, bitbuffer_t *bitbuffer)
            below. Surface it flagged as encrypted rather than dropping it. */
         if (subtype == 0xD2 && ci == 0x52) {
             /* clang-format off */
-            data = data_make(
-                    "model",        "",             DATA_STRING,    "LandisGyr-GS",
-                    "subtype",      "",             DATA_INT,       subtype,
-                    "protoversion", "",             DATA_INT,       protocol_version,
-                    "ci",           "CI",           DATA_INT,       ci,
-                    "encrypted",    "Encrypted",    DATA_INT,       1,
-                    NULL);
+            data = data_new();
+            data_str(data, "model",        "",             NULL,         "LandisGyr-GS");
+            data_int(data, "subtype",      "",             NULL,         subtype);
+            data_int(data, "protoversion", "",             NULL,         protocol_version);
+            data_int(data, "ci",           "CI",           NULL,         ci);
+            data_int(data, "encrypted",    "Encrypted",    NULL,         1);
             /* clang-format on */
             decoder_output_data(decoder, data);
             return 1;
@@ -233,22 +232,33 @@ static int gridstream_decode(r_device *decoder, bitbuffer_t *bitbuffer)
         }
 
         /* clang-format off */
-        data = data_make(
-                "model",        "",                     DATA_STRING,    "LandisGyr-GS",
-                "networkID",    "Network ID",           DATA_STRING,    found_crc,
-                "location",     "Location",             DATA_STRING,    known_crc_init[crcidx].location,
-                "provider",     "Provider",             DATA_STRING,    known_crc_init[crcidx].provider,
-                "subtype",      "",                     DATA_INT,       subtype,
-                "protoversion", "",                     DATA_INT,       protocol_version,
-                "ci",           "CI",                   DATA_INT,       ci,
-                "mic",          "Integrity",            DATA_STRING,    "CRC",
-                "id",           "Source Meter ID",      DATA_COND,      subtype != 0xD2, DATA_STRING, srcaddress_str,
-                "wanaddress",   "Source Meter WAN ID",  DATA_COND,      srcwanaddress == 1, DATA_STRING, srcwanaddress_str,
-                "destaddress",  "Target Meter WAN ID",  DATA_COND,      subtype == 0x55, DATA_STRING, destwanaddress_str,
-                "destaddress",  "Target Meter ID",      DATA_COND,      subtype == 0xD5, DATA_STRING, destaddress_str,
-                "timestamp",    "Timestamp",            DATA_COND,      subtype == 0xD5 && stream_len == 0x47, DATA_INT, clock,
-                "uptime",       "Uptime",               DATA_COND,      uptime > 0, DATA_INT, uptime,
-                NULL);
+        data = data_new();
+        data_str(data, "model",        "",                     NULL,         "LandisGyr-GS");
+        data_str(data, "networkID",    "Network ID",           NULL,         found_crc);
+        data_str(data, "location",     "Location",             NULL,         known_crc_init[crcidx].location);
+        data_str(data, "provider",     "Provider",             NULL,         known_crc_init[crcidx].provider);
+        data_int(data, "subtype",      "",                     NULL,         subtype);
+        data_int(data, "protoversion", "",                     NULL,         protocol_version);
+        data_int(data, "ci",           "CI",                   NULL,         ci);
+        data_str(data, "mic",          "Integrity",            NULL,         "CRC");
+        if (subtype != 0xD2) {
+            data_str(data, "id",           "Source Meter ID",      NULL,         srcaddress_str);
+        }
+        if (srcwanaddress == 1) {
+            data_str(data, "wanaddress",   "Source Meter WAN ID",  NULL,         srcwanaddress_str);
+        }
+        if (subtype == 0x55) {
+            data_str(data, "destaddress",  "Target Meter WAN ID",  NULL,         destwanaddress_str);
+        }
+        if (subtype == 0xD5) {
+            data_str(data, "destaddress",  "Target Meter ID",      NULL,         destaddress_str);
+        }
+        if (subtype == 0xD5 && stream_len == 0x47) {
+            data_int(data, "timestamp",    "Timestamp",            NULL,         clock);
+        }
+        if (uptime > 0) {
+            data_int(data, "uptime",       "Uptime",               NULL,         uptime);
+        }
         /* clang-format on */
 
         decoder_output_data(decoder, data);

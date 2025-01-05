@@ -144,13 +144,12 @@ static int oregon_scientific_wmr500_decode(r_device *decoder, bitbuffer_t *bitbu
     float temperature_C = ((float)b[14] - 169.0f) * 0.7f;
 
     /* clang-format off */
-    data_t *data = data_make(
-            "model",         "",             DATA_STRING, "Oregon-WMR500",
-            "id",            "",             DATA_FORMAT, "%04x", DATA_INT, device_id,
-            "temperature_C", "Temperature",  DATA_FORMAT, "%.1f C", DATA_DOUBLE, (double)temperature_C,
-            "humidity",      "Humidity",     DATA_FORMAT, "%u %%", DATA_INT, humidity,
-            "mic",           "Integrity",    DATA_STRING, "CRC",
-            NULL);
+    data_t *data = data_new();
+    data_str(data, "model",         "",             NULL,         "Oregon-WMR500");
+    data_int(data, "id",            "",             "%04x",       device_id);
+    data_dbl(data, "temperature_C", "Temperature",  "%.1f C",     (double)temperature_C);
+    data_int(data, "humidity",      "Humidity",     "%u %%",      humidity);
+    data_str(data, "mic",           "Integrity",    NULL,         "CRC");
     /* clang-format on */
 
     decoder_output_data(decoder, data);

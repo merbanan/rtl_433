@@ -60,18 +60,17 @@ static int cotech_36_9231_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     float const wind_max_m_s = gust * 0.1f;
 
     /* clang-format off */
-    data_t *data = data_make(
-            "model",            "",                 DATA_STRING, "Cotech-369231",
-            "id",               "ID",               DATA_INT,    id,
-            "battery_ok",       "Battery",          DATA_INT,    !battery_low,
-            "temperature_F",    "Temperature",      DATA_FORMAT, "%.1f F", DATA_DOUBLE, (double)temp_f,
-            "humidity",         "Humidity",         DATA_FORMAT, "%u %%", DATA_INT, humidity,
-            "rain_mm",          "Rain",             DATA_FORMAT, "%.1f mm", DATA_DOUBLE, (double)rain_mm,
-            "wind_dir_deg",     "Wind direction",   DATA_INT,    wind_dir,
-            "wind_avg_m_s",     "Wind",             DATA_FORMAT, "%.1f m/s", DATA_DOUBLE, (double)wind_avg_m_s,
-            "wind_max_m_s",     "Gust",             DATA_FORMAT, "%.1f m/s", DATA_DOUBLE, (double)wind_max_m_s,
-            "mic",              "Integrity",        DATA_STRING, "CRC",
-            NULL);
+    data_t *data = data_new();
+    data_str(data, "model",            "",                 NULL,         "Cotech-369231");
+    data_int(data, "id",               "ID",               NULL,         id);
+    data_int(data, "battery_ok",       "Battery",          NULL,         !battery_low);
+    data_dbl(data, "temperature_F",    "Temperature",      "%.1f F",     (double)temp_f);
+    data_int(data, "humidity",         "Humidity",         "%u %%",      humidity);
+    data_dbl(data, "rain_mm",          "Rain",             "%.1f mm",    (double)rain_mm);
+    data_int(data, "wind_dir_deg",     "Wind direction",   NULL,         wind_dir);
+    data_dbl(data, "wind_avg_m_s",     "Wind",             "%.1f m/s",   (double)wind_avg_m_s);
+    data_dbl(data, "wind_max_m_s",     "Gust",             "%.1f m/s",   (double)wind_max_m_s);
+    data_str(data, "mic",              "Integrity",        NULL,         "CRC");
     /* clang-format on */
 
     decoder_output_data(decoder, data);

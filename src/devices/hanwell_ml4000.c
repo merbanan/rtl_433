@@ -82,13 +82,12 @@ static int hanwell_ml4000_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     int temperature_raw = (b[2] << 4) | (b[3] & 0x0f);
 
     /* clang-format off */
-    data_t *data = data_make(
-            "model",              "",                 DATA_STRING, "Hanwell-ML4000",
-            "id",                 "",                 DATA_INT,    id,
-            "temperature_raw",    "Temperature Raw",  DATA_INT,    temperature_raw,
-            "humidity_raw",       "Humidity Raw",     DATA_INT,    humidity_raw,
-            "mic",                "Integrity",        DATA_STRING, "CHECKSUM",
-            NULL);
+    data_t *data = data_new();
+    data_str(data, "model",              "",                 NULL,         "Hanwell-ML4000");
+    data_int(data, "id",                 "",                 NULL,         id);
+    data_int(data, "temperature_raw",    "Temperature Raw",  NULL,         temperature_raw);
+    data_int(data, "humidity_raw",       "Humidity Raw",     NULL,         humidity_raw);
+    data_str(data, "mic",                "Integrity",        NULL,         "CHECKSUM");
     /* clang-format on */
 
     decoder_output_data(decoder, data);

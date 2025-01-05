@@ -83,18 +83,19 @@ static int tpms_truck_decode(r_device *decoder, bitbuffer_t *bitbuffer, unsigned
     snprintf(id_str, sizeof(id_str), "%08x", id);
 
     /* clang-format off */
-    data_t *data = data_make(
-            "model",          "",               DATA_STRING, "Truck",
-            "type",           "",               DATA_STRING, "TPMS",
-            "id",             "",               DATA_STRING, id_str,
-            "wheel",          "",               DATA_INT,    wheel,
-            "pressure_kPa",   "Pressure",       DATA_FORMAT, "%.0f kPa",     DATA_DOUBLE, (float)pressure,
-            "temperature_C",  "Temperature",    DATA_FORMAT, "%.0f C",       DATA_DOUBLE, (float)temperature,
-            "pressure_alert", "Pressure Alert", DATA_COND,   pressure_alert, DATA_INT,    pressure_alert,
-            "battery_ok",     "Battery Ok",     DATA_INT,    battery_ok,
-            "flags",          "Flag?",          DATA_FORMAT, "%x",           DATA_INT,    flags,
-            "mic",            "Integrity",      DATA_STRING, "CHECKSUM",
-            NULL);
+    data_t *data = data_new();
+    data_str(data, "model",          "",               NULL,         "Truck");
+    data_str(data, "type",           "",               NULL,         "TPMS");
+    data_str(data, "id",             "",               NULL,         id_str);
+    data_int(data, "wheel",          "",               NULL,         wheel);
+    data_dbl(data, "pressure_kPa",   "Pressure",       "%.0f kPa",   (float)pressure);
+    data_dbl(data, "temperature_C",  "Temperature",    "%.0f C",     (float)temperature);
+    if (pressure_alert) {
+        data_int(data, "pressure_alert", "Pressure Alert", NULL,         pressure_alert);
+    }
+    data_int(data, "battery_ok",     "Battery Ok",     NULL,         battery_ok);
+    data_int(data, "flags",          "Flag?",          "%x",         flags);
+    data_str(data, "mic",            "Integrity",      NULL,         "CHECKSUM");
     /* clang-format on */
 
     decoder_output_data(decoder, data);

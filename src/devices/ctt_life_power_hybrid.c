@@ -108,12 +108,11 @@ static int ctt_decode(r_device *decoder, bitbuffer_t *bitbuffer)
                 byte_in_motus_code(payload[3]);
 
         /* clang-format off */
-        data_t *data = data_make(
-            "model",       "",                        DATA_STRING, "CTT-Tag",
-            "id",          "Tag ID",                  DATA_FORMAT, "0x%08X", DATA_INT, id,
-            "valid_motus", "Valid Motus tag",         DATA_INT, motus_tag,
-            "mic",         "Integrity",               DATA_STRING, "CRC",
-            NULL);
+        data_t *data = data_new();
+        data_str(data, "model",       "",                        NULL,         "CTT-Tag");
+        data_int(data, "id",          "Tag ID",                  "0x%08X",     id);
+        data_int(data, "valid_motus", "Valid Motus tag",         NULL,         motus_tag);
+        data_str(data, "mic",         "Integrity",               NULL,         "CRC");
         /* clang-format on */
 
         decoder_output_data(decoder, data);

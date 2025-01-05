@@ -97,17 +97,16 @@ static int kingheight_5107_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     }
 
     /* clang-format off */
-    data_t *data = data_make(
-            "model",            "",                 DATA_STRING, "KingHeight-5107",
-            "id",               "",                 DATA_FORMAT, "%06x",     DATA_INT,    id,
-            "temperature_C",    "Temperature",      DATA_FORMAT, "%.1f C",   DATA_DOUBLE, temp_c,
-            "humidity",         "Humidity",         DATA_FORMAT, "%d %%",    DATA_INT,    humidity,
-            "wind_avg_m_s",     "Wind avg speed",   DATA_FORMAT, "%.1f m/s", DATA_DOUBLE, wind_avg,
-            "wind_max_m_s",     "Wind max speed",   DATA_FORMAT, "%.1f m/s", DATA_DOUBLE, wind_max,
-            "wind_dir_deg",     "Wind direction",   DATA_FORMAT, "%.1f",     DATA_DOUBLE, wind_dir,
-            "rain_mm",          "Total rain",       DATA_FORMAT, "%.2f mm",  DATA_DOUBLE, rain_mm,
-            "mic",              "Integrity",        DATA_STRING, "CHECKSUM",
-            NULL);
+    data_t *data = data_new();
+    data_str(data, "model",            "",                 NULL,         "KingHeight-5107");
+    data_int(data, "id",               "",                 "%06x",       id);
+    data_dbl(data, "temperature_C",    "Temperature",      "%.1f C",     temp_c);
+    data_int(data, "humidity",         "Humidity",         "%d %%",      humidity);
+    data_dbl(data, "wind_avg_m_s",     "Wind avg speed",   "%.1f m/s",   wind_avg);
+    data_dbl(data, "wind_max_m_s",     "Wind max speed",   "%.1f m/s",   wind_max);
+    data_dbl(data, "wind_dir_deg",     "Wind direction",   "%.1f",       wind_dir);
+    data_dbl(data, "rain_mm",          "Total rain",       "%.2f mm",    rain_mm);
+    data_str(data, "mic",              "Integrity",        NULL,         "CHECKSUM");
     /* clang-format on */
 
     decoder_output_data(decoder, data);

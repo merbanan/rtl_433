@@ -107,17 +107,16 @@ static int tpms_gm_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     int battery_ok = !((flags >> 5) & 1);
 
     /* clang-format off */
-    data_t *data = data_make(
-        "model",           "",            DATA_STRING,  "GM-Aftermarket",
-        "type",            "",            DATA_STRING,  "TPMS",
-        "id",              "",            DATA_INT,     sensor_id,
-        "flags",           "",            DATA_INT,     flags,
-        "learn_mode",      "",            DATA_INT,     learn_mode,
-        "battery_ok",      "",            DATA_INT,     battery_ok,
-        "pressure_kPa",    "",            DATA_DOUBLE,  pressure_kpa,
-        "temperature_C",   "",            DATA_FORMAT, "%.0f C", DATA_DOUBLE,  temperature_c,
-        "mic",             "Integrity",   DATA_STRING,  "CHECKSUM",
-        NULL);
+    data_t *data = data_new();
+    data_str(data, "model",           "",            NULL,         "GM-Aftermarket");
+    data_str(data, "type",            "",            NULL,         "TPMS");
+    data_int(data, "id",              "",            NULL,         sensor_id);
+    data_int(data, "flags",           "",            NULL,         flags);
+    data_int(data, "learn_mode",      "",            NULL,         learn_mode);
+    data_int(data, "battery_ok",      "",            NULL,         battery_ok);
+    data_dbl(data, "pressure_kPa",    "",            NULL,         pressure_kpa);
+    data_dbl(data, "temperature_C",   "",            "%.0f C",     temperature_c);
+    data_str(data, "mic",             "Integrity",   NULL,         "CHECKSUM");
 
     /* clang-format on */
 

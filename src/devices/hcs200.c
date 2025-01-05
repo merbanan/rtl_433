@@ -110,17 +110,20 @@ static int hcs200_callback(r_device *decoder, bitbuffer_t *bitbuffer)
     snprintf(serial_str, sizeof(serial_str), "%07X", serial);
 
     /* clang-format off */
-    data_t *data = data_make(
-            "model",            "",             DATA_STRING,    "Microchip-HCS200",
-            "id",               "",             DATA_STRING,    serial_str,
-            "battery_ok",       "Battery",      DATA_INT,       !battery_low,
-            "button",           "Button",       DATA_INT,       btn_num,
-            "learn",            "Learn mode",   DATA_INT,       learn,
-            "repeat",           "Repeat",       DATA_INT,       repeat,
-            "encrypted",        "",             DATA_STRING,    encrypted_str,
-            "subtype",          "Type",         DATA_COND, *subtype,     DATA_STRING, subtype,
-            "counter",          "Counter",      DATA_COND, counter >= 0, DATA_INT,    counter,
-            NULL);
+    data_t *data = data_new();
+    data_str(data, "model",            "",             NULL,         "Microchip-HCS200");
+    data_str(data, "id",               "",             NULL,         serial_str);
+    data_int(data, "battery_ok",       "Battery",      NULL,         !battery_low);
+    data_int(data, "button",           "Button",       NULL,         btn_num);
+    data_int(data, "learn",            "Learn mode",   NULL,         learn);
+    data_int(data, "repeat",           "Repeat",       NULL,         repeat);
+    data_str(data, "encrypted",        "",             NULL,         encrypted_str);
+    if (*subtype) {
+        data_str(data, "subtype",          "Type",         NULL,         subtype);
+    }
+    if (counter >= 0) {
+        data_int(data, "counter",          "Counter",      NULL,         counter);
+    }
     /* clang-format on */
 
     decoder_output_data(decoder, data);
@@ -173,13 +176,12 @@ static int jarolift_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     snprintf(serial_str, sizeof(serial_str), "%07X", serial);
 
     /* clang-format off */
-    data_t *data = data_make(
-            "model",            "",             DATA_STRING,    "Jarolift-Remote",
-            "id",               "",             DATA_STRING,    serial_str,
-            "button",           "Button",       DATA_INT,       button,
-            "group",            "Group",        DATA_INT,       group,
-            "encrypted",        "",             DATA_STRING,    encrypted_str,
-            NULL);
+    data_t *data = data_new();
+    data_str(data, "model",            "",             NULL,         "Jarolift-Remote");
+    data_str(data, "id",               "",             NULL,         serial_str);
+    data_int(data, "button",           "Button",       NULL,         button);
+    data_int(data, "group",            "Group",        NULL,         group);
+    data_str(data, "encrypted",        "",             NULL,         encrypted_str);
     /* clang-format on */
 
     decoder_output_data(decoder, data);

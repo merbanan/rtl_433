@@ -608,19 +608,18 @@ static int arad_mm_dialog3g_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     snprintf(sernoout, sizeof(sernoout), "%08u-%02x", (unsigned)serno, (unsigned)sn_sufx);
 
     /* clang-format off */
-    data_t *data = data_make(
-            "model",       "",              DATA_STRING, "AradMsMeter-Dialog3G",
-            "id",          "Serial No",     DATA_STRING, sernoout,
-            "uid",         "UID",           DATA_STRING, uid_str,
-            "leaking",     "Leaking",       DATA_INT, leaking,
-            "flags1",      "Flags 1",       DATA_FORMAT, "%02x", DATA_INT, flags1,
-            "gear",        "Gear",          DATA_DOUBLE, (double)scale,
-            "volume",      "Volume",        DATA_DOUBLE, volume,
-            "unit",        "Unit",          DATA_STRING, arad_unit_str(unit),
-            "flags2",      "Flags 2",       DATA_FORMAT, "%02x", DATA_INT, flags2,
-            "corrections", "Corrections",   DATA_INT, corrections,
-            "mic",         "Integrity",     DATA_STRING, "CHECKSUM",
-            NULL);
+    data_t *data = data_new();
+    data_str(data, "model",       "",              NULL,         "AradMsMeter-Dialog3G");
+    data_str(data, "id",          "Serial No",     NULL,         sernoout);
+    data_str(data, "uid",         "UID",           NULL,         uid_str);
+    data_int(data, "leaking",     "Leaking",       NULL,         leaking);
+    data_int(data, "flags1",      "Flags 1",       "%02x",       flags1);
+    data_dbl(data, "gear",        "Gear",          NULL,         (double)scale);
+    data_dbl(data, "volume",      "Volume",        NULL,         volume);
+    data_str(data, "unit",        "Unit",          NULL,         arad_unit_str(unit));
+    data_int(data, "flags2",      "Flags 2",       "%02x",       flags2);
+    data_int(data, "corrections", "Corrections",   NULL,         corrections);
+    data_str(data, "mic",         "Integrity",     NULL,         "CHECKSUM");
     /* clang-format on */
 
     decoder_output_data(decoder, data);

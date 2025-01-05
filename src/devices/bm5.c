@@ -127,18 +127,17 @@ static int bm5_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     }
 
     /* clang-format off */
-    data = data_make(
-            "model",            "",                       DATA_STRING,   "BM5-v2",
-            "id",               "Device_ID",              DATA_FORMAT,   "%X",            DATA_INT,          id,
-            "health_pct",       "State of Health",        DATA_FORMAT,   "%d %%",         DATA_INT,          soh,
-            "cranking_error",   "Cranking System Error",  DATA_INT,       cranking_error,
-            "charge_pct",       "State of Charge",        DATA_FORMAT,   "%d %%",         DATA_INT,          soc,
-            "charging_error",   "Charging System Error",  DATA_INT,       charging_error,
-            "temperature_C",    "Temperature",            DATA_FORMAT,   "%.1f C",        DATA_DOUBLE,       (float) temp,
-            "battery_V",        "Current Battery Voltage",DATA_FORMAT,   "%.2f V",        DATA_DOUBLE,       battery_volt,
-            "starting_V",       "Starting Voltage",       DATA_FORMAT,   "%.2f V",        DATA_DOUBLE,       starting_volt,
-            "mic",              "Integrity",              DATA_STRING,   "CHECKSUM",
-            NULL);
+    data = data_new();
+    data_str(data, "model",            "",                       NULL,         "BM5-v2");
+    data_int(data, "id",               "Device_ID",              "%X",         id);
+    data_int(data, "health_pct",       "State of Health",        "%d %%",      soh);
+    data_int(data, "cranking_error",   "Cranking System Error",  NULL,         cranking_error);
+    data_int(data, "charge_pct",       "State of Charge",        "%d %%",      soc);
+    data_int(data, "charging_error",   "Charging System Error",  NULL,         charging_error);
+    data_dbl(data, "temperature_C",    "Temperature",            "%.1f C",     (float) temp);
+    data_dbl(data, "battery_V",        "Current Battery Voltage","%.2f V",     battery_volt);
+    data_dbl(data, "starting_V",       "Starting Voltage",       "%.2f V",     starting_volt);
+    data_str(data, "mic",              "Integrity",              NULL,         "CHECKSUM");
     /* clang-format on */
 
     decoder_output_data(decoder, data);

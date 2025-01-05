@@ -81,12 +81,11 @@ static int florabest_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     float temp_f    = temp_raw * 0.1f - 90.0f;
 
     /* clang-format off */
-    data_t *data = data_make(
-            "model",            "",             DATA_STRING, "Florabest-FBTH1",
-            "id",               "Id",           DATA_FORMAT, "%04x", DATA_INT, id,
-            "temperature_F",    "Temperature",  DATA_FORMAT, "%.1f F", DATA_DOUBLE, (double)temp_f,
-            "mic",              "Integrity",    DATA_STRING, "PARITY",
-            NULL);
+    data_t *data = data_new();
+    data_str(data, "model",            "",             NULL,         "Florabest-FBTH1");
+    data_int(data, "id",               "Id",           "%04x",       id);
+    data_dbl(data, "temperature_F",    "Temperature",  "%.1f F",     (double)temp_f);
+    data_str(data, "mic",              "Integrity",    NULL,         "PARITY");
     /* clang-format on */
 
     decoder_output_data(decoder, data);

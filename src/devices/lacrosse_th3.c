@@ -138,18 +138,25 @@ static int lacrosse_th_decode(r_device *decoder, bitbuffer_t *bitbuffer)
         return DECODE_FAIL_SANITY;
 
     /* clang-format off */
-    data = data_make(
-         "model",            "",                 DATA_COND, model_num == 3, DATA_STRING, "LaCrosse-TH3",
-         "model",            "",                 DATA_COND, model_num != 3, DATA_STRING, "LaCrosse-TH2",
-         "id",               "Sensor ID",        DATA_FORMAT, "%06x",    DATA_INT, id,
-         "battery_ok",       "Battery",          DATA_INT,    !batt_low,
-         "retransmit",       "Retransmit",       DATA_COND,   retrans,   DATA_INT,    retrans,
-         "seq",              "Sequence",         DATA_INT,    seq,
-         "flags",            "unknown",          DATA_COND,   flags,     DATA_INT,    flags,
-         "temperature_C",    "Temperature",      DATA_FORMAT, "%.1f C",  DATA_DOUBLE, temp_c,
-         "humidity",         "Humidity",         DATA_FORMAT, "%u %%",   DATA_INT,    humidity,
-         "mic",              "Integrity",        DATA_STRING, "CRC",
-         NULL);
+    data = data_new();
+    if (model_num == 3) {
+        data_str(data, "model",            "",                 NULL,         "LaCrosse-TH3");
+    }
+    if (model_num != 3) {
+        data_str(data, "model",            "",                 NULL,         "LaCrosse-TH2");
+    }
+    data_int(data, "id",               "Sensor ID",        "%06x",       id);
+    data_int(data, "battery_ok",       "Battery",          NULL,         !batt_low);
+    if (retrans) {
+        data_int(data, "retransmit",       "Retransmit",       NULL,         retrans);
+    }
+    data_int(data, "seq",              "Sequence",         NULL,         seq);
+    if (flags) {
+        data_int(data, "flags",            "unknown",          NULL,         flags);
+    }
+    data_dbl(data, "temperature_C",    "Temperature",      "%.1f C",     temp_c);
+    data_int(data, "humidity",         "Humidity",         "%u %%",      humidity);
+    data_str(data, "mic",              "Integrity",        NULL,         "CRC");
     /* clang-format on */
 
     decoder_output_data(decoder, data);

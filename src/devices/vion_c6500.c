@@ -93,17 +93,16 @@ static int vion_c6500_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     }
 
     /* clang-format off */
-    data_t *data = data_make(
-            "model",            "",                  DATA_STRING, "Vion-C6500",
-            "id",               "",                  DATA_FORMAT, "%04x", DATA_INT, id,
-            "wind_avg_km_h",    "Wind Average",      DATA_FORMAT, "%.1f km/h", DATA_DOUBLE, wind_avg_km_h,
-            "wind_avg_dir_deg", "Average Direction", DATA_INT, dir_avg,
-            "wind_max_km_h",    "Wind Gust",         DATA_FORMAT, "%.1f km/h", DATA_DOUBLE, wind_max_km_h,
-            "wind_max_dir_deg", "Gust Direction",    DATA_INT, dir_gust,
-            "wind_spd_km_h",    "Wind Speed",        DATA_FORMAT, "%.1f km/h", DATA_DOUBLE, wind_spd_km_h,
-            "wind_dir_deg",     "Wind Direction",    DATA_INT, dir_spd,
-            "mic",              "Integrity",         DATA_STRING, "CHECKSUM",
-            NULL);
+    data_t *data = data_new();
+    data_str(data, "model",            "",                  NULL,         "Vion-C6500");
+    data_int(data, "id",               "",                  "%04x",       id);
+    data_dbl(data, "wind_avg_km_h",    "Wind Average",      "%.1f km/h",  wind_avg_km_h);
+    data_int(data, "wind_avg_dir_deg", "Average Direction", NULL,         dir_avg);
+    data_dbl(data, "wind_max_km_h",    "Wind Gust",         "%.1f km/h",  wind_max_km_h);
+    data_int(data, "wind_max_dir_deg", "Gust Direction",    NULL,         dir_gust);
+    data_dbl(data, "wind_spd_km_h",    "Wind Speed",        "%.1f km/h",  wind_spd_km_h);
+    data_int(data, "wind_dir_deg",     "Wind Direction",    NULL,         dir_spd);
+    data_str(data, "mic",              "Integrity",         NULL,         "CHECKSUM");
     /* clang-format on */
 
     decoder_output_data(decoder, data);

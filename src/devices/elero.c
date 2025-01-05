@@ -209,18 +209,29 @@ static int elero_decode(r_device *decoder, bitbuffer_t *bitbuffer)
 
     char const *command = elero_command(type, enc[2]);
     /* clang-format off */
-    data_t *data = data_make(
-            "model",           "",                DATA_STRING, "Elero",
-            "id",              "ID",              DATA_STRING, id_str,
-            "channel",         "Channel",         DATA_COND, !status, DATA_STRING, channel_str,
-            "request_counter", "Request counter", DATA_COND, type == 0xca && !encrypted, DATA_INT, frame[6],
-            "command",         "Command",         DATA_COND, !status && !encrypted, DATA_STRING, command ? command : "?",
-            "command_code",    "Command code",    DATA_COND, !status && !encrypted && (addressed || !command), DATA_INT, enc[2],
-            "state",           "State",           DATA_COND, status && !encrypted, DATA_STRING, elero_state(enc[6]),
-            "state_code",      "State code",      DATA_COND, status && !encrypted, DATA_INT, enc[6],
-            "counter",         "Counter",         DATA_INT,    counter,
-            "mic",             "Integrity",       DATA_STRING, "CRC",
-            NULL);
+    data_t *data = data_new();
+    data_str(data, "model",           "",                NULL,         "Elero");
+    data_str(data, "id",              "ID",              NULL,         id_str);
+    if (!status) {
+        data_str(data, "channel",         "Channel",         NULL,         channel_str);
+    }
+    if (type == 0xca && !encrypted) {
+        data_int(data, "request_counter", "Request counter", NULL,         frame[6]);
+    }
+    if (!status && !encrypted) {
+        data_str(data, "command",         "Command",         NULL,         command ? command : "?");
+    }
+    if (!status && !encrypted && (addressed || !command)) {
+        data_int(data, "command_code",    "Command code",    NULL,         enc[2]);
+    }
+    if (status && !encrypted) {
+        data_str(data, "state",           "State",           NULL,         elero_state(enc[6]));
+    }
+    if (status && !encrypted) {
+        data_int(data, "state_code",      "State code",      NULL,         enc[6]);
+    }
+    data_int(data, "counter",         "Counter",         NULL,         counter);
+    data_str(data, "mic",             "Integrity",       NULL,         "CRC");
     /* clang-format on */
 
     if (addressed) {

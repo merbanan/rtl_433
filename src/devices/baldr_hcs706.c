@@ -106,13 +106,12 @@ static int baldr_hcs706_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     float temp_f = temp_raw * 0.1f;
 
     /* clang-format off */
-    data_t *data = data_make(
-            "model",            "",             DATA_STRING,    "Baldr-HCS706",
-            "id",               "",             DATA_FORMAT,    "%08x",   DATA_INT,       id,
-            "battery_ok",       "Battery",      DATA_INT,       !bat_low,
-            "temperature_F",    "Temperature",  DATA_FORMAT,    "%.1f F", DATA_DOUBLE, temp_f,
-            "mic",              "Integrity",    DATA_STRING, "CHECKSUM",
-            NULL);
+    data_t *data = data_new();
+    data_str(data, "model",            "",             NULL,         "Baldr-HCS706");
+    data_int(data, "id",               "",             "%08x",       id);
+    data_int(data, "battery_ok",       "Battery",      NULL,         !bat_low);
+    data_dbl(data, "temperature_F",    "Temperature",  "%.1f F",     temp_f);
+    data_str(data, "mic",              "Integrity",    NULL,         "CHECKSUM");
     /* clang-format on */
 
     decoder_output_data(decoder, data);

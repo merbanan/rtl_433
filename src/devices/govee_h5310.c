@@ -365,16 +365,15 @@ static int govee_h5310_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     }
 
     /* clang-format off */
-    data_t *data = data_make(
-            "model",            "",             DATA_STRING, "Govee-H5310",
-            "id",               "",             DATA_STRING, id_str,
-            "id_wire",          "",             DATA_STRING, id_wire_str,
-            "event",            "",             DATA_STRING, event,
-            "battery_ok",       "Battery",      DATA_INT,    battery_pct > 0,
-            "battery_pct",      "Battery",      DATA_INT,    battery_pct,
-            "temperature_C",    "Temperature",  DATA_FORMAT, "%.1f C", DATA_DOUBLE, (double)temperature_c,
-            "mic",              "Integrity",    DATA_STRING, "CRC",
-            NULL);
+    data_t *data = data_new();
+    data_str(data, "model",            "",             NULL,         "Govee-H5310");
+    data_str(data, "id",               "",             NULL,         id_str);
+    data_str(data, "id_wire",          "",             NULL,         id_wire_str);
+    data_str(data, "event",            "",             NULL,         event);
+    data_int(data, "battery_ok",       "Battery",      NULL,         battery_pct > 0);
+    data_int(data, "battery_pct",      "Battery",      NULL,         battery_pct);
+    data_dbl(data, "temperature_C",    "Temperature",  "%.1f C",     (double)temperature_c);
+    data_str(data, "mic",              "Integrity",    NULL,         "CRC");
     /* clang-format on */
 
     decoder_output_data(decoder, data);

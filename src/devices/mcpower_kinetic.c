@@ -71,15 +71,14 @@ static int mcpower_kinetic_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     int flags        = b[3];
 
     /* clang-format off */
-    data_t *data = data_make(
-            "model",        "",             DATA_STRING, "McPower-Kinetic",
-            "id",           "",             DATA_FORMAT, "%04x", DATA_INT, id,
-            "button_left",  "Left button",  DATA_INT,    button_left,
-            "button_right", "Right button", DATA_INT,    button_right,
-            "counter",      "Counter",      DATA_INT,    counter,
-            "flags",        "Flags",        DATA_FORMAT, "%02x", DATA_INT, flags,
-            "mic",          "Integrity",    DATA_STRING, "CRC",
-            NULL);
+    data_t *data = data_new();
+    data_str(data, "model",        "",             NULL,         "McPower-Kinetic");
+    data_int(data, "id",           "",             "%04x",       id);
+    data_int(data, "button_left",  "Left button",  NULL,         button_left);
+    data_int(data, "button_right", "Right button", NULL,         button_right);
+    data_int(data, "counter",      "Counter",      NULL,         counter);
+    data_int(data, "flags",        "Flags",        "%02x",       flags);
+    data_str(data, "mic",          "Integrity",    NULL,         "CRC");
     /* clang-format on */
 
     decoder_output_data(decoder, data);

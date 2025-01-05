@@ -132,16 +132,25 @@ static int en2058_sensor_decode(r_device *decoder, bitbuffer_t *bitbuffer)
         }
 
         /* clang-format off */
-        data_t *data = data_make(
-                "model",            "",             DATA_STRING, "EN2058",
-                "id",               "",             DATA_INT,    id,
-                "temperature_1_F",   "Temperature 1",   DATA_COND, temp1_raw != 0x00c8, DATA_FORMAT, "%.1f F", DATA_DOUBLE, temp1,
-                "temperature_2_F",   "Temperature 2",   DATA_COND, temp2_raw != 0x00c8, DATA_FORMAT, "%.1f F", DATA_DOUBLE, temp2,
-                "temperature_3_F",   "Temperature 3",   DATA_COND, temp3_raw != 0x00c8, DATA_FORMAT, "%.1f F", DATA_DOUBLE, temp3,
-                "temperature_4_F",   "Temperature 4",   DATA_COND, temp4_raw != 0x00c8, DATA_FORMAT, "%.1f F", DATA_DOUBLE, temp4,
-                "sequence",         "Sequence",     DATA_COND, has_sequence, DATA_INT, sequence,
-                "mic",              "Integrity",    DATA_STRING, "CHECKSUM",
-                NULL);
+        data_t *data = data_new();
+        data_str(data, "model",            "",             NULL,         "EN2058");
+        data_int(data, "id",               "",             NULL,         id);
+        if (temp1_raw != 0x00c8) {
+            data_dbl(data, "temperature_1_F",   "Temperature 1",   "%.1f F",     temp1);
+        }
+        if (temp2_raw != 0x00c8) {
+            data_dbl(data, "temperature_2_F",   "Temperature 2",   "%.1f F",     temp2);
+        }
+        if (temp3_raw != 0x00c8) {
+            data_dbl(data, "temperature_3_F",   "Temperature 3",   "%.1f F",     temp3);
+        }
+        if (temp4_raw != 0x00c8) {
+            data_dbl(data, "temperature_4_F",   "Temperature 4",   "%.1f F",     temp4);
+        }
+        if (has_sequence) {
+            data_int(data, "sequence",         "Sequence",     NULL,         sequence);
+        }
+        data_str(data, "mic",              "Integrity",    NULL,         "CHECKSUM");
         /* clang-format on */
 
         decoder_output_data(decoder, data);

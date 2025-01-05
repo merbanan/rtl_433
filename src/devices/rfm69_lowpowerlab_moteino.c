@@ -89,13 +89,12 @@ static int rfm69_fsk_decode(r_device *decoder, bitbuffer_t *bitbuffer)
         sprintf(message_str, "%.30s", &message[DATA_START_POS]);
 
         /* clang-format off */
-        data_t *data = data_make(
-            "model",        "Model",           DATA_STRING, "Moteino-RFM69",
-            "id",           "Node Id",         DATA_INT,    node_id,
-            "gateway_id",   "Gateway Id",      DATA_INT,    gateway_id,
-            "msg",          "Message",         DATA_STRING, message_str,
-            "mic",          "Integrity",       DATA_STRING, "CRC",
-            NULL);
+        data_t *data = data_new();
+        data_str(data, "model",        "Model",           NULL,         "Moteino-RFM69");
+        data_int(data, "id",           "Node Id",         NULL,         node_id);
+        data_int(data, "gateway_id",   "Gateway Id",      NULL,         gateway_id);
+        data_str(data, "msg",          "Message",         NULL,         message_str);
+        data_str(data, "mic",          "Integrity",       NULL,         "CRC");
         /* clang-format on */
 
         decoder_output_data(decoder, data);

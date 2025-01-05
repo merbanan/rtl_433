@@ -121,29 +121,35 @@ static int lacrosse_it(r_device *decoder, bitbuffer_t *bitbuffer, int device29or
             if (humidity == LACROSSE_TX25_PROBE_FLAG)
                 sensor_id += 0x40;      // Change ID to distinguish between the main and probe channels
             /* clang-format off */
-            data = data_make(
-                    "model",            "",             DATA_COND,   device29or35 == 29, DATA_STRING, "LaCrosse-TX29IT",
-                    "model",            "",             DATA_COND,   device29or35 != 29, DATA_STRING, "LaCrosse-TX35DTHIT",
-                    "id",               "",             DATA_INT,    sensor_id,
-                    "battery_ok",       "Battery",      DATA_INT,    !battery_low,
-                    "newbattery",       "NewBattery",   DATA_INT,    new_batt,
-                    "temperature_C",    "Temperature",  DATA_FORMAT, "%.1f C", DATA_DOUBLE, temp_c,
-                    "mic",              "Integrity",    DATA_STRING, "CRC",
-                    NULL);
+            data = data_new();
+            if (device29or35 == 29) {
+                data_str(data, "model",            "",             NULL,         "LaCrosse-TX29IT");
+            }
+            if (device29or35 != 29) {
+                data_str(data, "model",            "",             NULL,         "LaCrosse-TX35DTHIT");
+            }
+            data_int(data, "id",               "",             NULL,         sensor_id);
+            data_int(data, "battery_ok",       "Battery",      NULL,         !battery_low);
+            data_int(data, "newbattery",       "NewBattery",   NULL,         new_batt);
+            data_dbl(data, "temperature_C",    "Temperature",  "%.1f C",     temp_c);
+            data_str(data, "mic",              "Integrity",    NULL,         "CRC");
             /* clang-format on */
         }
         else {
             /* clang-format off */
-            data = data_make(
-                    "model",            "",             DATA_COND,   device29or35 == 29, DATA_STRING, "LaCrosse-TX29IT",
-                    "model",            "",             DATA_COND,   device29or35 != 29, DATA_STRING, "LaCrosse-TX35DTHIT",
-                    "id",               "",             DATA_INT,    sensor_id,
-                    "battery_ok",       "Battery",      DATA_INT,    !battery_low,
-                    "newbattery",       "NewBattery",   DATA_INT,    new_batt,
-                    "temperature_C",    "Temperature",  DATA_FORMAT, "%.1f C", DATA_DOUBLE, temp_c,
-                    "humidity",         "Humidity",     DATA_FORMAT, "%u %%", DATA_INT, humidity,
-                    "mic",              "Integrity",    DATA_STRING, "CRC",
-                    NULL);
+            data = data_new();
+            if (device29or35 == 29) {
+                data_str(data, "model",            "",             NULL,         "LaCrosse-TX29IT");
+            }
+            if (device29or35 != 29) {
+                data_str(data, "model",            "",             NULL,         "LaCrosse-TX35DTHIT");
+            }
+            data_int(data, "id",               "",             NULL,         sensor_id);
+            data_int(data, "battery_ok",       "Battery",      NULL,         !battery_low);
+            data_int(data, "newbattery",       "NewBattery",   NULL,         new_batt);
+            data_dbl(data, "temperature_C",    "Temperature",  "%.1f C",     temp_c);
+            data_int(data, "humidity",         "Humidity",     "%u %%",      humidity);
+            data_str(data, "mic",              "Integrity",    NULL,         "CRC");
             /* clang-format on */
         }
 

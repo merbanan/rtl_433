@@ -82,12 +82,11 @@ static int marantec_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     snprintf(id_str, sizeof(id_str), "%07X", serial);
 
     /* clang-format off */
-    data_t *data = data_make(
-            "model",    "",             DATA_STRING, "Marantec-Remote",
-            "id",       "",             DATA_STRING, id_str,
-            "button",   "Button",       DATA_INT,    button,
-            "mic",      "Integrity",    DATA_STRING, "CRC",
-            NULL);
+    data_t *data = data_new();
+    data_str(data, "model",    "",             NULL,         "Marantec-Remote");
+    data_str(data, "id",       "",             NULL,         id_str);
+    data_int(data, "button",   "Button",       NULL,         button);
+    data_str(data, "mic",      "Integrity",    NULL,         "CRC");
     /* clang-format on */
 
     decoder_output_data(decoder, data);

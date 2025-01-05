@@ -142,19 +142,22 @@ static int tfa_30_390x_decode(r_device *decoder, bitbuffer_t *bitbuffer)
             temp_c[k]   = (((int16_t)((b[12 + k * 6] | (b[12 + k * 6 + 1] << 8)) << 5)) >> 5) * 0.1;
             humidity[k] = (b[14 + k * 6] | (b[14 + k * 6 + 1] << 8)) * 0.1;
         }
-        data_t *data = data_make(
-                "model",            "", DATA_COND, b[5] == 0xa0, DATA_STRING, "TFA-303908",
-                "model",            "", DATA_COND, b[5] == 0xa6, DATA_STRING, "TFA-303906",
-                "id",               "",                 DATA_STRING, id_str,
-                "battery_ok",       "Battery OK",       DATA_INT,    battery_ok,
-                "manual_transmit",  "Manual Transmit",  DATA_INT,    manual_transmit,
-                "seq_number",       "Sequence Number",  DATA_INT,    seq_number,
-                "temperature_C",    "Temperature",      DATA_FORMAT, "%.1f C", DATA_DOUBLE, temp_c[0],
-                "temperature_C_last", "Temp. last",     DATA_ARRAY,  data_array(3, DATA_DOUBLE, temp_c),
-                "humidity",         "Humidity",         DATA_FORMAT, "%.1f %%", DATA_DOUBLE, humidity[0],
-                "humidity_last",    "Humidity last",    DATA_ARRAY,  data_array(3, DATA_DOUBLE, humidity),
-                "mic",              "Integrity",        DATA_STRING, "CRC",
-                NULL);
+        data_t *data = data_new();
+        if (b[5] == 0xa0) {
+            data_str(data, "model",            "", NULL,         "TFA-303908");
+        }
+        if (b[5] == 0xa6) {
+            data_str(data, "model",            "", NULL,         "TFA-303906");
+        }
+        data_str(data, "id",               "",                 NULL,         id_str);
+        data_int(data, "battery_ok",       "Battery OK",       NULL,         battery_ok);
+        data_int(data, "manual_transmit",  "Manual Transmit",  NULL,         manual_transmit);
+        data_int(data, "seq_number",       "Sequence Number",  NULL,         seq_number);
+        data_dbl(data, "temperature_C",    "Temperature",      "%.1f C",     temp_c[0]);
+        data_ary(data, "temperature_C_last", "Temp. last",     NULL,         data_array(3, DATA_DOUBLE, temp_c));
+        data_dbl(data, "humidity",         "Humidity",         "%.1f %%",    humidity[0]);
+        data_ary(data, "humidity_last",    "Humidity last",    NULL,         data_array(3, DATA_DOUBLE, humidity));
+        data_str(data, "mic",              "Integrity",        NULL,         "CRC");
         decoder_output_data(decoder, data);
         return 1;
     }
@@ -166,18 +169,17 @@ static int tfa_30_390x_decode(r_device *decoder, bitbuffer_t *bitbuffer)
             temp_c[k] = (((int16_t)((b[12 + k * 6] | (b[12 + k * 6 + 1] << 8)) << 5)) >> 5) * 0.1;
             ext_c[k]  = (((int16_t)((b[14 + k * 6] | (b[14 + k * 6 + 1] << 8)) << 5)) >> 5) * 0.1;
         }
-        data_t *data = data_make(
-                "model",            "",                 DATA_STRING, "TFA-303902",
-                "id",               "",                 DATA_STRING, id_str,
-                "battery_ok",       "Battery OK",       DATA_INT,    battery_ok,
-                "manual_transmit",  "Manual Transmit",  DATA_INT,    manual_transmit,
-                "seq_number",       "Sequence Number",  DATA_INT,    seq_number,
-                "temperature_C",    "Temperature",      DATA_FORMAT, "%.1f C", DATA_DOUBLE, temp_c[0],
-                "temperature_C_last", "Temp. last",     DATA_ARRAY,  data_array(3, DATA_DOUBLE, temp_c),
-                "temperature_C_ext", "Temperature ext.", DATA_FORMAT, "%.1f C", DATA_DOUBLE, ext_c[0],
-                "temperature_C_ext_last", "Temp. ext. last", DATA_ARRAY, data_array(3, DATA_DOUBLE, ext_c),
-                "mic",              "Integrity",        DATA_STRING, "CRC",
-                NULL);
+        data_t *data = data_new();
+        data_str(data, "model",            "",                 NULL,         "TFA-303902");
+        data_str(data, "id",               "",                 NULL,         id_str);
+        data_int(data, "battery_ok",       "Battery OK",       NULL,         battery_ok);
+        data_int(data, "manual_transmit",  "Manual Transmit",  NULL,         manual_transmit);
+        data_int(data, "seq_number",       "Sequence Number",  NULL,         seq_number);
+        data_dbl(data, "temperature_C",    "Temperature",      "%.1f C",     temp_c[0]);
+        data_ary(data, "temperature_C_last", "Temp. last",     NULL,         data_array(3, DATA_DOUBLE, temp_c));
+        data_dbl(data, "temperature_C_ext", "Temperature ext.", "%.1f C",     ext_c[0]);
+        data_ary(data, "temperature_C_ext_last", "Temp. ext. last", NULL,         data_array(3, DATA_DOUBLE, ext_c));
+        data_str(data, "mic",              "Integrity",        NULL,         "CRC");
         decoder_output_data(decoder, data);
         return 1;
     }
@@ -190,20 +192,19 @@ static int tfa_30_390x_decode(r_device *decoder, bitbuffer_t *bitbuffer)
             humidity[k] = (b[14 + k * 8] | (b[14 + k * 8 + 1] << 8)) * 0.1;
             ext_c[k]    = (((int16_t)((b[16 + k * 8] | (b[16 + k * 8 + 1] << 8)) << 4)) >> 4) * 0.1;
         }
-        data_t *data = data_make(
-                "model",            "",                 DATA_STRING, "TFA-303905",
-                "id",               "",                 DATA_STRING, id_str,
-                "battery_ok",       "Battery OK",       DATA_INT,    battery_ok,
-                "manual_transmit",  "Manual Transmit",  DATA_INT,    manual_transmit,
-                "seq_number",       "Sequence Number",  DATA_INT,    seq_number,
-                "temperature_C",    "Temperature",      DATA_FORMAT, "%.1f C", DATA_DOUBLE, temp_c[0],
-                "temperature_C_last", "Temp. last",     DATA_ARRAY,  data_array(3, DATA_DOUBLE, temp_c),
-                "humidity",         "Humidity",         DATA_FORMAT, "%.1f %%", DATA_DOUBLE, humidity[0],
-                "humidity_last",    "Humidity last",    DATA_ARRAY,  data_array(3, DATA_DOUBLE, humidity),
-                "temperature_C_ext", "Temperature ext.", DATA_FORMAT, "%.1f C", DATA_DOUBLE, ext_c[0],
-                "temperature_C_ext_last", "Temp. ext. last", DATA_ARRAY, data_array(3, DATA_DOUBLE, ext_c),
-                "mic",              "Integrity",        DATA_STRING, "CRC",
-                NULL);
+        data_t *data = data_new();
+        data_str(data, "model",            "",                 NULL,         "TFA-303905");
+        data_str(data, "id",               "",                 NULL,         id_str);
+        data_int(data, "battery_ok",       "Battery OK",       NULL,         battery_ok);
+        data_int(data, "manual_transmit",  "Manual Transmit",  NULL,         manual_transmit);
+        data_int(data, "seq_number",       "Sequence Number",  NULL,         seq_number);
+        data_dbl(data, "temperature_C",    "Temperature",      "%.1f C",     temp_c[0]);
+        data_ary(data, "temperature_C_last", "Temp. last",     NULL,         data_array(3, DATA_DOUBLE, temp_c));
+        data_dbl(data, "humidity",         "Humidity",         "%.1f %%",    humidity[0]);
+        data_ary(data, "humidity_last",    "Humidity last",    NULL,         data_array(3, DATA_DOUBLE, humidity));
+        data_dbl(data, "temperature_C_ext", "Temperature ext.", "%.1f C",     ext_c[0]);
+        data_ary(data, "temperature_C_ext_last", "Temp. ext. last", NULL,         data_array(3, DATA_DOUBLE, ext_c));
+        data_str(data, "mic",              "Integrity",        NULL,         "CRC");
         decoder_output_data(decoder, data);
         return 1;
     }
@@ -214,16 +215,15 @@ static int tfa_30_390x_decode(r_device *decoder, bitbuffer_t *bitbuffer)
         for (int k = 0; k < 3; k++) {
             temp_c[k] = (((int16_t)((b[12 + k * 4] | (b[12 + k * 4 + 1] << 8)) << 5)) >> 5) * 0.1;
         }
-        data_t *data = data_make(
-                "model",            "",                 DATA_STRING, "TFA-303901",
-                "id",               "",                 DATA_STRING, id_str,
-                "battery_ok",       "Battery OK",       DATA_INT,    battery_ok,
-                "manual_transmit",  "Manual Transmit",  DATA_INT,    manual_transmit,
-                "seq_number",       "Sequence Number",  DATA_INT,    seq_number,
-                "temperature_C",    "Temperature",      DATA_FORMAT, "%.1f C", DATA_DOUBLE, temp_c[0],
-                "temperature_C_last", "Temp. last",     DATA_ARRAY,  data_array(3, DATA_DOUBLE, temp_c),
-                "mic",              "Integrity",        DATA_STRING, "CRC",
-                NULL);
+        data_t *data = data_new();
+        data_str(data, "model",            "",                 NULL,         "TFA-303901");
+        data_str(data, "id",               "",                 NULL,         id_str);
+        data_int(data, "battery_ok",       "Battery OK",       NULL,         battery_ok);
+        data_int(data, "manual_transmit",  "Manual Transmit",  NULL,         manual_transmit);
+        data_int(data, "seq_number",       "Sequence Number",  NULL,         seq_number);
+        data_dbl(data, "temperature_C",    "Temperature",      "%.1f C",     temp_c[0]);
+        data_ary(data, "temperature_C_last", "Temp. last",     NULL,         data_array(3, DATA_DOUBLE, temp_c));
+        data_str(data, "mic",              "Integrity",        NULL,         "CRC");
         decoder_output_data(decoder, data);
         return 1;
     }

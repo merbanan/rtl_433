@@ -100,17 +100,22 @@ static int steelmate_callback(r_device *decoder, bitbuffer_t *bitbuffer)
         snprintf(sensor_idhex, sizeof(sensor_idhex), "0x%04x", sensor_id);
 
         /* clang-format off */
-        data_t *data = data_make(
-                "type",             "",             DATA_STRING,  "TPMS",
-                "model",            "",             DATA_STRING,  "Steelmate",
-                "id",               "",             DATA_STRING,  sensor_idhex,
-                "pressure_kPa",     "",             DATA_FORMAT,  "%.0f kPa", DATA_DOUBLE,  pressure_kpa,
-                "temperature_C",    "",             DATA_FORMAT,  "%d C",     DATA_INT,     temp_c,
-                "battery_mV",       "",             DATA_COND,    b1 < 0xFE,  DATA_INT,     battery_mv,
-                "alarm",            "",             DATA_COND,    b1 == 0xFF, DATA_STRING, "fast leak",
-                "alarm",            "",             DATA_COND,    b1 == 0xFE, DATA_STRING, "slow leak",
-                "mic",              "Integrity",    DATA_STRING,  "CHECKSUM",
-                NULL);
+        data_t *data = data_new();
+        data_str(data, "type",             "",             NULL,         "TPMS");
+        data_str(data, "model",            "",             NULL,         "Steelmate");
+        data_str(data, "id",               "",             NULL,         sensor_idhex);
+        data_dbl(data, "pressure_kPa",     "",             "%.0f kPa",   pressure_kpa);
+        data_int(data, "temperature_C",    "",             "%d C",       temp_c);
+        if (b1 < 0xFE) {
+            data_int(data, "battery_mV",       "",             NULL,         battery_mv);
+        }
+        if (b1 == 0xFF) {
+            data_str(data, "alarm",            "",             NULL,         "fast leak");
+        }
+        if (b1 == 0xFE) {
+            data_str(data, "alarm",            "",             NULL,         "slow leak");
+        }
+        data_str(data, "mic",              "Integrity",    NULL,         "CHECKSUM");
         /* clang-format on */
 
         decoder_output_data(decoder, data);

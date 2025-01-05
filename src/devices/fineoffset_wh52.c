@@ -171,19 +171,18 @@ static int fineoffset_wh52_decode(r_device *decoder, bitbuffer_t *bitbuffer)
         batt_lvl = 1.0f;
     }
     /* clang-format off */
-    data_t *data = data_make(
-            "model",                "",                     DATA_STRING, "Fineoffset-WH52",
-            "id",                   "ID",                   DATA_STRING, id,
-            "temperature_C",        "Temperature",          DATA_FORMAT, "%.1f C", DATA_DOUBLE, temp_c,
-            "moisture",             "Moisture",             DATA_FORMAT, "%u %%",  DATA_INT,    moisture,
-            "moisture_raw",         "Moisture raw",         DATA_INT,    moist_raw,
-            "conductivity_uS_cm",   "Conductivity",         DATA_FORMAT, "%.0f uS/cm", DATA_DOUBLE, ec_uscm,
-            "ec_range",             "EC range",             DATA_INT,    ec_range,
-            "battery_ok",           "Battery level",        DATA_DOUBLE, batt_lvl,
-            "battery_mV",           "Battery",              DATA_FORMAT, "%d mV",      DATA_INT,    battery_mv,
-            "boost",                "Transmission boost",   DATA_INT,    boost,
-            "mic",                  "Integrity",            DATA_STRING, "CRC",
-            NULL);
+    data_t *data = data_new();
+    data_str(data, "model",                "",                     NULL,         "Fineoffset-WH52");
+    data_str(data, "id",                   "ID",                   NULL,         id);
+    data_dbl(data, "temperature_C",        "Temperature",          "%.1f C",     temp_c);
+    data_int(data, "moisture",             "Moisture",             "%u %%",      moisture);
+    data_int(data, "moisture_raw",         "Moisture raw",         NULL,         moist_raw);
+    data_dbl(data, "conductivity_uS_cm",   "Conductivity",         "%.0f uS/cm", ec_uscm);
+    data_int(data, "ec_range",             "EC range",             NULL,         ec_range);
+    data_dbl(data, "battery_ok",           "Battery level",        NULL,         batt_lvl);
+    data_int(data, "battery_mV",           "Battery",              "%d mV",      battery_mv);
+    data_int(data, "boost",                "Transmission boost",   NULL,         boost);
+    data_str(data, "mic",                  "Integrity",            NULL,         "CRC");
     /* clang-format on */
 
     decoder_output_data(decoder, data);

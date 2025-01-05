@@ -77,16 +77,17 @@ static int thermopro_tx2_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     humidity = ((b[3] & 0x0F) << 4) | (b[4] >> 4);
 
     /* clang-format off */
-    data = data_make(
-            "model",         "",            DATA_STRING, "Thermopro-TX2",
-            "subtype",       "",            DATA_INT, type,
-            "id",            "",            DATA_INT, id,
-            "channel",       "Channel",     DATA_INT, channel,
-            "battery_ok",    "Battery",     DATA_INT, !battery,
-            "temperature_C", "Temperature", DATA_FORMAT, "%.2f C", DATA_DOUBLE, temp_raw * 0.1,
-            "humidity",      "Humidity",    DATA_COND, humidity != 0xcc, DATA_FORMAT, "%u %%", DATA_INT, humidity,
-            "button",        "Button",      DATA_INT, button,
-            NULL);
+    data = data_new();
+    data_str(data, "model",         "",            NULL,         "Thermopro-TX2");
+    data_int(data, "subtype",       "",            NULL,         type);
+    data_int(data, "id",            "",            NULL,         id);
+    data_int(data, "channel",       "Channel",     NULL,         channel);
+    data_int(data, "battery_ok",    "Battery",     NULL,         !battery);
+    data_dbl(data, "temperature_C", "Temperature", "%.2f C",     temp_raw * 0.1);
+    if (humidity != 0xcc) {
+        data_int(data, "humidity",      "Humidity",    "%u %%",      humidity);
+    }
+    data_int(data, "button",        "Button",      NULL,         button);
     /* clang-format on */
 
     decoder_output_data(decoder, data);

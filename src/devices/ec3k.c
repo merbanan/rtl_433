@@ -242,19 +242,18 @@ static int ec3k_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     }
 
     /* clang-format off */
-    data_t *data = data_make(
-            "model",            "",              DATA_STRING, "Voltcraft-EC3k",
-            "id",               "",              DATA_FORMAT, "%04x", DATA_INT, id,
-            "power",            "Power",         DATA_DOUBLE, power_current,
-            "energy",           "Energy",        DATA_DOUBLE, energy_kWh,
-            "energy2",          "Energy 2",      DATA_DOUBLE, energy2_kWh,
-            "time_total",       "Time total",    DATA_INT,    time_total,
-            "time_on",          "Time on",       DATA_INT,    time_on,
-            "power_max",        "Power max",     DATA_DOUBLE, power_max,
-            "reset_counter",    "Reset counter", DATA_INT,    reset_counter,
-            "flags",            "Flags",         DATA_INT,    flags,
-            "mic",              "Integrity",     DATA_STRING, "CRC",
-            NULL);
+    data_t *data = data_new();
+    data_str(data, "model",            "",              NULL,         "Voltcraft-EC3k");
+    data_int(data, "id",               "",              "%04x",       id);
+    data_dbl(data, "power",            "Power",         NULL,         power_current);
+    data_dbl(data, "energy",           "Energy",        NULL,         energy_kWh);
+    data_dbl(data, "energy2",          "Energy 2",      NULL,         energy2_kWh);
+    data_int(data, "time_total",       "Time total",    NULL,         time_total);
+    data_int(data, "time_on",          "Time on",       NULL,         time_on);
+    data_dbl(data, "power_max",        "Power max",     NULL,         power_max);
+    data_int(data, "reset_counter",    "Reset counter", NULL,         reset_counter);
+    data_int(data, "flags",            "Flags",         NULL,         flags);
+    data_str(data, "mic",              "Integrity",     NULL,         "CRC");
     /* clang-format on */
 
     decoder_output_data(decoder, data);

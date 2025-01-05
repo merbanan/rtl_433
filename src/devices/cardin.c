@@ -118,11 +118,10 @@ static int cardin_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     }
 
     /* clang-format off */
-    data_t *data = data_make(
-            "model",      "",                       DATA_STRING, "Cardin-S466",
-            "dipswitch",  "dipswitch",              DATA_STRING, dip,
-            "rbutton",    "right button switches",  DATA_STRING, button,
-            NULL);
+    data_t *data = data_new();
+    data_str(data, "model",      "",                       NULL,         "Cardin-S466");
+    data_str(data, "dipswitch",  "dipswitch",              NULL,         dip);
+    data_str(data, "rbutton",    "right button switches",  NULL,         button);
     /* clang-format on */
 
     decoder_output_data(decoder, data);

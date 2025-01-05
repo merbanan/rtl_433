@@ -94,14 +94,13 @@ static int tpms_gear_hive_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     snprintf(id_str, sizeof(id_str), "%08x", id);
 
     /* clang-format off */
-    data_t *data = data_make(
-            "model",         "",              DATA_STRING, "Gear-Hive",
-            "type",          "",              DATA_STRING, "TPMS",
-            "id",            "",              DATA_STRING, id_str,
-            "pressure_kPa",  "Pressure",      DATA_FORMAT, "%.1f kPa", DATA_DOUBLE, pressure_kpa,
-            "temperature_C", "Temperature",   DATA_FORMAT, "%.0f C",   DATA_DOUBLE, (double)temperature,
-            "flags",         "Flags",         DATA_FORMAT, "%02x",     DATA_INT,    flags,
-            NULL);
+    data_t *data = data_new();
+    data_str(data, "model",         "",              NULL,         "Gear-Hive");
+    data_str(data, "type",          "",              NULL,         "TPMS");
+    data_str(data, "id",            "",              NULL,         id_str);
+    data_dbl(data, "pressure_kPa",  "Pressure",      "%.1f kPa",   pressure_kpa);
+    data_dbl(data, "temperature_C", "Temperature",   "%.0f C",     (double)temperature);
+    data_int(data, "flags",         "Flags",         "%02x",       flags);
     /* clang-format on */
 
     decoder_output_data(decoder, data);

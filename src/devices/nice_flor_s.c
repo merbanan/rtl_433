@@ -108,13 +108,12 @@ static int nice_flor_s_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     uint8_t count = ((t_buf[1] >> 4) & 0x0f) ^ (t_buf[0] & 0x0f) ^ 0x0f;
 
     /* clang-format off */
-    data_t *data = data_make(
-            "model",  "",              DATA_STRING, "Nice-FlorS",
-            "button", "Button ID",     DATA_INT,     button_id,
-            "serial", "Serial",        DATA_FORMAT,  "%07x", DATA_INT, serial,
-            "code",   "Code",          DATA_FORMAT,  "%04x", DATA_INT, code,
-            "count",  "",              DATA_INT,     count,
-            NULL);
+    data_t *data = data_new();
+    data_str(data, "model",  "",              NULL,         "Nice-FlorS");
+    data_int(data, "button", "Button ID",     NULL,         button_id);
+    data_int(data, "serial", "Serial",        "%07x",       serial);
+    data_int(data, "code",   "Code",          "%04x",       code);
+    data_int(data, "count",  "",              NULL,         count);
     /* clang-format on */
 
     decoder_output_data(decoder, data);

@@ -101,17 +101,16 @@ static int thermopro_tx7b_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     float temp    = (temp_raw - 400) * 0.1f;
 
     /* clang-format off */
-    data_t *data = data_make(
-            "model",          "",             DATA_STRING, "ThermoPro-TX7B",
-            "id",             "",             DATA_FORMAT, "%02x",    DATA_INT,    id,
-            "battery_ok",     "Battery",      DATA_INT,    !low_bat,
-            "button",         "Button",       DATA_INT,    tx_button,
-            "channel",        "Channel",      DATA_INT,    channel,
-            "flags",          "Flags",        DATA_FORMAT, "%04b",    DATA_INT,    flags,
-            "temperature_C",  "Temperature",  DATA_FORMAT, "%.1f C",  DATA_DOUBLE, temp,
-            "humidity",       "Humidity",     DATA_FORMAT, "%d %%",   DATA_INT, humidity,
-            "mic",            "Integrity",    DATA_STRING, "CHECKSUM",
-            NULL);
+    data_t *data = data_new();
+    data_str(data, "model",          "",             NULL,         "ThermoPro-TX7B");
+    data_int(data, "id",             "",             "%02x",       id);
+    data_int(data, "battery_ok",     "Battery",      NULL,         !low_bat);
+    data_int(data, "button",         "Button",       NULL,         tx_button);
+    data_int(data, "channel",        "Channel",      NULL,         channel);
+    data_int(data, "flags",          "Flags",        "%04b",       flags);
+    data_dbl(data, "temperature_C",  "Temperature",  "%.1f C",     temp);
+    data_int(data, "humidity",       "Humidity",     "%d %%",      humidity);
+    data_str(data, "mic",            "Integrity",    NULL,         "CHECKSUM");
     /* clang-format on */
 
     decoder_output_data(decoder, data);

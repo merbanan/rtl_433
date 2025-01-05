@@ -454,15 +454,20 @@ static int wattsclever_decode(r_device *decoder, bitbuffer_t *bitbuffer)
         }
 
         /* clang-format off */
-        data_t *data = data_make(
-                "model",      "",             DATA_STRING, "WattsClever-EW4500",
-                "id",         "Device ID",    DATA_INT,    wc_bcd16_to_int(msg->id_bcd),
-                "channel",    "Channel",      DATA_INT,    msg->channel,
-                "battery_ok", "Battery",      DATA_COND,   msg->is_long,  DATA_INT, !msg->low_battery,
-                "impulses",   "Impulses",     DATA_COND,   msg->is_long,  DATA_INT, (uint32_t)msg->impulses, // lower 32 of 34 bits, like norgo.c
-                "gap",        "Impulse gap",  DATA_COND,   !msg->is_long, DATA_INT, msg->gap,
-                "mic",        "Integrity",    DATA_STRING, "CRC",
-                NULL);
+        data_t *data = data_new();
+        data_str(data, "model",      "",             NULL,         "WattsClever-EW4500");
+        data_int(data, "id",         "Device ID",    NULL,         wc_bcd16_to_int(msg->id_bcd));
+        data_int(data, "channel",    "Channel",      NULL,         msg->channel);
+        if (msg->is_long) {
+            data_int(data, "battery_ok", "Battery",      NULL,         !msg->low_battery);
+        }
+        if (msg->is_long) {
+            data_int(data, "impulses",   "Impulses",     NULL,         (uint32_t)msg->impulses); // lower 32 of 34 bits, like norgo.c
+        }
+        if (!msg->is_long) {
+            data_int(data, "gap",        "Impulse gap",  NULL,         msg->gap);
+        }
+        data_str(data, "mic",        "Integrity",    NULL,         "CRC");
         /* clang-format on */
         decoder_output_data(decoder, data);
         events++;

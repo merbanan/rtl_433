@@ -174,11 +174,10 @@ static int acurite_rain_896_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     decoder_log_bitrow(decoder, 2, __func__, b, bitbuffer->bits_per_row[0], "Raw Message ");
 
     /* clang-format off */
-    data_t *data = data_make(
-            "model",                "",             DATA_STRING, "Acurite-Rain",
-            "id",                   "",             DATA_INT,    id,
-            "rain_mm",              "Total Rain",   DATA_FORMAT, "%.1f mm", DATA_DOUBLE, total_rain,
-            NULL);
+    data_t *data = data_new();
+    data_str(data, "model",                "",             NULL,         "Acurite-Rain");
+    data_int(data, "id",                   "",             NULL,         id);
+    data_dbl(data, "rain_mm",              "Total Rain",   "%.1f mm",    total_rain);
     /* clang-format on */
 
     decoder_output_data(decoder, data);
@@ -240,15 +239,14 @@ static int acurite_th_decode(r_device *decoder, bitbuffer_t *bitbuffer)
         }
 
         /* clang-format off */
-        data_t *data = data_make(
-                "model",            "",             DATA_STRING, "Acurite-609TXC",
-                "id",               "",             DATA_INT,    id,
-                "battery_ok",       "Battery",      DATA_INT,    !battery_low,
-                "temperature_C",    "Temperature",  DATA_FORMAT, "%.1f C", DATA_DOUBLE, tempc,
-                "humidity",         "Humidity",     DATA_FORMAT, "%u %%", DATA_INT,    humidity,
-                "status",           "",             DATA_INT,    status,
-                "mic",              "Integrity",    DATA_STRING, "CHECKSUM",
-                NULL);
+        data_t *data = data_new();
+        data_str(data, "model",            "",             NULL,         "Acurite-609TXC");
+        data_int(data, "id",               "",             NULL,         id);
+        data_int(data, "battery_ok",       "Battery",      NULL,         !battery_low);
+        data_dbl(data, "temperature_C",    "Temperature",  "%.1f C",     tempc);
+        data_int(data, "humidity",         "Humidity",     "%u %%",      humidity);
+        data_int(data, "status",           "",             NULL,         status);
+        data_str(data, "mic",              "Integrity",    NULL,         "CHECKSUM");
         /* clang-format on */
 
         decoder_output_data(decoder, data);
@@ -434,19 +432,18 @@ static int acurite_6045_decode(r_device *decoder, bitbuffer_t *bitbuffer, unsign
         exception++;
 
     /* clang-format off */
-    data_t *data = data_make(
-            "model",            "",                 DATA_STRING, "Acurite-6045M",
-            "id",               "",                 DATA_INT,    sensor_id,
-            "channel",          "",                 DATA_STRING, channel_str,
-            "battery_ok",       "Battery",          DATA_INT,    !battery_low,
-            "temperature_F",    "Temperature",      DATA_FORMAT, "%.1f F",     DATA_DOUBLE,     tempf,
-            "humidity",         "Humidity",         DATA_FORMAT, "%u %%", DATA_INT,    humidity,
-            "strike_count",     "Strike Count",     DATA_INT,    strike_count,
-            "storm_dist",       "Storm Distance",   DATA_INT,    strike_distance,
-            "active",           "Active Mode",      DATA_INT,    active,
-            "rfi",              "RFI Detect",       DATA_INT,    rfi_detect,
-            "exception",        "Data Exception",   DATA_INT,    exception,
-            NULL);
+    data_t *data = data_new();
+    data_str(data, "model",            "",                 NULL,         "Acurite-6045M");
+    data_int(data, "id",               "",                 NULL,         sensor_id);
+    data_str(data, "channel",          "",                 NULL,         channel_str);
+    data_int(data, "battery_ok",       "Battery",          NULL,         !battery_low);
+    data_dbl(data, "temperature_F",    "Temperature",      "%.1f F",     tempf);
+    data_int(data, "humidity",         "Humidity",         "%u %%",      humidity);
+    data_int(data, "strike_count",     "Strike Count",     NULL,         strike_count);
+    data_int(data, "storm_dist",       "Storm Distance",   NULL,         strike_distance);
+    data_int(data, "active",           "Active Mode",      NULL,         active);
+    data_int(data, "rfi",              "RFI Detect",       NULL,         rfi_detect);
+    data_int(data, "exception",        "Data Exception",   NULL,         exception);
     /* clang-format on */
 
     /*
@@ -496,15 +493,14 @@ static int acurite_899_decode(r_device *decoder, bitbuffer_t *bitbuffer, uint8_t
     int raincounter = ((bb[5] & 0x7f) << 7) | (bb[6] & 0x7f);
 
     /* clang-format off */
-    data_t *data = data_make(
-            "model",            "",                         DATA_STRING, "Acurite-Rain899",
-            "id",               "",                         DATA_INT,    sensor_id,
-            "channel",          "",                         DATA_INT,    channel,
+    data_t *data = data_new();
+    data_str(data, "model",            "",                         NULL,         "Acurite-Rain899");
+    data_int(data, "id",               "",                         NULL,         sensor_id);
+    data_int(data, "channel",          "",                         NULL,         channel);
             // "channel",              "",             DATA_STRING, channel_str,
-            "battery_ok",       "Battery",                  DATA_INT,    !battery_low,
-            "rain_mm",          "Rainfall Accumulation",    DATA_FORMAT, "%.2f mm", DATA_DOUBLE, raincounter * 0.254,
-            "mic",              "Integrity",                DATA_STRING, "CHECKSUM",
-            NULL);
+    data_int(data, "battery_ok",       "Battery",                  NULL,         !battery_low);
+    data_dbl(data, "rain_mm",          "Rainfall Accumulation",    "%.2f mm",    raincounter * 0.254);
+    data_str(data, "mic",              "Integrity",                NULL,         "CHECKSUM");
     /* clang-format on */
 
     decoder_output_data(decoder, data);
@@ -573,18 +569,17 @@ static int acurite_3n1_decode(r_device *decoder, bitbuffer_t *bitbuffer, uint8_t
     float wind_speed_mph = bb[6] & 0x7f; // seems to be plain MPH
 
     /* clang-format off */
-    data_t *data = data_make(
-            "model",            "",             DATA_STRING,    "Acurite-3n1",
-            "message_type",     "",             DATA_INT,       message_type,
-            "id",               "",             DATA_FORMAT,    "0x%02X",   DATA_INT,       sensor_id,
-            "channel",          "",             DATA_STRING,    channel_str,
-            "sequence_num",     "",             DATA_INT,       sequence_num,
-            "battery_ok",       "Battery",      DATA_INT,       !battery_low,
-            "wind_avg_mi_h",    "Wind Speed",   DATA_FORMAT,    "%.1f mi/h", DATA_DOUBLE,     wind_speed_mph,
-            "temperature_F",    "Temperature",  DATA_FORMAT,    "%.1f F", DATA_DOUBLE,    tempf,
-            "humidity",         "",             DATA_FORMAT,    "%u %%",   DATA_INT,   humidity,
-            "mic",              "Integrity",    DATA_STRING,    "CHECKSUM",
-            NULL);
+    data_t *data = data_new();
+    data_str(data, "model",            "",             NULL,         "Acurite-3n1");
+    data_int(data, "message_type",     "",             NULL,         message_type);
+    data_int(data, "id",               "",             "0x%02X",     sensor_id);
+    data_str(data, "channel",          "",             NULL,         channel_str);
+    data_int(data, "sequence_num",     "",             NULL,         sequence_num);
+    data_int(data, "battery_ok",       "Battery",      NULL,         !battery_low);
+    data_dbl(data, "wind_avg_mi_h",    "Wind Speed",   "%.1f mi/h",  wind_speed_mph);
+    data_dbl(data, "temperature_F",    "Temperature",  "%.1f F",     tempf);
+    data_int(data, "humidity",         "",             "%u %%",      humidity);
+    data_str(data, "mic",              "Integrity",    NULL,         "CHECKSUM");
     /* clang-format on */
 
     decoder_output_data(decoder, data);
@@ -625,18 +620,17 @@ static int acurite_5n1_decode(r_device *decoder, bitbuffer_t *bitbuffer, uint8_t
         int raincounter = ((bb[5] & 0x7f) << 7) | (bb[6] & 0x7F);
 
         /* clang-format off */
-        data_t *data = data_make(
-                "model",            "",                         DATA_STRING,    "Acurite-5n1",
-                "message_type",     "",                         DATA_INT,       message_type,
-                "id",               "",                         DATA_INT,       sensor_id,
-                "channel",          "",                         DATA_STRING,    channel_str,
-                "sequence_num",     "",                         DATA_INT,       sequence_num,
-                "battery_ok",       "Battery",                  DATA_INT,       !battery_low,
-                "wind_avg_km_h",    "Wind Speed",               DATA_FORMAT,    "%.1f km/h", DATA_DOUBLE,     wind_speed_kph,
-                "wind_dir_deg",     "",                         DATA_FORMAT,    "%.1f", DATA_DOUBLE,    wind_dir,
-                "rain_in",          "Rainfall Accumulation",    DATA_FORMAT,    "%.2f in", DATA_DOUBLE, raincounter * 0.01f,
-                "mic",              "Integrity",                DATA_STRING,    "CHECKSUM",
-                NULL);
+        data_t *data = data_new();
+        data_str(data, "model",            "",                         NULL,         "Acurite-5n1");
+        data_int(data, "message_type",     "",                         NULL,         message_type);
+        data_int(data, "id",               "",                         NULL,         sensor_id);
+        data_str(data, "channel",          "",                         NULL,         channel_str);
+        data_int(data, "sequence_num",     "",                         NULL,         sequence_num);
+        data_int(data, "battery_ok",       "Battery",                  NULL,         !battery_low);
+        data_dbl(data, "wind_avg_km_h",    "Wind Speed",               "%.1f km/h",  wind_speed_kph);
+        data_dbl(data, "wind_dir_deg",     "",                         "%.1f",       wind_dir);
+        data_dbl(data, "rain_in",          "Rainfall Accumulation",    "%.2f in",    raincounter * 0.01f);
+        data_str(data, "mic",              "Integrity",                NULL,         "CHECKSUM");
         /* clang-format on */
 
         decoder_output_data(decoder, data);
@@ -663,18 +657,17 @@ static int acurite_5n1_decode(r_device *decoder, bitbuffer_t *bitbuffer, uint8_t
 
 
         /* clang-format off */
-        data_t *data = data_make(
-                "model",            "",             DATA_STRING,    "Acurite-5n1",
-                "message_type",     "",             DATA_INT,       message_type,
-                "id",               "",             DATA_INT,       sensor_id,
-                "channel",          "",             DATA_STRING,    channel_str,
-                "sequence_num",     "",             DATA_INT,       sequence_num,
-                "battery_ok",       "Battery",      DATA_INT,       !battery_low,
-                "wind_avg_km_h",    "wind_speed",   DATA_FORMAT,    "%.1f km/h", DATA_DOUBLE,     wind_speed_kph,
-                "temperature_F",    "temperature",  DATA_FORMAT,    "%.1f F", DATA_DOUBLE,    tempf,
-                "humidity",         "",             DATA_FORMAT,    "%u %%",   DATA_INT,   humidity,
-                "mic",              "Integrity",    DATA_STRING,    "CHECKSUM",
-                NULL);
+        data_t *data = data_new();
+        data_str(data, "model",            "",             NULL,         "Acurite-5n1");
+        data_int(data, "message_type",     "",             NULL,         message_type);
+        data_int(data, "id",               "",             NULL,         sensor_id);
+        data_str(data, "channel",          "",             NULL,         channel_str);
+        data_int(data, "sequence_num",     "",             NULL,         sequence_num);
+        data_int(data, "battery_ok",       "Battery",      NULL,         !battery_low);
+        data_dbl(data, "wind_avg_km_h",    "wind_speed",   "%.1f km/h",  wind_speed_kph);
+        data_dbl(data, "temperature_F",    "temperature",  "%.1f F",     tempf);
+        data_int(data, "humidity",         "",             "%u %%",      humidity);
+        data_str(data, "mic",              "Integrity",    NULL,         "CHECKSUM");
         /* clang-format on */
 
         decoder_output_data(decoder, data);
@@ -787,15 +780,14 @@ static int acurite_atlas_decode(r_device *decoder, bitbuffer_t *bitbuffer, unsig
     }
 
     /* clang-format off */
-    data_t *data = data_make(
-            "model",                "",             DATA_STRING, "Acurite-Atlas",
-            "id",                   "",             DATA_INT,    sensor_id,
-            "channel",              "",             DATA_STRING, channel_str,
-            "sequence_num",         "",             DATA_INT,    sequence_num,
-            "battery_ok",           "Battery",      DATA_INT,    !battery_low,
-            "message_type",         "",             DATA_INT,    message_type,
-            "wind_avg_mi_h",        "Wind Speed",   DATA_FORMAT, "%.1f mi/h", DATA_DOUBLE, wind_speed_mph,
-            NULL);
+    data_t *data = data_new();
+    data_str(data, "model",                "",             NULL,         "Acurite-Atlas");
+    data_int(data, "id",                   "",             NULL,         sensor_id);
+    data_str(data, "channel",              "",             NULL,         channel_str);
+    data_int(data, "sequence_num",         "",             NULL,         sequence_num);
+    data_int(data, "battery_ok",           "Battery",      NULL,         !battery_low);
+    data_int(data, "message_type",         "",             NULL,         message_type);
+    data_dbl(data, "wind_avg_mi_h",        "Wind Speed",   "%.1f mi/h",  wind_speed_mph);
     /* clang-format on */
 
     if (message_type == ACURITE_MSGTYPE_ATLAS_WNDSPD_TEMP_HUM ||
@@ -992,15 +984,16 @@ static int acurite_tower_decode(r_device *decoder, bitbuffer_t *bitbuffer, uint8
         exception++;
 
     /* clang-format off */
-    data_t *data = data_make(
-            "model",                "",             DATA_STRING, "Acurite-Tower",
-            "id",                   "",             DATA_INT,    sensor_id,
-            "channel",              "",             DATA_STRING, channel_str,
-            "battery_ok",           "Battery",      DATA_INT,    !battery_low,
-            "temperature_C",        "Temperature",  DATA_FORMAT, "%.1f C", DATA_DOUBLE, tempc,
-            "humidity",             "Humidity",     DATA_COND, humidity != 127, DATA_FORMAT, "%u %%", DATA_INT,    humidity,
-            "mic",                  "Integrity",    DATA_STRING, "CHECKSUM",
-            NULL);
+    data_t *data = data_new();
+    data_str(data, "model",                "",             NULL,         "Acurite-Tower");
+    data_int(data, "id",                   "",             NULL,         sensor_id);
+    data_str(data, "channel",              "",             NULL,         channel_str);
+    data_int(data, "battery_ok",           "Battery",      NULL,         !battery_low);
+    data_dbl(data, "temperature_C",        "Temperature",  "%.1f C",     tempc);
+    if (humidity != 127) {
+        data_int(data, "humidity",             "Humidity",     "%u %%",      humidity);
+    }
+    data_str(data, "mic",                  "Integrity",    NULL,         "CHECKSUM");
     /* clang-format on */
 
     if (exception) {
@@ -1044,14 +1037,13 @@ static int acurite_1190_decode(r_device *decoder, bitbuffer_t *bitbuffer, uint8_
     int is_wet = (bb[3] & 0x10) >> 4;
 
     /* clang-format off */
-    data_t *data = data_make(
-            "model",                "",             DATA_STRING, "Acurite-Leak",
-            "id",                   "",             DATA_INT,    sensor_id,
-            "channel",              "",             DATA_STRING, channel_str,
-            "battery_ok",           "Battery",      DATA_INT,    !battery_low,
-            "leak_detected",        "Leak",         DATA_INT,    is_wet,
-            "mic",                  "Integrity",    DATA_STRING, "CHECKSUM",
-            NULL);
+    data_t *data = data_new();
+    data_str(data, "model",                "",             NULL,         "Acurite-Leak");
+    data_int(data, "id",                   "",             NULL,         sensor_id);
+    data_str(data, "channel",              "",             NULL,         channel_str);
+    data_int(data, "battery_ok",           "Battery",      NULL,         !battery_low);
+    data_int(data, "leak_detected",        "Leak",         NULL,         is_wet);
+    data_str(data, "mic",                  "Integrity",    NULL,         "CHECKSUM");
     /* clang-format on */
 
     decoder_output_data(decoder, data);
@@ -1127,14 +1119,13 @@ static int acurite_515_decode(r_device *decoder, bitbuffer_t *bitbuffer, uint8_t
     int battery_low = (bb[2] & 0x40) == 0;
 
     /* clang-format off */
-    data_t *data = data_make(
-        "model",                "",             DATA_STRING, "Acurite-515",
-        "id",                   "",             DATA_INT,    sensor_id,
-        "channel",              "",             DATA_STRING, channel_type_str,
-        "battery_ok",           "Battery",      DATA_INT,    !battery_low,
-        "temperature_F",        "Temperature",  DATA_FORMAT, "%.1f F", DATA_DOUBLE, tempf,
-        "mic",                  "Integrity",    DATA_STRING, "CHECKSUM",
-        NULL);
+    data_t *data = data_new();
+    data_str(data, "model",                "",             NULL,         "Acurite-515");
+    data_int(data, "id",                   "",             NULL,         sensor_id);
+    data_str(data, "channel",              "",             NULL,         channel_type_str);
+    data_int(data, "battery_ok",           "Battery",      NULL,         !battery_low);
+    data_dbl(data, "temperature_F",        "Temperature",  "%.1f F",     tempf);
+    data_str(data, "mic",                  "Integrity",    NULL,         "CHECKSUM");
     /* clang-format on */
 
     if (exception) {
@@ -1205,15 +1196,14 @@ static int acurite_optimus_decode(r_device *decoder, bitbuffer_t *bitbuffer, uin
     }
     float wind_speed_kmh = wind_speed_mph * 1.609344f;
 
-    data_t *data = data_make(
-            "model",                "",             DATA_STRING, "Acurite-Optimus",
-            "id",                   "",             DATA_INT,    sensor_id,
-            "channel",              "",             DATA_STRING, channel_str,
-            "sequence_num",         "",             DATA_INT,    sequence_num,
-            "battery_ok",           "Battery",      DATA_INT,    !battery_low,
-            "wind_avg_mi_h",        "Wind Speed",   DATA_FORMAT, "%.1f mi/h", DATA_DOUBLE, (double)wind_speed_mph,
-            "wind_avg_km_h",        "Wind Speed",   DATA_FORMAT, "%.1f km/h", DATA_DOUBLE, (double)wind_speed_kmh,
-            NULL);
+    data_t *data = data_new();
+    data_str(data, "model",                "",             NULL,         "Acurite-Optimus");
+    data_int(data, "id",                   "",             NULL,         sensor_id);
+    data_str(data, "channel",              "",             NULL,         channel_str);
+    data_int(data, "sequence_num",         "",             NULL,         sequence_num);
+    data_int(data, "battery_ok",           "Battery",      NULL,         !battery_low);
+    data_dbl(data, "wind_avg_mi_h",        "Wind Speed",   "%.1f mi/h",  (double)wind_speed_mph);
+    data_dbl(data, "wind_avg_km_h",        "Wind Speed",   "%.1f km/h",  (double)wind_speed_kmh);
 
     if (message_type == ACURITE_MSGTYPE_OPTIMUS_TEMP_HUM) {
         int temp_raw = (bb[4] & 0x3f) << 5 | (bb[5] & 0x7c) >> 2;
@@ -1705,15 +1695,14 @@ static int acurite_986_decode(r_device *decoder, bitbuffer_t *bitbuffer)
         decoder_logf(decoder, 1, __func__, "sensor 0x%04x - %d%c: %d F", sensor_id, sensor_num, sensor_type, tempf);
 
         /* clang-format off */
-        data_t *data = data_make(
-                "model",            "",             DATA_STRING, "Acurite-986",
-                "id",               "",             DATA_INT,    sensor_id,
-                "channel",          "",             DATA_STRING, channel_str,
-                "battery_ok",       "Battery",      DATA_INT,    !battery_low,
-                "temperature_F",    "temperature",  DATA_FORMAT, "%f F", DATA_DOUBLE,    (float)tempf,
-                "status",           "Status",       DATA_INT,    status,
-                "mic",              "Integrity",    DATA_STRING, "CRC",
-                NULL);
+        data_t *data = data_new();
+        data_str(data, "model",            "",             NULL,         "Acurite-986");
+        data_int(data, "id",               "",             NULL,         sensor_id);
+        data_str(data, "channel",          "",             NULL,         channel_str);
+        data_int(data, "battery_ok",       "Battery",      NULL,         !battery_low);
+        data_dbl(data, "temperature_F",    "temperature",  "%f F",       (float)tempf);
+        data_int(data, "status",           "Status",       NULL,         status);
+        data_str(data, "mic",              "Integrity",    NULL,         "CRC");
         /* clang-format on */
 
         decoder_output_data(decoder, data);
@@ -1865,15 +1854,14 @@ static int acurite_985_decode(r_device *decoder, bitbuffer_t *bitbuffer)
         decoder_logf(decoder, 1, __func__, "sensor 0x%04x - %d%c: %d F", sensor_id, sensor_num, sensor_type, tempf);
 
         /* clang-format off */
-        data_t *data = data_make(
-                "model",            "",             DATA_STRING, "Acurite-985",
-                "id",               "",             DATA_INT,    sensor_id,
-                "channel",          "",             DATA_STRING, channel_str,
-                "battery_ok",       "Battery",      DATA_INT,    !battery_low,
-                "temperature_F",    "temperature",  DATA_FORMAT, "%f F", DATA_DOUBLE,    (float)tempf,
-                "status",           "Status",       DATA_INT,    status,
-                "mic",              "Integrity",    DATA_STRING, "CRC",
-                NULL);
+        data_t *data = data_new();
+        data_str(data, "model",            "",             NULL,         "Acurite-985");
+        data_int(data, "id",               "",             NULL,         sensor_id);
+        data_str(data, "channel",          "",             NULL,         channel_str);
+        data_int(data, "battery_ok",       "Battery",      NULL,         !battery_low);
+        data_dbl(data, "temperature_F",    "temperature",  "%f F",       (float)tempf);
+        data_int(data, "status",           "Status",       NULL,         status);
+        data_str(data, "mic",              "Integrity",    NULL,         "CRC");
         /* clang-format on */
 
         decoder_output_data(decoder, data);
@@ -1953,15 +1941,14 @@ static int acurite_606_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     temp_c     = temp_raw * 0.1f;
 
     /* clang-format off */
-    data_t *data = data_make(
-            "model",            "",             DATA_STRING, "Acurite-606TX",
-            "id",               "",             DATA_INT, sensor_id,
-            "channel",          "Channel",      DATA_INT,   channel,
-            "battery_ok",       "Battery",      DATA_INT,    battery_ok,
-            "button",           "Button",       DATA_INT,   button,
-            "temperature_C",    "Temperature",  DATA_FORMAT, "%.1f C", DATA_DOUBLE, temp_c,
-            "mic",              "Integrity",    DATA_STRING, "CHECKSUM",
-            NULL);
+    data_t *data = data_new();
+    data_str(data, "model",            "",             NULL,         "Acurite-606TX");
+    data_int(data, "id",               "",             NULL,         sensor_id);
+    data_int(data, "channel",          "Channel",      NULL,         channel);
+    data_int(data, "battery_ok",       "Battery",      NULL,         battery_ok);
+    data_int(data, "button",           "Button",       NULL,         button);
+    data_dbl(data, "temperature_C",    "Temperature",  "%.1f C",     temp_c);
+    data_str(data, "mic",              "Integrity",    NULL,         "CHECKSUM");
     /* clang-format on */
 
     decoder_output_data(decoder, data);
@@ -2027,15 +2014,18 @@ static int acurite_590tx_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     }
 
     /* clang-format off */
-    data_t *data = data_make(
-            "model",            "",             DATA_STRING, "Acurite-590TX",
-            "id",               "",             DATA_INT,    sensor_id,
-            "channel",          "Channel",      DATA_INT,    channel,
-            "battery_ok",       "Battery",      DATA_INT,    battery_ok,
-            "humidity",         "Humidity",     DATA_COND,   humidity != -1,    DATA_INT,    humidity,
-            "temperature_C",    "Temperature",  DATA_COND,   humidity == -1,    DATA_FORMAT, "%.1f C", DATA_DOUBLE, temp_c,
-            "mic",              "Integrity",    DATA_STRING, "PARITY",
-            NULL);
+    data_t *data = data_new();
+    data_str(data, "model",            "",             NULL,         "Acurite-590TX");
+    data_int(data, "id",               "",             NULL,         sensor_id);
+    data_int(data, "channel",          "Channel",      NULL,         channel);
+    data_int(data, "battery_ok",       "Battery",      NULL,         battery_ok);
+    if (humidity != -1) {
+        data_int(data, "humidity",         "Humidity",     NULL,         humidity);
+    }
+    if (humidity == -1) {
+        data_dbl(data, "temperature_C",    "Temperature",  "%.1f C",     temp_c);
+    }
+    data_str(data, "mic",              "Integrity",    NULL,         "PARITY");
     /* clang-format on */
 
     decoder_output_data(decoder, data);
@@ -2107,20 +2097,31 @@ static int acurite_00275rm_decode(r_device *decoder, bitbuffer_t *bitbuffer)
         int phumidity = b[9] & 0x7f; // valid only if (probe == 3)
 
         /* clang-format off */
-        data_t *data = data_make(
-                "model",            "",             DATA_COND,      model_flag, DATA_STRING, "Acurite-00275rm",
-                "model",            "",             DATA_COND,      !model_flag, DATA_STRING, "Acurite-00276rm",
-                "subtype",          "Probe",        DATA_INT,       probe,
-                "id",               "",             DATA_INT,       id,
-                "battery_ok",       "Battery",      DATA_INT,       !battery_low,
-                "temperature_C",    "Celsius",      DATA_FORMAT,    "%.1f C",  DATA_DOUBLE, tempc,
-                "humidity",         "Humidity",     DATA_FORMAT,    "%u %%", DATA_INT,      humidity,
-                "water",            "",             DATA_COND, probe == 1, DATA_INT,        water,
-                "temperature_1_C",  "Celsius",      DATA_COND, probe == 2, DATA_FORMAT, "%.1f C",   DATA_DOUBLE, ptempc,
-                "temperature_1_C",  "Celsius",      DATA_COND, probe == 3, DATA_FORMAT, "%.1f C",   DATA_DOUBLE, ptempc,
-                "humidity_1",       "Humidity",     DATA_COND, probe == 3, DATA_FORMAT, "%u %%",    DATA_INT,    phumidity,
-                "mic",              "Integrity",    DATA_STRING,    "CRC",
-                NULL);
+        data_t *data = data_new();
+        if (model_flag) {
+            data_str(data, "model",            "",             NULL,         "Acurite-00275rm");
+        }
+        if (!model_flag) {
+            data_str(data, "model",            "",             NULL,         "Acurite-00276rm");
+        }
+        data_int(data, "subtype",          "Probe",        NULL,         probe);
+        data_int(data, "id",               "",             NULL,         id);
+        data_int(data, "battery_ok",       "Battery",      NULL,         !battery_low);
+        data_dbl(data, "temperature_C",    "Celsius",      "%.1f C",     tempc);
+        data_int(data, "humidity",         "Humidity",     "%u %%",      humidity);
+        if (probe == 1) {
+            data_int(data, "water",            "",             NULL,         water);
+        }
+        if (probe == 2) {
+            data_dbl(data, "temperature_1_C",  "Celsius",      "%.1f C",     ptempc);
+        }
+        if (probe == 3) {
+            data_dbl(data, "temperature_1_C",  "Celsius",      "%.1f C",     ptempc);
+        }
+        if (probe == 3) {
+            data_int(data, "humidity_1",       "Humidity",     "%u %%",      phumidity);
+        }
+        data_str(data, "mic",              "Integrity",    NULL,         "CRC");
         /* clang-format on */
 
         decoder_output_data(decoder, data);

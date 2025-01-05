@@ -65,12 +65,11 @@ static int gangqi_decode(r_device *decoder, bitbuffer_t *bitbuffer)
         int button = b[2] & 0x0f;
 
         /* clang-format off */
-        data_t *data = data_make(
-                "model",    "",             DATA_STRING, "GangQi-Remote",
-                "id",       "",             DATA_FORMAT, "%04x", DATA_INT, id,
-                "button",   "Button",       DATA_FORMAT, "%x", DATA_INT, button,
-                "mic",      "Integrity",    DATA_STRING, "CHECKSUM",
-                NULL);
+        data_t *data = data_new();
+        data_str(data, "model",    "",             NULL,         "GangQi-Remote");
+        data_int(data, "id",       "",             "%04x",       id);
+        data_int(data, "button",   "Button",       "%x",         button);
+        data_str(data, "mic",      "Integrity",    NULL,         "CHECKSUM");
         /* clang-format on */
 
         decoder_output_data(decoder, data);

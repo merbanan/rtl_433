@@ -100,16 +100,17 @@ static int watchman_plus_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     char level_str[2] = {level > 9 ? 'F' : (char)('0' + level), 0};
 
     /* clang-format off */
-    data_t *data = data_make(
-            "model",        "",             DATA_STRING, "Watchman-Plus",
-            "id",           "",             DATA_STRING, id_str,
-            "level",        "Level",        DATA_COND, !level_fault, DATA_STRING, level_str,
-            "level_fault",  "Level fault",  DATA_INT,    level_fault,
-            "bund_alarm",   "Bund alarm",   DATA_INT,    bund_alarm,
-            "bund_fault",   "Bund fault",   DATA_INT,    bund_fault,
-            "battery_ok",   "Battery",      DATA_INT,    !battery_low,
-            "mic",          "Integrity",    DATA_STRING, "CHECKSUM",
-            NULL);
+    data_t *data = data_new();
+    data_str(data, "model",        "",             NULL,         "Watchman-Plus");
+    data_str(data, "id",           "",             NULL,         id_str);
+    if (!level_fault) {
+        data_str(data, "level",        "Level",        NULL,         level_str);
+    }
+    data_int(data, "level_fault",  "Level fault",  NULL,         level_fault);
+    data_int(data, "bund_alarm",   "Bund alarm",   NULL,         bund_alarm);
+    data_int(data, "bund_fault",   "Bund fault",   NULL,         bund_fault);
+    data_int(data, "battery_ok",   "Battery",      NULL,         !battery_low);
+    data_str(data, "mic",          "Integrity",    NULL,         "CHECKSUM");
     /* clang-format on */
 
     decoder_output_data(decoder, data);

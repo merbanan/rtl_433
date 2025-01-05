@@ -81,14 +81,13 @@ static int eberle_instat868r1_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     }
 
     /* clang-format off */
-    data_t *data = data_make(
-            "model",        "",             DATA_STRING, "Eberle-Instat868r1",
-            "id",           "",             DATA_FORMAT, "%03x", DATA_INT, id,
-            "command",      "Command",      DATA_STRING, command,
-            "action_code",  "Action Code",  DATA_FORMAT, "%01x", DATA_INT, action,
-            "counter",      "Counter",      DATA_INT,    counter,
-            "mic",          "Integrity",    DATA_STRING, "CHECKSUM",
-            NULL);
+    data_t *data = data_new();
+    data_str(data, "model",        "",             NULL,         "Eberle-Instat868r1");
+    data_int(data, "id",           "",             "%03x",       id);
+    data_str(data, "command",      "Command",      NULL,         command);
+    data_int(data, "action_code",  "Action Code",  "%01x",       action);
+    data_int(data, "counter",      "Counter",      NULL,         counter);
+    data_str(data, "mic",          "Integrity",    NULL,         "CHECKSUM");
     /* clang-format on */
 
     decoder_output_data(decoder, data);

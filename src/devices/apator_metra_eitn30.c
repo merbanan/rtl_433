@@ -188,15 +188,14 @@ static int apator_metra_eitn30_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     sprintf(date_str, "%04d-%02d-%02d", 2000 + year, month, day);
 
     /* clang-format off */
-    data_t *data = data_make(
-        "model",           "",                         DATA_STRING, "ApatorMetra-EITN30",
-        "id",              "ID",                       DATA_FORMAT, "%09d",  DATA_INT,    id,
-        "len",             "Frame length",             DATA_INT,    len,
-        "current_heating", "Current Heating",          DATA_INT,    current,
-        "last_yr_heating", "Last Year Heating",        DATA_INT,    last_yr,
-        "date",            "Date",                     DATA_STRING, date_str,
-        "mic",             "Integrity",                DATA_STRING, "CRC",
-        NULL);
+    data_t *data = data_new();
+    data_str(data, "model",           "",                         NULL,         "ApatorMetra-EITN30");
+    data_int(data, "id",              "ID",                       "%09d",       id);
+    data_int(data, "len",             "Frame length",             NULL,         len);
+    data_int(data, "current_heating", "Current Heating",          NULL,         current);
+    data_int(data, "last_yr_heating", "Last Year Heating",        NULL,         last_yr);
+    data_str(data, "date",            "Date",                     NULL,         date_str);
+    data_str(data, "mic",             "Integrity",                NULL,         "CRC");
     /* clang-format on */
 
     decoder_output_data(decoder, data);

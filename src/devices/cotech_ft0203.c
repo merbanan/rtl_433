@@ -61,15 +61,14 @@ static int cotech_ft0203_decode(r_device *decoder, bitbuffer_t *bitbuffer)
             int dir_deg    = (dir_msb << 8) | b[5];
 
             /* clang-format off */
-            data_t *data = data_make(
-                    "model",         "",             DATA_STRING, "Cotech-FT0203",
-                    "id",            "ID",           DATA_INT,    id,
-                    "battery_ok",    "Battery",      DATA_INT,    battery_ok,
-                    "wind_dir_deg",  "Wind direction", DATA_INT,  dir_deg,
-                    "wind_avg_m_s",  "Wind",         DATA_FORMAT, "%.1f m/s", DATA_DOUBLE, avg_raw * 0.1,
-                    "wind_max_m_s",  "Gust",         DATA_FORMAT, "%.1f m/s", DATA_DOUBLE, gust_raw * 0.1,
-                    "mic",           "Integrity",    DATA_STRING, "CRC",
-                    NULL);
+            data_t *data = data_new();
+            data_str(data, "model",         "",             NULL,         "Cotech-FT0203");
+            data_int(data, "id",            "ID",           NULL,         id);
+            data_int(data, "battery_ok",    "Battery",      NULL,         battery_ok);
+            data_int(data, "wind_dir_deg",  "Wind direction", NULL,         dir_deg);
+            data_dbl(data, "wind_avg_m_s",  "Wind",         "%.1f m/s",   avg_raw * 0.1);
+            data_dbl(data, "wind_max_m_s",  "Gust",         "%.1f m/s",   gust_raw * 0.1);
+            data_str(data, "mic",           "Integrity",    NULL,         "CRC");
             /* clang-format on */
 
             decoder_output_data(decoder, data);

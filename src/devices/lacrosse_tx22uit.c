@@ -206,18 +206,29 @@ static int lacrosse_tx22uit_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     }
 
     /* clang-format off */
-    data = data_make(
-        "model",            "",               DATA_STRING, "LaCrosse-TX22UIT",
-        "id",               "Sensor ID",      DATA_FORMAT, "%02x", DATA_INT, id,
-        "flags",            "Flags",          DATA_FORMAT, "%02x", DATA_INT, flags,
-        "temperature_C",    "Temperature",    DATA_COND, valid_temp, DATA_FORMAT, "%.1f C", DATA_DOUBLE, temp_c,
-        "humidity",         "Humidity",       DATA_COND, valid_hum,  DATA_FORMAT, "%u %%", DATA_INT, humidity,
-        "rain_mm",          "Rainfall",       DATA_COND, valid_rain, DATA_FORMAT, "%.2f mm", DATA_DOUBLE, rain_mm,
-        "wind_avg_km_h",    "Wind speed",     DATA_COND, valid_wind, DATA_FORMAT, "%.1f km/h", DATA_DOUBLE, speed_kmh,
-        "wind_gust_km_h",   "Wind gust",      DATA_COND, valid_gust, DATA_FORMAT, "%.1f km/h", DATA_DOUBLE, wind_gust_kmh,
-        "wind_dir_deg",     "Wind direction", DATA_COND, valid_dir,  DATA_INT, direction,
-        "mic",              "Integrity",      DATA_STRING, "CRC",
-        NULL);
+    data = data_new();
+    data_str(data, "model",            "",               NULL,         "LaCrosse-TX22UIT");
+    data_int(data, "id",               "Sensor ID",      "%02x",       id);
+    data_int(data, "flags",            "Flags",          "%02x",       flags);
+    if (valid_temp) {
+        data_dbl(data, "temperature_C",    "Temperature",    "%.1f C",     temp_c);
+    }
+    if (valid_hum) {
+        data_int(data, "humidity",         "Humidity",       "%u %%",      humidity);
+    }
+    if (valid_rain) {
+        data_dbl(data, "rain_mm",          "Rainfall",       "%.2f mm",    rain_mm);
+    }
+    if (valid_wind) {
+        data_dbl(data, "wind_avg_km_h",    "Wind speed",     "%.1f km/h",  speed_kmh);
+    }
+    if (valid_gust) {
+        data_dbl(data, "wind_gust_km_h",   "Wind gust",      "%.1f km/h",  wind_gust_kmh);
+    }
+    if (valid_dir) {
+        data_int(data, "wind_dir_deg",     "Wind direction", NULL,         direction);
+    }
+    data_str(data, "mic",              "Integrity",      NULL,         "CRC");
 
     decoder_output_data(decoder, data);
     return 1;

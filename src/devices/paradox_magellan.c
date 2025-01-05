@@ -103,16 +103,23 @@ static int paradox_magellan_decode(r_device *decoder, bitbuffer_t *bitbuffer)
         int sensor = type >= 1 && type <= 3;
 
         /* clang-format off */
-        data_t *data = data_make(
-                "model",        "",             DATA_STRING, "Paradox-Magellan",
-                "id",           "",             DATA_FORMAT, "%04x", DATA_INT, id,
-                "subtype",      "Type",         DATA_COND, *subtype, DATA_STRING, subtype,
-                "event",        "Event",        DATA_FORMAT, "%02x", DATA_INT, event,
-                "alarm",        "Alarm",        DATA_COND, sensor && state <= 3, DATA_INT, state & 1,
-                "tamper",       "Tamper",       DATA_COND, sensor && state <= 3, DATA_INT, (state >> 1) & 1,
-                "battery_ok",   "Battery",      DATA_COND, state == 0x9 || state == 0xa, DATA_INT, state == 0xa,
-                "mic",          "Integrity",    DATA_STRING, "CRC",
-                NULL);
+        data_t *data = data_new();
+        data_str(data, "model",        "",             NULL,         "Paradox-Magellan");
+        data_int(data, "id",           "",             "%04x",       id);
+        if (*subtype) {
+            data_str(data, "subtype",      "Type",         NULL,         subtype);
+        }
+        data_int(data, "event",        "Event",        "%02x",       event);
+        if (sensor && state <= 3) {
+            data_int(data, "alarm",        "Alarm",        NULL,         state & 1);
+        }
+        if (sensor && state <= 3) {
+            data_int(data, "tamper",       "Tamper",       NULL,         (state >> 1) & 1);
+        }
+        if (state == 0x9 || state == 0xa) {
+            data_int(data, "battery_ok",   "Battery",      NULL,         state == 0xa);
+        }
+        data_str(data, "mic",          "Integrity",    NULL,         "CRC");
         /* clang-format on */
 
         decoder_output_data(decoder, data);

@@ -70,17 +70,20 @@ static int renault_keyfob_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     snprintf(code_str, sizeof(code_str), "%02x%02x%02x%02x", b[8], b[9], b[10], b[11]);
 
     /* clang-format off */
-    data_t *data = data_make(
-            "model",        "",             DATA_STRING, "Renault-Keyfob",
-            "id",           "ID",           DATA_STRING, id_str,
-            "button_code",  "Button code",  DATA_INT,    button,
-            "button",       "Button",       DATA_COND,   button == 0x04, DATA_STRING, "Lock",
-            "button",       "Button",       DATA_COND,   button == 0x08, DATA_STRING, "Unlock",
-            "repeat",       "Repeat",       DATA_INT,    repeat,
-            "counter",      "Counter",      DATA_INT,    counter,
-            "encrypted",    "Encrypted",    DATA_STRING, code_str,
-            "mic",          "Integrity",    DATA_STRING, "CHECKSUM",
-            NULL);
+    data_t *data = data_new();
+    data_str(data, "model",        "",             NULL,         "Renault-Keyfob");
+    data_str(data, "id",           "ID",           NULL,         id_str);
+    data_int(data, "button_code",  "Button code",  NULL,         button);
+    if (button == 0x04) {
+        data_str(data, "button",       "Button",       NULL,         "Lock");
+    }
+    if (button == 0x08) {
+        data_str(data, "button",       "Button",       NULL,         "Unlock");
+    }
+    data_int(data, "repeat",       "Repeat",       NULL,         repeat);
+    data_int(data, "counter",      "Counter",      NULL,         counter);
+    data_str(data, "encrypted",    "Encrypted",    NULL,         code_str);
+    data_str(data, "mic",          "Integrity",    NULL,         "CHECKSUM");
     /* clang-format on */
 
     decoder_output_data(decoder, data);

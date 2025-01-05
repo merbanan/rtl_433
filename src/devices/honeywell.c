@@ -125,20 +125,19 @@ static int honeywell_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     int heartbeat   = (event & 0x04) >> 2;
 
     /* clang-format off */
-    data_t *data = data_make(
-            "model",        "",         DATA_STRING, "Honeywell-Security",
-            "id",           "",         DATA_FORMAT, "%05x", DATA_INT, device_id,
-            "channel",      "",         DATA_INT,    channel,
-            "event",        "",         DATA_FORMAT, "%02x", DATA_INT, event,
-            "state",        "",         DATA_STRING, contact ? "open" : "closed", // Ignore the reed switch legacy.
-            "contact_open", "",         DATA_INT,    contact,
-            "reed_open",    "",         DATA_INT,    reed,
-            "alarm",        "",         DATA_INT,    alarm,
-            "tamper",       "",         DATA_INT,    tamper,
-            "battery_ok",   "Battery",  DATA_INT,    !battery_low,
-            "heartbeat",    "",         DATA_INT,    heartbeat,
-            "mic",          "Integrity",    DATA_STRING, "CRC",
-            NULL);
+    data_t *data = data_new();
+    data_str(data, "model",        "",         NULL,         "Honeywell-Security");
+    data_int(data, "id",           "",         "%05x",       device_id);
+    data_int(data, "channel",      "",         NULL,         channel);
+    data_int(data, "event",        "",         "%02x",       event);
+    data_str(data, "state",        "",         NULL,         contact ? "open" : "closed"); // Ignore the reed switch legacy.
+    data_int(data, "contact_open", "",         NULL,         contact);
+    data_int(data, "reed_open",    "",         NULL,         reed);
+    data_int(data, "alarm",        "",         NULL,         alarm);
+    data_int(data, "tamper",       "",         NULL,         tamper);
+    data_int(data, "battery_ok",   "Battery",  NULL,         !battery_low);
+    data_int(data, "heartbeat",    "",         NULL,         heartbeat);
+    data_str(data, "mic",          "Integrity",    NULL,         "CRC");
     /* clang-format on */
 
     decoder_output_data(decoder, data);

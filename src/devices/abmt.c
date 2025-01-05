@@ -70,11 +70,10 @@ static int abmt_callback(r_device *decoder, bitbuffer_t *bitbuffer)
     temp_c = (float)temp;
 
     /* clang-format off */
-    data_t *data = data_make(
-             "model",         "",            DATA_STRING, "Basics-Meat",
-             "id",            "Id",          DATA_INT,    id,
-             "temperature_C", "Temperature", DATA_FORMAT, "%.1f C", DATA_DOUBLE, temp_c,
-             NULL);
+    data_t *data = data_new();
+    data_str(data, "model",         "",            NULL,         "Basics-Meat");
+    data_int(data, "id",            "Id",          NULL,         id);
+    data_dbl(data, "temperature_C", "Temperature", "%.1f C",     temp_c);
     /* clang-format on */
     decoder_output_data(decoder, data);
     return 1;

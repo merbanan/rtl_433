@@ -130,16 +130,21 @@ static int olympia_9571_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     /* clang-format on */
 
     /* clang-format off */
-    data_t *data = data_make(
-            "model",      "Model",     DATA_STRING, "Olympia-9571",
-            "subtype",    "Device",    DATA_STRING, subtype,
-            "id",         "ID",        DATA_FORMAT, "%06x", DATA_INT, id,
-            "state",      "State",     DATA_COND, has_state, DATA_STRING, state ? state : "",
-            "cmd",        "CMD",       DATA_COND, has_cmd, DATA_STRING, cmd ? cmd : "",
-            "cmd_id",     "CMD_ID",    DATA_COND, has_cmd, DATA_INT, cmd_id,
-            "battery_ok", "Battery",   DATA_INT,   !(batt_weak || batt_crit),
-            "mic",        "Integrity", DATA_STRING, "CHECKSUM",
-            NULL);
+    data_t *data = data_new();
+    data_str(data, "model",      "Model",     NULL,         "Olympia-9571");
+    data_str(data, "subtype",    "Device",    NULL,         subtype);
+    data_int(data, "id",         "ID",        "%06x",       id);
+    if (has_state) {
+        data_str(data, "state",      "State",     NULL,         state ? state : "");
+    }
+    if (has_cmd) {
+        data_str(data, "cmd",        "CMD",       NULL,         cmd ? cmd : "");
+    }
+    if (has_cmd) {
+        data_int(data, "cmd_id",     "CMD_ID",    NULL,         cmd_id);
+    }
+    data_int(data, "battery_ok", "Battery",   NULL,         !(batt_weak || batt_crit));
+    data_str(data, "mic",        "Integrity", NULL,         "CHECKSUM");
     /* clang-format on */
 
     decoder_output_data(decoder, data);

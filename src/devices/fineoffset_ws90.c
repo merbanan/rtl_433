@@ -181,42 +181,67 @@ static int fineoffset_ws90_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     snprintf(extra, sizeof(extra), "%02x%02x%02x%02x%02x------%02x%02x%02x%02x%02x%02x%02x", b[14], b[15], b[16], b[17], b[18], /* b[19,20] is the rain sensor, b[21] is supercap_V */ b[22], b[23], b[24], b[25], b[26], b[27], b[28]);
 
     /* clang-format off */
-    data_t *data = data_make(
-            "model",            "",                 DATA_STRING, "Fineoffset-WS90",
-            "id",               "ID",               DATA_FORMAT, "%06x", DATA_INT,    id,
-            "battery_ok",       "Battery level",    DATA_DOUBLE, battery_lvl * 0.01f,
-            "battery_mV",       "Battery Voltage",  DATA_FORMAT, "%d mV", DATA_INT,    battery_mv,
-            "temperature_C",    "Temperature",      DATA_COND, temp_raw != 0x3ff,   DATA_FORMAT, "%.1f C",   DATA_DOUBLE, temp_c,
-            "temperature_fine_C", "Temperature (0.01 C)", DATA_COND, temp_raw != 0x3ff && temp_digit != 0xf, DATA_FORMAT, "%.2f C", DATA_DOUBLE, (temp_raw * 10 + temp_digit - 4000) * 0.01f,
-            "humidity",         "Humidity",         DATA_COND, humidity != 0xff,    DATA_FORMAT, "%u %%",    DATA_INT, humidity,
-            "temperature_raw_C", "Raw Temperature", DATA_COND, temp_raw_ext != 0x3fff, DATA_FORMAT, "%.2f C", DATA_DOUBLE, (temp_raw_ext - 4000) * 0.01f,
-            "temperature_2_C",  "Temperature 2",    DATA_COND, temp_2_raw != 0x3fff, DATA_FORMAT, "%.2f C", DATA_DOUBLE, (temp_2_raw - 4000) * 0.01f,
-            "pressure_hPa",     "Pressure",         DATA_COND, pressure != 0x3fff, DATA_FORMAT, "%.1f hPa", DATA_DOUBLE, pressure * 0.1f,
-            "wind_dir_deg",     "Wind direction",   DATA_COND, wind_dir != 0x1ff,   DATA_INT, wind_dir,
-            "wind_avg_m_s",     "Wind speed",       DATA_COND, wind_avg != 0x1ff,   DATA_FORMAT, "%.1f m/s", DATA_DOUBLE, wind_avg * 0.1f,
-            "wind_max_m_s",     "Gust speed",       DATA_COND, wind_max != 0x1ff,   DATA_FORMAT, "%.1f m/s", DATA_DOUBLE, wind_max * 0.1f,
-            "uvi",              "UV Index",         DATA_COND, uv_index != 0xff,    DATA_FORMAT, "%.1f",     DATA_DOUBLE, uv_index * 0.1f,
-            "light_lux",        "Light",            DATA_COND, light_raw != 0xffff, DATA_FORMAT, "%.1f lux", DATA_DOUBLE, (double)light_lux,
-            "flags",            "Flags",            DATA_FORMAT, "%02x", DATA_INT, flags,
-            "ultrasonic_status", "Ultrasonic Status", DATA_INT, ult_status,
-            "ultrasonic_signal", "Ultrasonic Signal", DATA_INT, ult_signal,
-            "ultrasonic_cfg",   "Ultrasonic Config", DATA_COND, ult_cfg >= 0, DATA_INT, ult_cfg,
-            "rain_mm",          "Total Rain",       DATA_FORMAT, "%.1f mm", DATA_DOUBLE, rain_raw * 0.1f,
-            "rain_start",       "Rain Start",       DATA_INT, rain_start,
-            "rain_state",       "Rain State",       DATA_INT, rain_state,
-            "rain_state_changes", "Rain State Changes", DATA_INT, rain_changes,
-            "rain_intensity_sum", "Rain Intensity Sum", DATA_INT, rain_int_sum,
-            "piezo_waves",      "Piezo Waves",      DATA_INT, piezo_waves,
-            "piezo_rain_waves", "Piezo Rain Waves", DATA_INT, piezo_rain,
-            "rain_adc_1",       "Rain ADC 1",       DATA_INT, rain_adc_1,
-            "rain_adc_2",       "Rain ADC 2",       DATA_INT, rain_adc_2,
-            "rain_adc_slope_1", "Rain ADC Slope 1", DATA_INT, rain_slope_1,
-            "rain_adc_slope_2", "Rain ADC Slope 2", DATA_INT, rain_slope_2,
-            "supercap_V",       "Supercap Voltage", DATA_COND, supercap_V != 0xff, DATA_FORMAT, "%.1f V", DATA_DOUBLE, supercap_V * 0.1f,
-            "firmware",         "Firmware Version", DATA_INT, firmware,
-            "data",             "Extra Data",       DATA_STRING, extra,
-            "mic",              "Integrity",        DATA_STRING, "CRC",
-            NULL);
+    data_t *data = data_new();
+    data_str(data, "model",            "",                 NULL,         "Fineoffset-WS90");
+    data_int(data, "id",               "ID",               "%06x",       id);
+    data_dbl(data, "battery_ok",       "Battery level",    NULL,         battery_lvl * 0.01f);
+    data_int(data, "battery_mV",       "Battery Voltage",  "%d mV",      battery_mv);
+    if (temp_raw != 0x3ff) {
+        data_dbl(data, "temperature_C",    "Temperature",      "%.1f C",     temp_c);
+    }
+    if (temp_raw != 0x3ff && temp_digit != 0xf) {
+        data_dbl(data, "temperature_fine_C", "Temperature (0.01 C)", "%.2f C",     (temp_raw * 10 + temp_digit - 4000) * 0.01f);
+    }
+    if (humidity != 0xff) {
+        data_int(data, "humidity",         "Humidity",         "%u %%",      humidity);
+    }
+    if (temp_raw_ext != 0x3fff) {
+        data_dbl(data, "temperature_raw_C", "Raw Temperature", "%.2f C",     (temp_raw_ext - 4000) * 0.01f);
+    }
+    if (temp_2_raw != 0x3fff) {
+        data_dbl(data, "temperature_2_C",  "Temperature 2",    "%.2f C",     (temp_2_raw - 4000) * 0.01f);
+    }
+    if (pressure != 0x3fff) {
+        data_dbl(data, "pressure_hPa",     "Pressure",         "%.1f hPa",   pressure * 0.1f);
+    }
+    if (wind_dir != 0x1ff) {
+        data_int(data, "wind_dir_deg",     "Wind direction",   NULL,         wind_dir);
+    }
+    if (wind_avg != 0x1ff) {
+        data_dbl(data, "wind_avg_m_s",     "Wind speed",       "%.1f m/s",   wind_avg * 0.1f);
+    }
+    if (wind_max != 0x1ff) {
+        data_dbl(data, "wind_max_m_s",     "Gust speed",       "%.1f m/s",   wind_max * 0.1f);
+    }
+    if (uv_index != 0xff) {
+        data_dbl(data, "uvi",              "UV Index",         "%.1f",       uv_index * 0.1f);
+    }
+    if (light_raw != 0xffff) {
+        data_dbl(data, "light_lux",        "Light",            "%.1f lux",   (double)light_lux);
+    }
+    data_int(data, "flags",            "Flags",            "%02x",       flags);
+    data_int(data, "ultrasonic_status", "Ultrasonic Status", NULL,         ult_status);
+    data_int(data, "ultrasonic_signal", "Ultrasonic Signal", NULL,         ult_signal);
+    if (ult_cfg >= 0) {
+        data_int(data, "ultrasonic_cfg",   "Ultrasonic Config", NULL,         ult_cfg);
+    }
+    data_dbl(data, "rain_mm",          "Total Rain",       "%.1f mm",    rain_raw * 0.1f);
+    data_int(data, "rain_start",       "Rain Start",       NULL,         rain_start);
+    data_int(data, "rain_state",       "Rain State",       NULL,         rain_state);
+    data_int(data, "rain_state_changes", "Rain State Changes", NULL,         rain_changes);
+    data_int(data, "rain_intensity_sum", "Rain Intensity Sum", NULL,         rain_int_sum);
+    data_int(data, "piezo_waves",      "Piezo Waves",      NULL,         piezo_waves);
+    data_int(data, "piezo_rain_waves", "Piezo Rain Waves", NULL,         piezo_rain);
+    data_int(data, "rain_adc_1",       "Rain ADC 1",       NULL,         rain_adc_1);
+    data_int(data, "rain_adc_2",       "Rain ADC 2",       NULL,         rain_adc_2);
+    data_int(data, "rain_adc_slope_1", "Rain ADC Slope 1", NULL,         rain_slope_1);
+    data_int(data, "rain_adc_slope_2", "Rain ADC Slope 2", NULL,         rain_slope_2);
+    if (supercap_V != 0xff) {
+        data_dbl(data, "supercap_V",       "Supercap Voltage", "%.1f V",     supercap_V * 0.1f);
+    }
+    data_int(data, "firmware",         "Firmware Version", NULL,         firmware);
+    data_str(data, "data",             "Extra Data",       NULL,         extra);
+    data_str(data, "mic",              "Integrity",        NULL,         "CRC");
     /* clang-format on */
 
     decoder_output_data(decoder, data);

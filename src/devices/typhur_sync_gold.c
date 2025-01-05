@@ -112,20 +112,19 @@ static int typhur_sync_gold_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     int counter     = typhur_le16(&b[20]);
 
     /* clang-format off */
-    data_t *data = data_make(
-            "model",        "",             DATA_STRING, "Typhur-SyncGold",
-            "id",           "",             DATA_FORMAT, "%06x", DATA_INT, id,
-            "in_base",      "In base",      DATA_INT,    in_base,
-            "counter",      "Counter",      DATA_INT,    counter,
-            "battery_V",    "Battery",      DATA_FORMAT, "%.2f V", DATA_DOUBLE, battery_v,
-            "temperature_1_C", "Probe 1",   DATA_FORMAT, "%.2f C", DATA_DOUBLE, temp_1_c,
-            "temperature_2_C", "Probe 2",   DATA_FORMAT, "%.2f C", DATA_DOUBLE, temp_2_c,
-            "temperature_3_C", "Probe 3",   DATA_FORMAT, "%.2f C", DATA_DOUBLE, temp_3_c,
-            "temperature_4_C", "Probe 4",   DATA_FORMAT, "%.2f C", DATA_DOUBLE, temp_4_c,
-            "temperature_5_C", "Probe 5",   DATA_FORMAT, "%.2f C", DATA_DOUBLE, temp_5_c,
-            "ambient_C",    "Ambient",      DATA_FORMAT, "%.1f C", DATA_DOUBLE, ambient_c,
-            "mic",          "Integrity",    DATA_STRING, "CRC",
-            NULL);
+    data_t *data = data_new();
+    data_str(data, "model",        "",             NULL,         "Typhur-SyncGold");
+    data_int(data, "id",           "",             "%06x",       id);
+    data_int(data, "in_base",      "In base",      NULL,         in_base);
+    data_int(data, "counter",      "Counter",      NULL,         counter);
+    data_dbl(data, "battery_V",    "Battery",      "%.2f V",     battery_v);
+    data_dbl(data, "temperature_1_C", "Probe 1",   "%.2f C",     temp_1_c);
+    data_dbl(data, "temperature_2_C", "Probe 2",   "%.2f C",     temp_2_c);
+    data_dbl(data, "temperature_3_C", "Probe 3",   "%.2f C",     temp_3_c);
+    data_dbl(data, "temperature_4_C", "Probe 4",   "%.2f C",     temp_4_c);
+    data_dbl(data, "temperature_5_C", "Probe 5",   "%.2f C",     temp_5_c);
+    data_dbl(data, "ambient_C",    "Ambient",      "%.1f C",     ambient_c);
+    data_str(data, "mic",          "Integrity",    NULL,         "CRC");
     /* clang-format on */
 
     decoder_output_data(decoder, data);
@@ -180,20 +179,19 @@ static int thermomaven_wtp_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     int counter     = typhur_le16(&b[20]);
 
     /* clang-format off */
-    data_t *data = data_make(
-            "model",        "",             DATA_STRING, "ThermoMaven-WTP",
-            "id",           "",             DATA_FORMAT, "%06x", DATA_INT, id,
-            "in_base",      "In base",      DATA_INT,    in_base,
-            "counter",      "Counter",      DATA_INT,    counter,
-            "battery_V",    "Battery",      DATA_FORMAT, "%.2f V", DATA_DOUBLE, battery_v,
-            "temperature_1_C", "Probe 1",   DATA_FORMAT, "%.2f C", DATA_DOUBLE, temp_1_c,
-            "temperature_2_C", "Probe 2",   DATA_FORMAT, "%.2f C", DATA_DOUBLE, temp_2_c,
-            "temperature_3_C", "Probe 3",   DATA_FORMAT, "%.2f C", DATA_DOUBLE, temp_3_c,
-            "temperature_4_C", "Probe 4",   DATA_FORMAT, "%.2f C", DATA_DOUBLE, temp_4_c,
-            "temperature_5_C", "Probe 5",   DATA_FORMAT, "%.2f C", DATA_DOUBLE, temp_5_c,
-            "ambient_C",    "Ambient",      DATA_FORMAT, "%.1f C", DATA_DOUBLE, ambient_c,
-            "mic",          "Integrity",    DATA_STRING, "CRC",
-            NULL);
+    data_t *data = data_new();
+    data_str(data, "model",        "",             NULL,         "ThermoMaven-WTP");
+    data_int(data, "id",           "",             "%06x",       id);
+    data_int(data, "in_base",      "In base",      NULL,         in_base);
+    data_int(data, "counter",      "Counter",      NULL,         counter);
+    data_dbl(data, "battery_V",    "Battery",      "%.2f V",     battery_v);
+    data_dbl(data, "temperature_1_C", "Probe 1",   "%.2f C",     temp_1_c);
+    data_dbl(data, "temperature_2_C", "Probe 2",   "%.2f C",     temp_2_c);
+    data_dbl(data, "temperature_3_C", "Probe 3",   "%.2f C",     temp_3_c);
+    data_dbl(data, "temperature_4_C", "Probe 4",   "%.2f C",     temp_4_c);
+    data_dbl(data, "temperature_5_C", "Probe 5",   "%.2f C",     temp_5_c);
+    data_dbl(data, "ambient_C",    "Ambient",      "%.1f C",     ambient_c);
+    data_str(data, "mic",          "Integrity",    NULL,         "CRC");
     /* clang-format on */
 
     decoder_output_data(decoder, data);

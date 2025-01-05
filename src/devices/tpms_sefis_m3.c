@@ -122,14 +122,15 @@ static int tpms_sefis_m3_decode(r_device *decoder, bitbuffer_t *bitbuffer)
             b[0], b[1], b[2], b[3], b[4], b[5], b[6]);
 
     /* clang-format off */
-    data_t *data = data_make(
-            "model",         "",             DATA_STRING, "Sefis-M3",
-            "type",          "",             DATA_STRING, "TPMS",
-            "pressure_kPa",  "Pressure",      DATA_COND, has_pressure, DATA_FORMAT, "%.0f kPa", DATA_DOUBLE, (double)pressure_kpa,
-            "temperature_C", "Temperature",   DATA_FORMAT, "%.0f C", DATA_DOUBLE, (double)temperature_c,
-            "code",          "Undecoded data", DATA_STRING, code_str,
-            "mic",           "Integrity",     DATA_STRING, "CRC",
-            NULL);
+    data_t *data = data_new();
+    data_str(data, "model",         "",             NULL,         "Sefis-M3");
+    data_str(data, "type",          "",             NULL,         "TPMS");
+    if (has_pressure) {
+        data_dbl(data, "pressure_kPa",  "Pressure",      "%.0f kPa",   (double)pressure_kpa);
+    }
+    data_dbl(data, "temperature_C", "Temperature",   "%.0f C",     (double)temperature_c);
+    data_str(data, "code",          "Undecoded data", NULL,         code_str);
+    data_str(data, "mic",           "Integrity",     NULL,         "CRC");
     /* clang-format on */
 
     decoder_output_data(decoder, data);

@@ -141,14 +141,13 @@ static int hcs361_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     snprintf(serial_str, sizeof(serial_str), "%08X", serial);
 
     /* clang-format off */
-    data_t *data = data_make(
-            "model",            "",             DATA_STRING,    "Microchip-HCS361",
-            "id",               "",             DATA_STRING,    serial_str,
-            "battery_ok",       "Battery",      DATA_INT,       battery_ok,
-            "button",           "Button",       DATA_INT,       btn_num,
-            "encrypted",        "",             DATA_STRING,    encrypted_str,
-            "mic",              "Integrity",    DATA_STRING,    "CRC",
-            NULL);
+    data_t *data = data_new();
+    data_str(data, "model",            "",             NULL,         "Microchip-HCS361");
+    data_str(data, "id",               "",             NULL,         serial_str);
+    data_int(data, "battery_ok",       "Battery",      NULL,         battery_ok);
+    data_int(data, "button",           "Button",       NULL,         btn_num);
+    data_str(data, "encrypted",        "",             NULL,         encrypted_str);
+    data_str(data, "mic",              "Integrity",    NULL,         "CRC");
     /* clang-format on */
 
     decoder_output_data(decoder, data);

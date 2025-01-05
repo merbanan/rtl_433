@@ -69,12 +69,11 @@ static int feron_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     int command = b[2];
 
     /* clang-format off */
-    data_t *data = data_make(
-            "model",    "",         DATA_STRING, "Feron-Remote",
-            "id",       "",         DATA_FORMAT, "%04x", DATA_INT, id,
-            "command",  "Command",  DATA_FORMAT, "%02x", DATA_INT, command,
-            "mic",      "Integrity", DATA_STRING, "CHECKSUM",
-            NULL);
+    data_t *data = data_new();
+    data_str(data, "model",    "",         NULL,         "Feron-Remote");
+    data_int(data, "id",       "",         "%04x",       id);
+    data_int(data, "command",  "Command",  "%02x",       command);
+    data_str(data, "mic",      "Integrity", NULL,         "CHECKSUM");
     /* clang-format on */
 
     decoder_output_data(decoder, data);

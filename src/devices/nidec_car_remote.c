@@ -130,15 +130,14 @@ static int nidec_car_remote_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     /* clang-format on */
 
     /* clang-format off */
-    data_t *data = data_make(
-            "model",         "model",         DATA_STRING, "Nidec-OUCG8D",
-            "id",            "ID",            DATA_STRING, id_str,
-            "security",      "",              DATA_STRING, security_str,
-            "security_bits", "Security Bits", DATA_INT,    security_bits,
-            "sequence",      "Sequence",      DATA_INT,    sequence,
-            "button_code",   "Button Code",   DATA_INT,    button,
-            "button_str",    "Button",        DATA_STRING, button_str,
-            NULL);
+    data_t *data = data_new();
+    data_str(data, "model",         "model",         NULL,         "Nidec-OUCG8D");
+    data_str(data, "id",            "ID",            NULL,         id_str);
+    data_str(data, "security",      "",              NULL,         security_str);
+    data_int(data, "security_bits", "Security Bits", NULL,         security_bits);
+    data_int(data, "sequence",      "Sequence",      NULL,         sequence);
+    data_int(data, "button_code",   "Button Code",   NULL,         button);
+    data_str(data, "button_str",    "Button",        NULL,         button_str);
     /* clang-format on */
 
     decoder_output_data(decoder, data);

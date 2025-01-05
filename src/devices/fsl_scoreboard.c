@@ -118,11 +118,10 @@ static int fsl_scoreboard_decode(r_device *decoder, bitbuffer_t *bitbuffer)
             }
 
             /* clang-format off */
-            data_t *data = data_make(
-                    "model",    "",      DATA_STRING, "FSL-Scoreboard",
-                    "id",       "Field", DATA_INT,    field_id,
-                    "value",    "Value", DATA_INT,    value,
-                    NULL);
+            data_t *data = data_new();
+            data_str(data, "model",    "",      NULL,         "FSL-Scoreboard");
+            data_int(data, "id",       "Field", NULL,         field_id);
+            data_int(data, "value",    "Value", NULL,         value);
             /* clang-format on */
             decoder_output_data(decoder, data);
             return 1;

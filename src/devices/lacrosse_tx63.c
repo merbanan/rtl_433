@@ -77,14 +77,13 @@ static int lacrosse_tx63_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     float wind_max = ((b[4] & 0x0f) << 8 | b[5]) * 0.1f;
 
     /* clang-format off */
-    data_t *data = data_make(
-            "model",            "",                 DATA_STRING, "LaCrosse-TX63UIT",
-            "wind_avg_m_s",     "Wind speed",       DATA_FORMAT, "%.1f m/s", DATA_DOUBLE, wind_avg,
-            "wind_max_m_s",     "Wind gust",        DATA_FORMAT, "%.1f m/s", DATA_DOUBLE, wind_max,
-            "wind_dir_deg",     "Wind direction",   DATA_FORMAT, "%.1f", DATA_DOUBLE, wind_dir,
-            "wind_max_dir_deg", "Gust direction",   DATA_FORMAT, "%.1f", DATA_DOUBLE, gust_dir,
-            "mic",              "Integrity",        DATA_STRING, "CRC",
-            NULL);
+    data_t *data = data_new();
+    data_str(data, "model",            "",                 NULL,         "LaCrosse-TX63UIT");
+    data_dbl(data, "wind_avg_m_s",     "Wind speed",       "%.1f m/s",   wind_avg);
+    data_dbl(data, "wind_max_m_s",     "Wind gust",        "%.1f m/s",   wind_max);
+    data_dbl(data, "wind_dir_deg",     "Wind direction",   "%.1f",       wind_dir);
+    data_dbl(data, "wind_max_dir_deg", "Gust direction",   "%.1f",       gust_dir);
+    data_str(data, "mic",              "Integrity",        NULL,         "CRC");
     /* clang-format on */
 
     decoder_output_data(decoder, data);

@@ -115,17 +115,16 @@ static int tpms_schrader_fsk_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     snprintf(id_str, sizeof(id_str), "%02x%02x%02x%02x", b[0], b[1], b[2], b[3]);
 
     /* clang-format off */
-    data_t *data = data_make(
-            "model",         "",             DATA_STRING, "Schrader-FSK",
-            "type",          "",             DATA_STRING, "TPMS",
-            "id",            "",             DATA_STRING, id_str,
-            "pressure_PSI",  "Pressure",     DATA_FORMAT, "%.2f PSI", DATA_DOUBLE, pressure_raw * 0.25,
-            "temperature_C", "Temperature",  DATA_FORMAT, "%.0f C",   DATA_DOUBLE, (double)temperature_c,
-            "burst_repeat",  "Burst repeat", DATA_INT,    burst_repeat,
-            "sequence",      "Sequence",     DATA_INT,    sequence,
-            "mode",          "Mode",         DATA_FORMAT, "%02x",     DATA_INT,    mode,
-            "mic",           "Integrity",    DATA_STRING, "CHECKSUM",
-            NULL);
+    data_t *data = data_new();
+    data_str(data, "model",         "",             NULL,         "Schrader-FSK");
+    data_str(data, "type",          "",             NULL,         "TPMS");
+    data_str(data, "id",            "",             NULL,         id_str);
+    data_dbl(data, "pressure_PSI",  "Pressure",     "%.2f PSI",   pressure_raw * 0.25);
+    data_dbl(data, "temperature_C", "Temperature",  "%.0f C",     (double)temperature_c);
+    data_int(data, "burst_repeat",  "Burst repeat", NULL,         burst_repeat);
+    data_int(data, "sequence",      "Sequence",     NULL,         sequence);
+    data_int(data, "mode",          "Mode",         "%02x",       mode);
+    data_str(data, "mic",           "Integrity",    NULL,         "CHECKSUM");
     /* clang-format on */
 
     decoder_output_data(decoder, data);

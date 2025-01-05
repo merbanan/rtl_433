@@ -93,14 +93,15 @@ static int tpms_valvecap_solar_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     snprintf(id_str, sizeof(id_str), "%06x", id);
 
     /* clang-format off */
-    data_t *data = data_make(
-            "model",            "",             DATA_STRING, "ValveCap-Solar",
-            "type",             "",             DATA_STRING, "TPMS",
-            "id",               "",             DATA_STRING, id_str,
-            "flags",            "Flags",        DATA_FORMAT, "%02x", DATA_INT, flags,
-            "pressure_kPa",     "Pressure",     DATA_COND, pressure_raw != 0x7e, DATA_FORMAT, "%.0f kPa", DATA_DOUBLE, (127 - pressure_raw) * 5.0,
-            "temperature_C",    "Temperature",  DATA_FORMAT, "%.0f C", DATA_DOUBLE, (double)temperature_c,
-            NULL);
+    data_t *data = data_new();
+    data_str(data, "model",            "",             NULL,         "ValveCap-Solar");
+    data_str(data, "type",             "",             NULL,         "TPMS");
+    data_str(data, "id",               "",             NULL,         id_str);
+    data_int(data, "flags",            "Flags",        "%02x",       flags);
+    if (pressure_raw != 0x7e) {
+        data_dbl(data, "pressure_kPa",     "Pressure",     "%.0f kPa",   (127 - pressure_raw) * 5.0);
+    }
+    data_dbl(data, "temperature_C",    "Temperature",  "%.0f C",     (double)temperature_c);
     /* clang-format on */
 
     decoder_output_data(decoder, data);

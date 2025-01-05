@@ -86,14 +86,13 @@ static int ditec_gol4_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     snprintf(serial_str, sizeof(serial_str), "%02X%02X%02X%02X", b[0], b[3], b[1], b[2]);
 
     /* clang-format off */
-    data_t *data = data_make(
-            "model",        "",             DATA_STRING, "Ditec-GOL4",
-            "id",           "",             DATA_STRING, serial_str,
-            "button",       "Button",       DATA_INT,    button,
-            "learn",        "Learn mode",   DATA_INT,    learn,
-            "counter",      "Counter",      DATA_INT,    counter,
-            "mic",          "Integrity",    DATA_STRING, "PARITY",
-            NULL);
+    data_t *data = data_new();
+    data_str(data, "model",        "",             NULL,         "Ditec-GOL4");
+    data_str(data, "id",           "",             NULL,         serial_str);
+    data_int(data, "button",       "Button",       NULL,         button);
+    data_int(data, "learn",        "Learn mode",   NULL,         learn);
+    data_int(data, "counter",      "Counter",      NULL,         counter);
+    data_str(data, "mic",          "Integrity",    NULL,         "PARITY");
     /* clang-format on */
 
     decoder_output_data(decoder, data);

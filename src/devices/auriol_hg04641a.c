@@ -89,13 +89,12 @@ static int auriol_hg04641a_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     float temp_c = temp_decic * 0.1f;
 
     /* clang-format off */
-    data_t *data = data_make(
-            "model",            "",             DATA_STRING, "Auriol-HG04641A",
-            "id",               "",             DATA_FORMAT, "%04x", DATA_INT, id,
-            "battery_ok",       "Battery",      DATA_INT,    battery_ok,
-            "temperature_C",    "Temperature",  DATA_FORMAT, "%.1f C", DATA_DOUBLE, (double)temp_c,
-            "mic",              "Integrity",    DATA_STRING, "CHECKSUM",
-            NULL);
+    data_t *data = data_new();
+    data_str(data, "model",            "",             NULL,         "Auriol-HG04641A");
+    data_int(data, "id",               "",             "%04x",       id);
+    data_int(data, "battery_ok",       "Battery",      NULL,         battery_ok);
+    data_dbl(data, "temperature_C",    "Temperature",  "%.1f C",     (double)temp_c);
+    data_str(data, "mic",              "Integrity",    NULL,         "CHECKSUM");
     /* clang-format on */
 
     decoder_output_data(decoder, data);

@@ -79,17 +79,16 @@ static int tpms_mercedes_benz_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     int flags2         = b[8];
 
     /* clang-format off */
-    data_t *data = data_make(
-            "model",           "",            DATA_STRING, "MercedesBenz-Sprinter",
-            "type",            "",            DATA_STRING, "TPMS",
-            "id",              "",            DATA_STRING, id_str,
-            "pressure_PSI",    "Pressure",    DATA_FORMAT, "%.1f PSI", DATA_DOUBLE, (double)pressure_PSI,
-            "temperature_C",   "Temperature", DATA_FORMAT, "%.1f C",   DATA_DOUBLE, (double)temperature_C,
-            "counter",         "Counter",     DATA_INT,    counter,
-            "flags1",          "Flags 1",     DATA_FORMAT, "0b%03b",     DATA_INT,    flags1,
-            "flags2",          "Flags 2",     DATA_INT,    flags2,
-            "mic",             "Integrity",   DATA_STRING, "CRC",
-            NULL);
+    data_t *data = data_new();
+    data_str(data, "model",           "",            NULL,         "MercedesBenz-Sprinter");
+    data_str(data, "type",            "",            NULL,         "TPMS");
+    data_str(data, "id",              "",            NULL,         id_str);
+    data_dbl(data, "pressure_PSI",    "Pressure",    "%.1f PSI",   (double)pressure_PSI);
+    data_dbl(data, "temperature_C",   "Temperature", "%.1f C",     (double)temperature_C);
+    data_int(data, "counter",         "Counter",     NULL,         counter);
+    data_int(data, "flags1",          "Flags 1",     "0b%03b",     flags1);
+    data_int(data, "flags2",          "Flags 2",     NULL,         flags2);
+    data_str(data, "mic",             "Integrity",   NULL,         "CRC");
     /* clang-format on */
 
     decoder_output_data(decoder, data);

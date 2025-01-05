@@ -86,18 +86,17 @@ static int tpms_airpuxem_decode(r_device *decoder, bitbuffer_t *bitbuffer, unsig
     bitrow_snprint(b, 11 * 8, code_str, sizeof(code_str));
 
     /* clang-format off */
-    data_t *data = data_make(
-            "model",            "",             DATA_STRING, "Airpuxem-TYH11EU6ZQ",
-            "type",             "",             DATA_STRING, "TPMS",
-            "id",               "",             DATA_STRING, id_str,
-            "position",         "",             DATA_INT, position,
-            "flags",            "",             DATA_INT, flags,
-            "pressure_kPa",     "Pressure",     DATA_FORMAT, "%.0f kPa", DATA_DOUBLE, (double)pressure ,
-            "temperature_C",    "Temperature",  DATA_FORMAT, "%.0f C", DATA_DOUBLE, (double)temperature ,
-            "battery_V",        "Battery",      DATA_FORMAT, "%.1f V", DATA_DOUBLE, (double)battery * 0.02,
-            "code",             "",             DATA_STRING, code_str,
-            "mic",              "Integrity",    DATA_STRING, "CRC",
-            NULL);
+    data_t *data = data_new();
+    data_str(data, "model",            "",             NULL,         "Airpuxem-TYH11EU6ZQ");
+    data_str(data, "type",             "",             NULL,         "TPMS");
+    data_str(data, "id",               "",             NULL,         id_str);
+    data_int(data, "position",         "",             NULL,         position);
+    data_int(data, "flags",            "",             NULL,         flags);
+    data_dbl(data, "pressure_kPa",     "Pressure",     "%.0f kPa",   (double)pressure );
+    data_dbl(data, "temperature_C",    "Temperature",  "%.0f C",     (double)temperature );
+    data_dbl(data, "battery_V",        "Battery",      "%.1f V",     (double)battery * 0.02);
+    data_str(data, "code",             "",             NULL,         code_str);
+    data_str(data, "mic",              "Integrity",    NULL,         "CRC");
     /* clang-format on */
 
     decoder_output_data(decoder, data);

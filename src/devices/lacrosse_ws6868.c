@@ -97,17 +97,16 @@ static int lacrosse_ws6868_tx232th_decode(r_device *decoder, bitbuffer_t *bitbuf
     float temp_c = (temp_raw - 500) * 0.1f;
 
     /* clang-format off */
-    data_t *data = data_make(
-            "model",         "",             DATA_STRING, "LaCrosse-TX232TH",
-            "id",            "",             DATA_FORMAT, "%06x", DATA_INT, id,
-            "channel",       "Channel",      DATA_INT,    channel + 1,
-            "battery_ok",    "Battery",      DATA_INT,    !battery_low,
-            "test",          "Test",         DATA_INT,    test,
-            "counter",       "Counter",      DATA_INT,    counter,
-            "temperature_C", "Temperature",  DATA_FORMAT, "%.1f C", DATA_DOUBLE, temp_c,
-            "humidity",      "Humidity",     DATA_FORMAT, "%u %%", DATA_INT, humidity,
-            "mic",           "Integrity",    DATA_STRING, "CRC",
-            NULL);
+    data_t *data = data_new();
+    data_str(data, "model",         "",             NULL,         "LaCrosse-TX232TH");
+    data_int(data, "id",            "",             "%06x",       id);
+    data_int(data, "channel",       "Channel",      NULL,         channel + 1);
+    data_int(data, "battery_ok",    "Battery",      NULL,         !battery_low);
+    data_int(data, "test",          "Test",         NULL,         test);
+    data_int(data, "counter",       "Counter",      NULL,         counter);
+    data_dbl(data, "temperature_C", "Temperature",  "%.1f C",     temp_c);
+    data_int(data, "humidity",      "Humidity",     "%u %%",      humidity);
+    data_str(data, "mic",           "Integrity",    NULL,         "CRC");
     /* clang-format on */
 
     decoder_output_data(decoder, data);
@@ -210,16 +209,15 @@ static int lacrosse_ws6868_tx231rw_decode(r_device *decoder, bitbuffer_t *bitbuf
     }
 
     /* clang-format off */
-    data_t *data = data_make(
-            "model",         "",             DATA_STRING, "LaCrosse-TX231RW",
-            "id",            "",             DATA_FORMAT, "%06x", DATA_INT, id,
-            "channel",       "Channel",      DATA_INT,    channel + 1,
-            "battery_ok",    "Battery",      DATA_INT,    !battery_low,
-            "test",          "Test",         DATA_INT,    test,
-            "counter",       "Counter",      DATA_INT,    counter,
-            "data_raw",      "Undecoded data", DATA_STRING, data_raw,
-            "mic",           "Integrity",    DATA_STRING, "CHECKSUM",
-            NULL);
+    data_t *data = data_new();
+    data_str(data, "model",         "",             NULL,         "LaCrosse-TX231RW");
+    data_int(data, "id",            "",             "%06x",       id);
+    data_int(data, "channel",       "Channel",      NULL,         channel + 1);
+    data_int(data, "battery_ok",    "Battery",      NULL,         !battery_low);
+    data_int(data, "test",          "Test",         NULL,         test);
+    data_int(data, "counter",       "Counter",      NULL,         counter);
+    data_str(data, "data_raw",      "Undecoded data", NULL,         data_raw);
+    data_str(data, "mic",           "Integrity",    NULL,         "CHECKSUM");
     /* clang-format on */
 
     decoder_output_data(decoder, data);

@@ -214,20 +214,23 @@ static int neptune_r900_decode_common(r_device *decoder, bitbuffer_t *bitbuffer,
     snprintf(extra, sizeof(extra),"%02x%02x%02x", b[10], b[11], b[12]);
 
     /* clang-format off */
-    data_t *data = data_make(
-            "model",       "",    DATA_COND,   is_bcd,  DATA_STRING, "Neptune-R900BCD",
-            "model",       "",    DATA_COND,   !is_bcd, DATA_STRING, "Neptune-R900",
-            "id",          "",    DATA_INT,    meter_id,
-            "unkn1",       "",    DATA_INT,    unkn1,
-            "metertype",   "",    DATA_INT,    metertype,
-            "unkn2",       "",    DATA_INT,    unkn2,
-            "nouse",       "",    DATA_INT,    nouse,
-            "backflow",    "",    DATA_INT,    backflow,
-            "consumption", "",    DATA_INT,    consumption,
-            "leak",        "",    DATA_INT,    leak,
-            "leaknow",     "",    DATA_INT,    leaknow,
-            "extra",       "",    DATA_STRING, extra,
-            NULL);
+    data_t *data = data_new();
+    if (is_bcd) {
+        data_str(data, "model",       "",    NULL,         "Neptune-R900BCD");
+    }
+    if (!is_bcd) {
+        data_str(data, "model",       "",    NULL,         "Neptune-R900");
+    }
+    data_int(data, "id",          "",    NULL,         meter_id);
+    data_int(data, "unkn1",       "",    NULL,         unkn1);
+    data_int(data, "metertype",   "",    NULL,         metertype);
+    data_int(data, "unkn2",       "",    NULL,         unkn2);
+    data_int(data, "nouse",       "",    NULL,         nouse);
+    data_int(data, "backflow",    "",    NULL,         backflow);
+    data_int(data, "consumption", "",    NULL,         consumption);
+    data_int(data, "leak",        "",    NULL,         leak);
+    data_int(data, "leaknow",     "",    NULL,         leaknow);
+    data_str(data, "extra",       "",    NULL,         extra);
     /* clang-format on */
     decoder_output_data(decoder, data);
 

@@ -64,15 +64,14 @@ static int tpms_toyota_decode(r_device *decoder, bitbuffer_t *bitbuffer, unsigne
     snprintf(id_str, sizeof(id_str), "%08x", id);
 
     /* clang-format off */
-    data_t *data = data_make(
-            "model",            "",             DATA_STRING,    "Toyota",
-            "type",             "",             DATA_STRING,    "TPMS",
-            "id",               "",             DATA_STRING,    id_str,
-            "status",           "",             DATA_INT,       status,
-            "pressure_PSI",     "",             DATA_DOUBLE,    pressure1*0.25-7.0,
-            "temperature_C",    "",             DATA_FORMAT,    "%.0f C", DATA_DOUBLE, temp - 40.0,
-            "mic",              "Integrity",    DATA_STRING,    "CRC",
-            NULL);
+    data_t *data = data_new();
+    data_str(data, "model",            "",             NULL,         "Toyota");
+    data_str(data, "type",             "",             NULL,         "TPMS");
+    data_str(data, "id",               "",             NULL,         id_str);
+    data_int(data, "status",           "",             NULL,         status);
+    data_dbl(data, "pressure_PSI",     "",             NULL,         pressure1*0.25-7.0);
+    data_dbl(data, "temperature_C",    "",             "%.0f C",     temp - 40.0);
+    data_str(data, "mic",              "Integrity",    NULL,         "CRC");
     /* clang-format on */
 
     decoder_output_data(decoder, data);

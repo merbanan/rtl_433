@@ -176,16 +176,15 @@ static int apator_metra_erm30_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     sprintf(date_str, "%04d-%02d-%02d", 2000 + year, month, day);
 
     /* clang-format off */
-    data_t *data = data_make(
-        "model",           "",                         DATA_STRING, "ApatorMetra-ERM30",
-        "id",              "ID",                       DATA_FORMAT, "%09d",    DATA_INT,    id,
-        "len",             "Frame length",             DATA_INT,    len,
-        "volume_m3",       "Volume",                   DATA_FORMAT, "%.3f m3", DATA_DOUBLE, volume,
-        "reverse_volume_m3", "Reverse volume",         DATA_FORMAT, "%.3f m3", DATA_DOUBLE, reverse,
-        "prev_period_vol_m3", "Prev period volume",    DATA_FORMAT, "%.3f m3", DATA_DOUBLE, prev,
-        "date",            "Date",                     DATA_STRING, date_str,
-        "mic",             "Integrity",                DATA_STRING, "CRC",
-        NULL);
+    data_t *data = data_new();
+    data_str(data, "model",           "",                         NULL,         "ApatorMetra-ERM30");
+    data_int(data, "id",              "ID",                       "%09d",       id);
+    data_int(data, "len",             "Frame length",             NULL,         len);
+    data_dbl(data, "volume_m3",       "Volume",                   "%.3f m3",    volume);
+    data_dbl(data, "reverse_volume_m3", "Reverse volume",         "%.3f m3",    reverse);
+    data_dbl(data, "prev_period_vol_m3", "Prev period volume",    "%.3f m3",    prev);
+    data_str(data, "date",            "Date",                     NULL,         date_str);
+    data_str(data, "mic",             "Integrity",                NULL,         "CRC");
     /* clang-format on */
 
     decoder_output_data(decoder, data);

@@ -77,12 +77,11 @@ static int ido_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     snprintf(hop_str, sizeof(hop_str), "%06X", hop);
 
     /* clang-format off */
-    data_t *data = data_make(
-            "model",        "",         DATA_STRING, "iDo-Remote",
-            "id",           "",         DATA_STRING, serial_str,
-            "button",       "Button",   DATA_INT,    button,
-            "encrypted",    "",         DATA_STRING, hop_str,
-            NULL);
+    data_t *data = data_new();
+    data_str(data, "model",        "",         NULL,         "iDo-Remote");
+    data_str(data, "id",           "",         NULL,         serial_str);
+    data_int(data, "button",       "Button",   NULL,         button);
+    data_str(data, "encrypted",    "",         NULL,         hop_str);
     /* clang-format on */
 
     decoder_output_data(decoder, data);

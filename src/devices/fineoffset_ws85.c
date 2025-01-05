@@ -120,23 +120,30 @@ static int fineoffset_ws85_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     snprintf(extra, sizeof(extra), "%02x%02x---%02x%02x%02x%02x%02x%02x%02x---%02x", b[13], b[14], /* b[15] b[16] is rain_raw, b[17] is supercap_V */ b[18], b[19], b[20], b[21], b[22], b[23], b[24], b[28]);
 
     /* clang-format off */
-    data_t *data = data_make(
-            "model",            "",                 DATA_STRING, "Fineoffset-WS85",
-            "id",               "ID",               DATA_FORMAT, "%06x", DATA_INT,    id,
-            "battery_ok",       "Battery",          DATA_INT, battery_ok, // 0–6 bars
-            "battery_pct",      "Battery level",    DATA_INT, battery_lvl, // 0–100%
-            "battery_mV",       "Battery Voltage",  DATA_FORMAT, "%d mV", DATA_INT,    battery_mv,
-            "wind_dir_deg",     "Wind direction",   DATA_COND, wind_dir != 0x1ff,   DATA_INT, wind_dir,
-            "wind_avg_m_s",     "Wind speed",       DATA_COND, wind_avg != 0x1ff,   DATA_FORMAT, "%.1f m/s", DATA_DOUBLE, wind_avg * 0.1f,
-            "wind_max_m_s",     "Gust speed",       DATA_COND, wind_max != 0x1ff,   DATA_FORMAT, "%.1f m/s", DATA_DOUBLE, wind_max * 0.1f,
-            "flags",            "Flags",            DATA_FORMAT, "%02x", DATA_INT, flags,
-            "rain_mm",          "Total Rain",       DATA_FORMAT, "%.1f mm", DATA_DOUBLE, rain_raw * 0.1f,
-            "rain_start",       "Rain Start",       DATA_INT, rain_start,
-            "supercap_V",       "Supercap Voltage", DATA_COND, supercap_V != 0xff, DATA_FORMAT, "%.1f V", DATA_DOUBLE, supercap_V * 0.1f,
-            "firmware",         "Firmware Version", DATA_INT, firmware,
-            "data",             "Extra Data",       DATA_STRING, extra,
-            "mic",              "Integrity",        DATA_STRING, "CRC",
-            NULL);
+    data_t *data = data_new();
+    data_str(data, "model",            "",                 NULL,         "Fineoffset-WS85");
+    data_int(data, "id",               "ID",               "%06x",       id);
+    data_int(data, "battery_ok",       "Battery",          NULL,         battery_ok); // 0–6 bars
+    data_int(data, "battery_pct",      "Battery level",    NULL,         battery_lvl); // 0–100%
+    data_int(data, "battery_mV",       "Battery Voltage",  "%d mV",      battery_mv);
+    if (wind_dir != 0x1ff) {
+        data_int(data, "wind_dir_deg",     "Wind direction",   NULL,         wind_dir);
+    }
+    if (wind_avg != 0x1ff) {
+        data_dbl(data, "wind_avg_m_s",     "Wind speed",       "%.1f m/s",   wind_avg * 0.1f);
+    }
+    if (wind_max != 0x1ff) {
+        data_dbl(data, "wind_max_m_s",     "Gust speed",       "%.1f m/s",   wind_max * 0.1f);
+    }
+    data_int(data, "flags",            "Flags",            "%02x",       flags);
+    data_dbl(data, "rain_mm",          "Total Rain",       "%.1f mm",    rain_raw * 0.1f);
+    data_int(data, "rain_start",       "Rain Start",       NULL,         rain_start);
+    if (supercap_V != 0xff) {
+        data_dbl(data, "supercap_V",       "Supercap Voltage", "%.1f V",     supercap_V * 0.1f);
+    }
+    data_int(data, "firmware",         "Firmware Version", NULL,         firmware);
+    data_str(data, "data",             "Extra Data",       NULL,         extra);
+    data_str(data, "mic",              "Integrity",        NULL,         "CRC");
     /* clang-format on */
 
     decoder_output_data(decoder, data);

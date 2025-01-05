@@ -113,15 +113,14 @@ static int wt450_callback(r_device *decoder, bitbuffer_t *bitbuffer)
     }
 
     /* clang-format off */
-    data = data_make(
-            "model",            "",             DATA_STRING, "WT450-TH",
-            "id",               "House Code",   DATA_INT,    house_code,
-            "channel",          "Channel",      DATA_INT,    channel,
-            "battery_ok",       "Battery",      DATA_INT,    !battery_low,
-            "temperature_C",    "Temperature",  DATA_FORMAT, "%.2f C", DATA_DOUBLE, temp,
-            "humidity",         "Humidity",     DATA_FORMAT, "%u %%", DATA_INT, humidity,
-            "seq",              "Sequence",     DATA_INT,    seq,
-            NULL);
+    data = data_new();
+    data_str(data, "model",            "",             NULL,         "WT450-TH");
+    data_int(data, "id",               "House Code",   NULL,         house_code);
+    data_int(data, "channel",          "Channel",      NULL,         channel);
+    data_int(data, "battery_ok",       "Battery",      NULL,         !battery_low);
+    data_dbl(data, "temperature_C",    "Temperature",  "%.2f C",     temp);
+    data_int(data, "humidity",         "Humidity",     "%u %%",      humidity);
+    data_int(data, "seq",              "Sequence",     NULL,         seq);
     /* clang-format on */
 
     decoder_output_data(decoder, data);

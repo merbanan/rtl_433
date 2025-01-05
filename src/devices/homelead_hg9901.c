@@ -131,18 +131,17 @@ static int homelead_hg9901_decoder(r_device *decoder, bitbuffer_t *bitbuffer)
     }
 
     /* clang-format off */
-    data_t *data = data_make(
-    		"model",            "Model",            DATA_STRING,    "Homelead-HG9901",
-    		"id",               "ID",               DATA_FORMAT,    "%04X",	 	 DATA_INT,    id,
-            "battery_ok",       "Battery",      	DATA_INT,    	batt_lvl > 1, // Level 1 means "Low"
-    		"battery_pct",      "Battery level",    DATA_INT,       100 * batt_lvl / 3, // Note: this might change with #3103
-            "temperature_C",    "Temperature",      DATA_FORMAT,    "%.0f C",    DATA_DOUBLE, (double)temperature,
-            "moisture",         "Moisture",     	DATA_FORMAT, 	"%d %%", 	 DATA_INT, moisture,
-    		"light_lvl",        "Light level",      DATA_INT,       light_lvl,
-            "light_lux",        "Light",            DATA_FORMAT,    "%d lux",    DATA_INT, light_lux,
-    		"sequence",         "TX Sequence",      DATA_INT,       sequence,
-    		"mic",              "Integrity",        DATA_STRING,	"CHECKSUM",
-    		NULL);
+    data_t *data = data_new();
+    data_str(data, "model",            "Model",            NULL,         "Homelead-HG9901");
+    data_int(data, "id",               "ID",               "%04X",       id);
+    data_int(data, "battery_ok",       "Battery",      	NULL,         batt_lvl > 1); // Level 1 means "Low"
+    data_int(data, "battery_pct",      "Battery level",    NULL,         100 * batt_lvl / 3); // Note: this might change with #3103
+    data_dbl(data, "temperature_C",    "Temperature",      "%.0f C",     (double)temperature);
+    data_int(data, "moisture",         "Moisture",     	"%d %%",      moisture);
+    data_int(data, "light_lvl",        "Light level",      NULL,         light_lvl);
+    data_int(data, "light_lux",        "Light",            "%d lux",     light_lux);
+    data_int(data, "sequence",         "TX Sequence",      NULL,         sequence);
+    data_str(data, "mic",              "Integrity",        NULL,         "CHECKSUM");
     /* clang-format on */
 
     decoder_output_data(decoder, data);

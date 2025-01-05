@@ -192,16 +192,15 @@ static int watts_wfht_rf_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     float const setpoint_C    = setpoint_raw / 10.0;
 
     /* clang-format off */
-    data_t *data = data_make(
-            "model",         "",              DATA_STRING, "Watts-WFHTLCDRF",
-            "id",            "ID",            DATA_STRING, id_str,
-            "mode",          "Mode",          DATA_STRING, mode,
-            "pairing",       "Pairing",       DATA_STRING, pairing,
-            "temperature_C", "Temperature",   DATA_FORMAT, "%.1f C", DATA_DOUBLE, temperature_C,
-            "setpoint_C",    "Setpoint",      DATA_FORMAT, "%.1f C", DATA_DOUBLE, setpoint_C,
-            "call_for_heat", "Call for heat", DATA_FORMAT, "%d %%",  DATA_INT,    call_for_heat,
-            "mic",           "Integrity",     DATA_STRING, "CRC",
-            NULL);
+    data_t *data = data_new();
+    data_str(data, "model",         "",              NULL,         "Watts-WFHTLCDRF");
+    data_str(data, "id",            "ID",            NULL,         id_str);
+    data_str(data, "mode",          "Mode",          NULL,         mode);
+    data_str(data, "pairing",       "Pairing",       NULL,         pairing);
+    data_dbl(data, "temperature_C", "Temperature",   "%.1f C",     temperature_C);
+    data_dbl(data, "setpoint_C",    "Setpoint",      "%.1f C",     setpoint_C);
+    data_int(data, "call_for_heat", "Call for heat", "%d %%",      call_for_heat);
+    data_str(data, "mic",           "Integrity",     NULL,         "CRC");
     /* clang-format on */
 
     decoder_output_data(decoder, data);

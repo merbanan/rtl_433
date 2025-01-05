@@ -118,20 +118,25 @@ static int tpms_bmwg3_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     }
 
     /* clang-format off */
-    data_t *data = data_make(
-            "model",               "",                DATA_COND, is_gen2, DATA_STRING, "BMW-GEN2",
-            "model",               "",                DATA_COND, !is_gen2, DATA_STRING, "BMW-GEN3",
-            "type",                "",                DATA_STRING, "TPMS",
-            "id",                  "",                DATA_FORMAT, "%u", DATA_INT, id,
-            "uid",                 "",                DATA_STRING,             id_str, // unsigned id
-            "pressure_kPa",        "Pressure",        DATA_FORMAT, "%.1f kPa", DATA_DOUBLE, (double)pressure_kPa,
-            "temperature_C",       "Temperature",     DATA_FORMAT, "%.1f C",   DATA_DOUBLE, temperature_C,
-            "flags1",              "",                DATA_FORMAT, "%08b",     DATA_INT,    flags1,
-            "flags2",              "",                DATA_FORMAT, "%08b",     DATA_INT,    flags2,
-            "flags3",              "",                DATA_COND, !is_gen2,     DATA_FORMAT, "%08b",     DATA_INT,    flags3,
-            "msg",                 "msg",             DATA_STRING, msg_str, // To remove after guess all tags
-            "mic",                 "Integrity",       DATA_STRING, "CRC",
-            NULL);
+    data_t *data = data_new();
+    if (is_gen2) {
+        data_str(data, "model",               "",                NULL,         "BMW-GEN2");
+    }
+    if (!is_gen2) {
+        data_str(data, "model",               "",                NULL,         "BMW-GEN3");
+    }
+    data_str(data, "type",                "",                NULL,         "TPMS");
+    data_int(data, "id",                  "",                "%u",         id);
+    data_str(data, "uid",                 "",                NULL,         id_str); // unsigned id
+    data_dbl(data, "pressure_kPa",        "Pressure",        "%.1f kPa",   (double)pressure_kPa);
+    data_dbl(data, "temperature_C",       "Temperature",     "%.1f C",     temperature_C);
+    data_int(data, "flags1",              "",                "%08b",       flags1);
+    data_int(data, "flags2",              "",                "%08b",       flags2);
+    if (!is_gen2) {
+        data_int(data, "flags3",              "",                "%08b",       flags3);
+    }
+    data_str(data, "msg",                 "msg",             NULL,         msg_str); // To remove after guess all tags
+    data_str(data, "mic",                 "Integrity",       NULL,         "CRC");
     /* clang-format on */
 
     decoder_output_data(decoder, data);

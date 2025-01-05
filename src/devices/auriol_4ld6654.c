@@ -72,16 +72,15 @@ static int auriol_4ld6654_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     }
 
     /* clang-format off */
-    data_t *data = data_make(
-            "model",            "",             DATA_STRING, "Auriol-4LD6654",
-            "id",               "ID",           DATA_FORMAT, "%02x", DATA_INT, id,
-            "channel",          "Channel",      DATA_INT,    channel,
-            "battery_ok",       "Battery OK",   DATA_INT,    batt_ok,
-            "temperature_C",    "Temperature",  DATA_FORMAT, "%.1f C", DATA_DOUBLE, temp_c,
-            "humidity",         "Humidity",     DATA_FORMAT, "%u %%", DATA_INT, humidity,
-            "rain_mm",          "Rain",         DATA_FORMAT, "%.1f mm", DATA_DOUBLE, rain_raw * 1.16,
-            "rain",             "Rain tips",    DATA_INT,    rain_raw,
-            NULL);
+    data_t *data = data_new();
+    data_str(data, "model",            "",             NULL,         "Auriol-4LD6654");
+    data_int(data, "id",               "ID",           "%02x",       id);
+    data_int(data, "channel",          "Channel",      NULL,         channel);
+    data_int(data, "battery_ok",       "Battery OK",   NULL,         batt_ok);
+    data_dbl(data, "temperature_C",    "Temperature",  "%.1f C",     temp_c);
+    data_int(data, "humidity",         "Humidity",     "%u %%",      humidity);
+    data_dbl(data, "rain_mm",          "Rain",         "%.1f mm",    rain_raw * 1.16);
+    data_int(data, "rain",             "Rain tips",    NULL,         rain_raw);
     /* clang-format on */
 
     decoder_output_data(decoder, data);

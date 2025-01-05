@@ -253,17 +253,22 @@ static int oregon_scientific_v2_1_decode(r_device *decoder, bitbuffer_t *bitbuff
         int is_thgr968 = sensor_id == ID_THGR968;
 
         /* clang-format off */
-        data_t *data = data_make(
-                "model",                 "",                        DATA_COND, is_thgr968, DATA_STRING, "Oregon-THGR968",
-                "model",                 "",                        DATA_COND, is_thgr122n, DATA_STRING, "Oregon-THGR122N",
-                "model",                 "",                        DATA_COND, is_thgr228n, DATA_STRING, "Oregon-THGR228N",
-                "id",                        "House Code",    DATA_INT,        device_id,
-                "channel",             "Channel",         DATA_INT,        channel,
-                "battery_ok",          "Battery",         DATA_INT,    !battery_low,
-                "temperature_C", "Temperature", DATA_FORMAT, "%.2f C", DATA_DOUBLE, get_os_temperature(msg),
-                "humidity",            "Humidity",        DATA_FORMAT, "%u %%",     DATA_INT,        get_os_humidity(msg),
-                "mic",                  "Integrity",        DATA_STRING,    "CHECKSUM",
-                NULL);
+        data_t *data = data_new();
+        if (is_thgr968) {
+            data_str(data, "model",                 "",                        NULL,         "Oregon-THGR968");
+        }
+        if (is_thgr122n) {
+            data_str(data, "model",                 "",                        NULL,         "Oregon-THGR122N");
+        }
+        if (is_thgr228n) {
+            data_str(data, "model",                 "",                        NULL,         "Oregon-THGR228N");
+        }
+        data_int(data, "id",                        "House Code",    NULL,         device_id);
+        data_int(data, "channel",             "Channel",         NULL,         channel);
+        data_int(data, "battery_ok",          "Battery",         NULL,         !battery_low);
+        data_dbl(data, "temperature_C", "Temperature", "%.2f C",     get_os_temperature(msg));
+        data_int(data, "humidity",            "Humidity",        "%u %%",      get_os_humidity(msg));
+        data_str(data, "mic",                  "Integrity",        NULL,         "CHECKSUM");
         /* clang-format on */
         decoder_output_data(decoder, data);
         return 1;
@@ -277,16 +282,15 @@ static int oregon_scientific_v2_1_decode(r_device *decoder, bitbuffer_t *bitbuff
         float gustWindspeed = (msg[5] & 0x0f) / 10.0F + ((msg[6] >> 4) & 0x0f) * 1.0F + (msg[6] & 0x0f) / 10.0F;
 
         /* clang-format off */
-        data_t *data = data_make(
-                "model",            "",                     DATA_STRING, "Oregon-WGR968",
-                "id",                 "House Code", DATA_INT,        device_id,
-                "channel",        "Channel",        DATA_INT,        channel,
-                "battery_ok",          "Battery",         DATA_INT,    !battery_low,
-                "wind_max_m_s", "Gust",             DATA_FORMAT, "%.1f m/s",DATA_DOUBLE, gustWindspeed,
-                "wind_avg_m_s", "Average",        DATA_FORMAT, "%.1f m/s",DATA_DOUBLE, avgWindspeed,
-                "wind_dir_deg",    "Direction",    DATA_FORMAT, "%.1f degrees",DATA_DOUBLE, quadrant,
-                "mic",                  "Integrity",        DATA_STRING,    "CHECKSUM",
-                NULL);
+        data_t *data = data_new();
+        data_str(data, "model",            "",                     NULL,         "Oregon-WGR968");
+        data_int(data, "id",                 "House Code", NULL,         device_id);
+        data_int(data, "channel",        "Channel",        NULL,         channel);
+        data_int(data, "battery_ok",          "Battery",         NULL,         !battery_low);
+        data_dbl(data, "wind_max_m_s", "Gust",             "%.1f m/s",   gustWindspeed);
+        data_dbl(data, "wind_avg_m_s", "Average",        "%.1f m/s",   avgWindspeed);
+        data_dbl(data, "wind_dir_deg",    "Direction",    "%.1f degrees",quadrant);
+        data_str(data, "mic",                  "Integrity",        NULL,         "CHECKSUM");
         /* clang-format on */
         decoder_output_data(decoder, data);
         return 1;
@@ -311,16 +315,15 @@ static int oregon_scientific_v2_1_decode(r_device *decoder, bitbuffer_t *bitbuff
         // decoder_logf(decoder, 0, __func__, " (%s) Pressure: %dmbar (%s)", comfort_str, ((msg[7] & 0x0f) | (msg[8] & 0xf0))+856, forecast_str);
 
         /* clang-format off */
-        data_t *data = data_make(
-                "model",            "",                             DATA_STRING, "Oregon-BHTR968",
-                "id",                 "House Code",         DATA_INT,        device_id,
-                "channel",        "Channel",                DATA_INT,        channel,
-                "battery_ok",          "Battery",         DATA_INT,    !battery_low,
-                "temperature_C",    "Celsius",        DATA_FORMAT, "%.2f C", DATA_DOUBLE, temp_c,
-                "humidity",     "Humidity",             DATA_FORMAT, "%u %%",     DATA_INT,        get_os_humidity(msg),
-                "pressure_hPa",    "Pressure",        DATA_FORMAT, "%.0f hPa",     DATA_DOUBLE, pressure,
-                "mic",                  "Integrity",        DATA_STRING,    "CHECKSUM",
-                NULL);
+        data_t *data = data_new();
+        data_str(data, "model",            "",                             NULL,         "Oregon-BHTR968");
+        data_int(data, "id",                 "House Code",         NULL,         device_id);
+        data_int(data, "channel",        "Channel",                NULL,         channel);
+        data_int(data, "battery_ok",          "Battery",         NULL,         !battery_low);
+        data_dbl(data, "temperature_C",    "Celsius",        "%.2f C",     temp_c);
+        data_int(data, "humidity",     "Humidity",             "%u %%",      get_os_humidity(msg));
+        data_dbl(data, "pressure_hPa",    "Pressure",        "%.0f hPa",   pressure);
+        data_str(data, "mic",                  "Integrity",        NULL,         "CHECKSUM");
         /* clang-format on */
         decoder_output_data(decoder, data);
         return 1;
@@ -334,16 +337,15 @@ static int oregon_scientific_v2_1_decode(r_device *decoder, bitbuffer_t *bitbuff
         float pressure = ((msg[7] & 0x0f) | (msg[8] & 0xf0)) + 795;
 
         /* clang-format off */
-        data_t *data = data_make(
-                "model",            "",                 DATA_STRING,    "Oregon-BTHR918",
-                "id",               "House Code",       DATA_INT,       device_id,
-                "channel",          "Channel",          DATA_INT,       channel,
-                "battery_ok",       "Battery",          DATA_INT,       !battery_low,
-                "temperature_C",    "Celsius",          DATA_FORMAT,    "%.2f C", DATA_DOUBLE, temp_c,
-                "humidity",         "Humidity",         DATA_FORMAT,    "%u %%", DATA_INT, get_os_humidity(msg),
-                "pressure_hPa",     "Pressure",         DATA_FORMAT,    "%.0f hPa", DATA_DOUBLE, pressure,
-                "mic",                  "Integrity",        DATA_STRING,    "CHECKSUM",
-                NULL);
+        data_t *data = data_new();
+        data_str(data, "model",            "",                 NULL,         "Oregon-BTHR918");
+        data_int(data, "id",               "House Code",       NULL,         device_id);
+        data_int(data, "channel",          "Channel",          NULL,         channel);
+        data_int(data, "battery_ok",       "Battery",          NULL,         !battery_low);
+        data_dbl(data, "temperature_C",    "Celsius",          "%.2f C",     temp_c);
+        data_int(data, "humidity",         "Humidity",         "%u %%",      get_os_humidity(msg));
+        data_dbl(data, "pressure_hPa",     "Pressure",         "%.0f hPa",   pressure);
+        data_str(data, "mic",                  "Integrity",        NULL,         "CHECKSUM");
         /* clang-format on */
         decoder_output_data(decoder, data);
         return 1;
@@ -356,15 +358,14 @@ static int oregon_scientific_v2_1_decode(r_device *decoder, bitbuffer_t *bitbuff
         float total_rain = ((msg[7] & 0xf) * 10000 + (msg[7] >> 4) * 1000 + (msg[6] & 0xf) * 100 + (msg[6] >> 4) * 10 + (msg[5] & 0xf)) / 10.0F;
 
         /* clang-format off */
-        data_t *data = data_make(
-                "model",            "",                     DATA_STRING, "Oregon-RGR968",
-                "id",                 "House Code", DATA_INT,        device_id,
-                "channel",        "Channel",        DATA_INT,        channel,
-                "battery_ok",          "Battery",         DATA_INT,    !battery_low,
-                "rain_rate_mm_h",    "Rain Rate",    DATA_FORMAT, "%.2f mm/h", DATA_DOUBLE, rain_rate,
-                "rain_mm", "Total Rain", DATA_FORMAT, "%.2f mm", DATA_DOUBLE, total_rain,
-                "mic",                  "Integrity",        DATA_STRING,    "CHECKSUM",
-                NULL);
+        data_t *data = data_new();
+        data_str(data, "model",            "",                     NULL,         "Oregon-RGR968");
+        data_int(data, "id",                 "House Code", NULL,         device_id);
+        data_int(data, "channel",        "Channel",        NULL,         channel);
+        data_int(data, "battery_ok",          "Battery",         NULL,         !battery_low);
+        data_dbl(data, "rain_rate_mm_h",    "Rain Rate",    "%.2f mm/h",  rain_rate);
+        data_dbl(data, "rain_mm", "Total Rain", "%.2f mm",    total_rain);
+        data_str(data, "mic",                  "Integrity",        NULL,         "CHECKSUM");
         /* clang-format on */
         decoder_output_data(decoder, data);
         return 1;
@@ -376,15 +377,18 @@ static int oregon_scientific_v2_1_decode(r_device *decoder, bitbuffer_t *bitbuff
         float temp_c = get_os_temperature(msg);
 
         /* clang-format off */
-        data_t *data = data_make(
-                "model", "", DATA_COND, sensor_id == ID_THR228N, DATA_STRING, "Oregon-THR228N",
-                "model", "", DATA_COND, sensor_id == ID_AWR129, DATA_STRING, "Oregon-AWR129",
-                "id",                        "House Code",    DATA_INT,        device_id,
-                "channel",             "Channel",         DATA_INT,        channel,
-                "battery_ok",          "Battery",         DATA_INT,    !battery_low,
-                "temperature_C",    "Celsius",        DATA_FORMAT, "%.2f C", DATA_DOUBLE, temp_c,
-                "mic",                  "Integrity",        DATA_STRING,    "CHECKSUM",
-                NULL);
+        data_t *data = data_new();
+        if (sensor_id == ID_THR228N) {
+            data_str(data, "model", "", NULL,         "Oregon-THR228N");
+        }
+        if (sensor_id == ID_AWR129) {
+            data_str(data, "model", "", NULL,         "Oregon-AWR129");
+        }
+        data_int(data, "id",                        "House Code",    NULL,         device_id);
+        data_int(data, "channel",             "Channel",         NULL,         channel);
+        data_int(data, "battery_ok",          "Battery",         NULL,         !battery_low);
+        data_dbl(data, "temperature_C",    "Celsius",        "%.2f C",     temp_c);
+        data_str(data, "mic",                  "Integrity",        NULL,         "CHECKSUM");
         /* clang-format on */
         decoder_output_data(decoder, data);
         return 1;
@@ -406,14 +410,13 @@ static int oregon_scientific_v2_1_decode(r_device *decoder, bitbuffer_t *bitbuff
         }
 
         /* clang-format off */
-        data_t *data = data_make(
-                "model",                 "",                        DATA_STRING, "Oregon-THN132N",
-                "id",                        "House Code",    DATA_INT,        device_id,
-                "channel",             "Channel",         DATA_INT,        channel,
-                "battery_ok",          "Battery",         DATA_INT,    !battery_low,
-                "temperature_C",    "Celsius",        DATA_FORMAT, "%.2f C", DATA_DOUBLE, temp_c,
-                "mic",                  "Integrity",        DATA_STRING,    "CHECKSUM",
-                NULL);
+        data_t *data = data_new();
+        data_str(data, "model",                 "",                        NULL,         "Oregon-THN132N");
+        data_int(data, "id",                        "House Code",    NULL,         device_id);
+        data_int(data, "channel",             "Channel",         NULL,         channel);
+        data_int(data, "battery_ok",          "Battery",         NULL,         !battery_low);
+        data_dbl(data, "temperature_C",    "Celsius",        "%.2f C",     temp_c);
+        data_str(data, "mic",                  "Integrity",        NULL,         "CHECKSUM");
         /* clang-format on */
         decoder_output_data(decoder, data);
         return 1;
@@ -425,15 +428,14 @@ static int oregon_scientific_v2_1_decode(r_device *decoder, bitbuffer_t *bitbuff
         float temp_c = get_os_temperature(msg);
 
         /* clang-format off */
-        data_t *data = data_make(
-                "model",                 "",                        DATA_STRING, "Oregon-RTGN129",
-                "id",                        "House Code",    DATA_INT,        device_id,
-                "channel",             "Channel",         DATA_INT,        channel, // 1 to 5
-                "battery_ok",          "Battery",         DATA_INT,    !battery_low,
-                "temperature_C",    "Celsius",        DATA_FORMAT, "%.2f C", DATA_DOUBLE, temp_c,
-                "humidity",            "Humidity",        DATA_FORMAT, "%u %%",     DATA_INT,        get_os_humidity(msg),
-                "mic",                  "Integrity",        DATA_STRING,    "CHECKSUM",
-                NULL);
+        data_t *data = data_new();
+        data_str(data, "model",                 "",                        NULL,         "Oregon-RTGN129");
+        data_int(data, "id",                        "House Code",    NULL,         device_id);
+        data_int(data, "channel",             "Channel",         NULL,         channel); // 1 to 5
+        data_int(data, "battery_ok",          "Battery",         NULL,         !battery_low);
+        data_dbl(data, "temperature_C",    "Celsius",        "%.2f C",     temp_c);
+        data_int(data, "humidity",            "Humidity",        "%u %%",      get_os_humidity(msg));
+        data_str(data, "mic",                  "Integrity",        NULL,         "CHECKSUM");
         /* clang-format on */
         decoder_output_data(decoder, data);
         return 1;
@@ -444,15 +446,14 @@ static int oregon_scientific_v2_1_decode(r_device *decoder, bitbuffer_t *bitbuff
         }
 
         /* clang-format off */
-        data_t *data = data_make(
-                "model",            "",             DATA_STRING, "Oregon-RTGR328N",
-                "id",               "House Code",   DATA_INT,    device_id,
-                "channel",          "Channel",      DATA_INT,    channel, // 1 to 5
-                "battery_ok",          "Battery",         DATA_INT,    !battery_low,
-                "temperature_C",    "Temperature",  DATA_FORMAT, "%.2f C", DATA_DOUBLE, get_os_temperature(msg),
-                "humidity",         "Humidity",     DATA_FORMAT, "%u %%",   DATA_INT,    get_os_humidity(msg),
-                "mic",                  "Integrity",        DATA_STRING,    "CHECKSUM",
-                NULL);
+        data_t *data = data_new();
+        data_str(data, "model",            "",             NULL,         "Oregon-RTGR328N");
+        data_int(data, "id",               "House Code",   NULL,         device_id);
+        data_int(data, "channel",          "Channel",      NULL,         channel); // 1 to 5
+        data_int(data, "battery_ok",          "Battery",         NULL,         !battery_low);
+        data_dbl(data, "temperature_C",    "Temperature",  "%.2f C",     get_os_temperature(msg));
+        data_int(data, "humidity",         "Humidity",     "%u %%",      get_os_humidity(msg));
+        data_str(data, "mic",                  "Integrity",        NULL,         "CHECKSUM");
         /* clang-format on */
         decoder_output_data(decoder, data);
         return 1;
@@ -475,14 +476,13 @@ static int oregon_scientific_v2_1_decode(r_device *decoder, bitbuffer_t *bitbuff
                 year, month, day, hours, minutes, seconds);
 
         /* clang-format off */
-        data_t *data = data_make(
-                "model",            "",             DATA_STRING, "Oregon-RTGR328N",
-                "id",               "House Code",   DATA_INT,    device_id,
-                "channel",          "Channel",      DATA_INT,    channel, // 1 to 5
-                "battery_ok",          "Battery",         DATA_INT,    !battery_low,
-                "radio_clock",      "Radio Clock",  DATA_STRING, clock_str,
-                "mic",                  "Integrity",        DATA_STRING,    "CHECKSUM",
-                NULL);
+        data_t *data = data_new();
+        data_str(data, "model",            "",             NULL,         "Oregon-RTGR328N");
+        data_int(data, "id",               "House Code",   NULL,         device_id);
+        data_int(data, "channel",          "Channel",      NULL,         channel); // 1 to 5
+        data_int(data, "battery_ok",          "Battery",         NULL,         !battery_low);
+        data_str(data, "radio_clock",      "Radio Clock",  NULL,         clock_str);
+        data_str(data, "mic",                  "Integrity",        NULL,         "CHECKSUM");
         /* clang-format on */
         decoder_output_data(decoder, data);
         return 1;
@@ -492,15 +492,14 @@ static int oregon_scientific_v2_1_decode(r_device *decoder, bitbuffer_t *bitbuff
             float temp_c = get_os_temperature(msg);
 
             /* clang-format off */
-            data_t *data = data_make(
-                    "model",                 "",                        DATA_STRING, "Oregon-RTGN318",
-                    "id",                        "House Code",    DATA_INT,        device_id,
-                    "channel",             "Channel",         DATA_INT,        channel, // 1 to 5
-                    "battery_ok",          "Battery",         DATA_INT,    !battery_low,
-                    "temperature_C",    "Celsius",        DATA_FORMAT, "%.2f C", DATA_DOUBLE, temp_c,
-                    "humidity",            "Humidity",        DATA_FORMAT, "%u %%",     DATA_INT,        get_os_humidity(msg),
-                    "mic",                  "Integrity",        DATA_STRING,    "CHECKSUM",
-                    NULL);
+            data_t *data = data_new();
+            data_str(data, "model",                 "",                        NULL,         "Oregon-RTGN318");
+            data_int(data, "id",                        "House Code",    NULL,         device_id);
+            data_int(data, "channel",             "Channel",         NULL,         channel); // 1 to 5
+            data_int(data, "battery_ok",          "Battery",         NULL,         !battery_low);
+            data_dbl(data, "temperature_C",    "Celsius",        "%.2f C",     temp_c);
+            data_int(data, "humidity",            "Humidity",        "%u %%",      get_os_humidity(msg));
+            data_str(data, "mic",                  "Integrity",        NULL,         "CHECKSUM");
             /* clang-format on */
             decoder_output_data(decoder, data);
             return 1;
@@ -515,15 +514,18 @@ static int oregon_scientific_v2_1_decode(r_device *decoder, bitbuffer_t *bitbuff
             float temp_c = get_os_temperature(msg);
 
             /* clang-format off */
-            data_t *data = data_make(
-                    "model",                 "",                DATA_COND, sensor_id == ID_THN129, DATA_STRING, "Oregon-THN129",
-                    "model",                 "",                DATA_COND, sensor_id != ID_THN129, DATA_STRING, "Oregon-RTHN129",
-                    "id",                        "House Code",    DATA_INT,        device_id,
-                    "channel",             "Channel",         DATA_INT,        channel, // 1 to 5
-                    "battery_ok",          "Battery",         DATA_INT,    !battery_low,
-                    "temperature_C",    "Celsius",        DATA_FORMAT, "%.2f C", DATA_DOUBLE, temp_c,
-                    "mic",                  "Integrity",        DATA_STRING,    "CHECKSUM",
-                    NULL);
+            data_t *data = data_new();
+            if (sensor_id == ID_THN129) {
+                data_str(data, "model",                 "",                NULL,         "Oregon-THN129");
+            }
+            if (sensor_id != ID_THN129) {
+                data_str(data, "model",                 "",                NULL,         "Oregon-RTHN129");
+            }
+            data_int(data, "id",                        "House Code",    NULL,         device_id);
+            data_int(data, "channel",             "Channel",         NULL,         channel); // 1 to 5
+            data_int(data, "battery_ok",          "Battery",         NULL,         !battery_low);
+            data_dbl(data, "temperature_C",    "Celsius",        "%.2f C",     temp_c);
+            data_str(data, "mic",                  "Integrity",        NULL,         "CHECKSUM");
             /* clang-format on */
             decoder_output_data(decoder, data);
             return 1;
@@ -553,16 +555,15 @@ static int oregon_scientific_v2_1_decode(r_device *decoder, bitbuffer_t *bitbuff
         float pressure = ((msg[7] & 0x0f) | (msg[8] & 0xf0)) * 2 + (msg[8] & 0x01) + 600;
 
         /* clang-format off */
-        data_t *data = data_make(
-                "model",                 "",                        DATA_STRING, "Oregon-BTHGN129",
-                "id",                        "House Code",    DATA_INT,        device_id,
-                "channel",             "Channel",         DATA_INT,        channel, // 1 to 5
-                "battery_ok",          "Battery",         DATA_INT,    !battery_low,
-                "temperature_C",    "Celsius",        DATA_FORMAT, "%.2f C", DATA_DOUBLE, temp_c,
-                "humidity",             "Humidity",     DATA_FORMAT, "%u %%", DATA_INT, get_os_humidity(msg),
-                "pressure_hPa",    "Pressure",        DATA_FORMAT, "%.2f hPa", DATA_DOUBLE, pressure,
-                "mic",                  "Integrity",        DATA_STRING,    "CHECKSUM",
-                NULL);
+        data_t *data = data_new();
+        data_str(data, "model",                 "",                        NULL,         "Oregon-BTHGN129");
+        data_int(data, "id",                        "House Code",    NULL,         device_id);
+        data_int(data, "channel",             "Channel",         NULL,         channel); // 1 to 5
+        data_int(data, "battery_ok",          "Battery",         NULL,         !battery_low);
+        data_dbl(data, "temperature_C",    "Celsius",        "%.2f C",     temp_c);
+        data_int(data, "humidity",             "Humidity",     "%u %%",      get_os_humidity(msg));
+        data_dbl(data, "pressure_hPa",    "Pressure",        "%.2f hPa",   pressure);
+        data_str(data, "mic",                  "Integrity",        NULL,         "CHECKSUM");
         /* clang-format on */
         decoder_output_data(decoder, data);
         return 1;
@@ -584,14 +585,13 @@ static int oregon_scientific_v2_1_decode(r_device *decoder, bitbuffer_t *bitbuff
         }
 
         /* clang-format off */
-        data_t *data = data_make(
-                "model",                    "",                     DATA_STRING, "Oregon-UVR128",
-                "id",                         "House Code", DATA_INT,        device_id,
-                "uvi",                        "UV Index",     DATA_FORMAT, "%.0f", DATA_DOUBLE, (double)uvidx,
-                "battery_ok",          "Battery",         DATA_INT,    !battery_low,
+        data_t *data = data_new();
+        data_str(data, "model",                    "",                     NULL,         "Oregon-UVR128");
+        data_int(data, "id",                         "House Code", NULL,         device_id);
+        data_dbl(data, "uvi",                        "UV Index",     "%.0f",       (double)uvidx);
+        data_int(data, "battery_ok",          "Battery",         NULL,         !battery_low);
                 //"channel",                "Channel",        DATA_INT,        channel,
-                "mic",                  "Integrity",        DATA_STRING,    "CHECKSUM",
-                NULL);
+        data_str(data, "mic",                  "Integrity",        NULL,         "CHECKSUM");
         /* clang-format on */
         decoder_output_data(decoder, data);
         return 1;
@@ -602,15 +602,14 @@ static int oregon_scientific_v2_1_decode(r_device *decoder, bitbuffer_t *bitbuff
         }
 
         /* clang-format off */
-        data_t *data = data_make(
-                "model",            "",             DATA_STRING, "Oregon-THGR328N",
-                "id",               "House Code",   DATA_INT,    device_id,
-                "channel",          "Channel",      DATA_INT,    channel, // 1 to 5
-                "battery_ok",          "Battery",         DATA_INT,    !battery_low,
-                "temperature_C",    "Temperature",  DATA_FORMAT, "%.2f C", DATA_DOUBLE, get_os_temperature(msg),
-                "humidity",         "Humidity",     DATA_FORMAT, "%u %%",   DATA_INT,    get_os_humidity(msg),
-                "mic",                  "Integrity",        DATA_STRING,    "CHECKSUM",
-                NULL);
+        data_t *data = data_new();
+        data_str(data, "model",            "",             NULL,         "Oregon-THGR328N");
+        data_int(data, "id",               "House Code",   NULL,         device_id);
+        data_int(data, "channel",          "Channel",      NULL,         channel); // 1 to 5
+        data_int(data, "battery_ok",          "Battery",         NULL,         !battery_low);
+        data_dbl(data, "temperature_C",    "Temperature",  "%.2f C",     get_os_temperature(msg));
+        data_int(data, "humidity",         "Humidity",     "%u %%",      get_os_humidity(msg));
+        data_str(data, "mic",                  "Integrity",        NULL,         "CHECKSUM");
         /* clang-format on */
         decoder_output_data(decoder, data);
         return 1;
@@ -729,16 +728,17 @@ static int oregon_scientific_v3_decode(r_device *decoder, bitbuffer_t *bitbuffer
         int tx_button = msg[0] & 1; // unused sensor id bits
 
         /* clang-format off */
-        data_t *data = data_make(
-                "model",            "",             DATA_STRING, "Oregon-THGR810",
-                "id",               "House Code",   DATA_INT,    device_id,
-                "channel",          "Channel",      DATA_INT,    channel,
-                "button",           "Button",       DATA_COND,   tx_button, DATA_INT, tx_button,
-                "battery_ok",       "Battery",      DATA_INT,    !battery_low,
-                "temperature_C",    "Celsius",      DATA_FORMAT, "%.2f C", DATA_DOUBLE, temp_c,
-                "humidity",         "Humidity",     DATA_FORMAT, "%u %%", DATA_INT, humidity,
-                "mic",              "Integrity",    DATA_STRING, "CHECKSUM",
-                NULL);
+        data_t *data = data_new();
+        data_str(data, "model",            "",             NULL,         "Oregon-THGR810");
+        data_int(data, "id",               "House Code",   NULL,         device_id);
+        data_int(data, "channel",          "Channel",      NULL,         channel);
+        if (tx_button) {
+            data_int(data, "button",           "Button",       NULL,         tx_button);
+        }
+        data_int(data, "battery_ok",       "Battery",      NULL,         !battery_low);
+        data_dbl(data, "temperature_C",    "Celsius",      "%.2f C",     temp_c);
+        data_int(data, "humidity",         "Humidity",     "%u %%",      humidity);
+        data_str(data, "mic",              "Integrity",    NULL,         "CHECKSUM");
         /* clang-format on */
         decoder_output_data(decoder, data);
         return 1;                                    //msg[k] = ((msg[k] & 0x0F) << 4) + ((msg[k] & 0xF0) >> 4);
@@ -750,14 +750,13 @@ static int oregon_scientific_v3_decode(r_device *decoder, bitbuffer_t *bitbuffer
         float temp_c = get_os_temperature(msg);
 
         /* clang-format off */
-        data_t *data = data_make(
-                "model",                    "",                     DATA_STRING, "Oregon-THN802",
-                "id",                         "House Code", DATA_INT,        device_id,
-                "channel",                "Channel",        DATA_INT,        channel,
-                "battery_ok",          "Battery",         DATA_INT,    !battery_low,
-                "temperature_C",    "Celsius",        DATA_FORMAT, "%.2f C", DATA_DOUBLE, temp_c,
-                "mic",              "Integrity",    DATA_STRING, "CHECKSUM",
-                NULL);
+        data_t *data = data_new();
+        data_str(data, "model",                    "",                     NULL,         "Oregon-THN802");
+        data_int(data, "id",                         "House Code", NULL,         device_id);
+        data_int(data, "channel",                "Channel",        NULL,         channel);
+        data_int(data, "battery_ok",          "Battery",         NULL,         !battery_low);
+        data_dbl(data, "temperature_C",    "Celsius",        "%.2f C",     temp_c);
+        data_str(data, "mic",              "Integrity",    NULL,         "CHECKSUM");
         /* clang-format on */
         decoder_output_data(decoder, data);
         return 1;
@@ -769,14 +768,13 @@ static int oregon_scientific_v3_decode(r_device *decoder, bitbuffer_t *bitbuffer
         int uvidx = get_os_uv(msg);
 
         /* clang-format off */
-        data_t *data = data_make(
-                "model",                    "",                     DATA_STRING, "Oregon-UV800",
-                "id",                         "House Code", DATA_INT,        device_id,
-                "channel",                "Channel",        DATA_INT,        channel,
-                "battery_ok",          "Battery",         DATA_INT,    !battery_low,
-                "uvi",                        "UV Index",     DATA_FORMAT, "%.0f", DATA_DOUBLE, (double)uvidx,
-                "mic",              "Integrity",    DATA_STRING, "CHECKSUM",
-                NULL);
+        data_t *data = data_new();
+        data_str(data, "model",                    "",                     NULL,         "Oregon-UV800");
+        data_int(data, "id",                         "House Code", NULL,         device_id);
+        data_int(data, "channel",                "Channel",        NULL,         channel);
+        data_int(data, "battery_ok",          "Battery",         NULL,         !battery_low);
+        data_dbl(data, "uvi",                        "UV Index",     "%.0f",       (double)uvidx);
+        data_str(data, "mic",              "Integrity",    NULL,         "CHECKSUM");
         /* clang-format on */
         decoder_output_data(decoder, data);
         return 1;
@@ -804,15 +802,14 @@ static int oregon_scientific_v3_decode(r_device *decoder, bitbuffer_t *bitbuffer
         float total_rain = get_os_total_rain(msg);
 
         /* clang-format off */
-        data_t *data = data_make(
-                "model",            "",                     DATA_STRING, "Oregon-PCR800",
-                "id",                 "House Code", DATA_INT,        device_id,
-                "channel",        "Channel",        DATA_INT,        channel,
-                "battery_ok",          "Battery",         DATA_INT,    !battery_low,
-                "rain_rate_in_h",    "Rain Rate",    DATA_FORMAT, "%5.1f in/h", DATA_DOUBLE, rain_rate,
-                "rain_in", "Total Rain", DATA_FORMAT, "%7.3f in", DATA_DOUBLE, total_rain,
-                "mic",              "Integrity",    DATA_STRING, "CHECKSUM",
-                NULL);
+        data_t *data = data_new();
+        data_str(data, "model",            "",                     NULL,         "Oregon-PCR800");
+        data_int(data, "id",                 "House Code", NULL,         device_id);
+        data_int(data, "channel",        "Channel",        NULL,         channel);
+        data_int(data, "battery_ok",          "Battery",         NULL,         !battery_low);
+        data_dbl(data, "rain_rate_in_h",    "Rain Rate",    "%5.1f in/h", rain_rate);
+        data_dbl(data, "rain_in", "Total Rain", "%7.3f in",   total_rain);
+        data_str(data, "mic",              "Integrity",    NULL,         "CHECKSUM");
         /* clang-format on */
         decoder_output_data(decoder, data);
         return 1;
@@ -825,15 +822,14 @@ static int oregon_scientific_v3_decode(r_device *decoder, bitbuffer_t *bitbuffer
         float total_rain = get_os_total_rain(msg);
 
         /* clang-format off */
-        data_t *data = data_make(
-                "model",            "",                     DATA_STRING, "Oregon-PCR800a",
-                "id",                 "House Code", DATA_INT,        device_id,
-                "channel",        "Channel",        DATA_INT,        channel,
-                "battery_ok",          "Battery",         DATA_INT,    !battery_low,
-                "rain_rate_in_h",    "Rain Rate",    DATA_FORMAT, "%.1f in/h", DATA_DOUBLE, rain_rate,
-                "rain_in", "Total Rain", DATA_FORMAT, "%.1f in", DATA_DOUBLE, total_rain,
-                "mic",              "Integrity",    DATA_STRING, "CHECKSUM",
-                NULL);
+        data_t *data = data_new();
+        data_str(data, "model",            "",                     NULL,         "Oregon-PCR800a");
+        data_int(data, "id",                 "House Code", NULL,         device_id);
+        data_int(data, "channel",        "Channel",        NULL,         channel);
+        data_int(data, "battery_ok",          "Battery",         NULL,         !battery_low);
+        data_dbl(data, "rain_rate_in_h",    "Rain Rate",    "%.1f in/h",  rain_rate);
+        data_dbl(data, "rain_in", "Total Rain", "%.1f in",    total_rain);
+        data_str(data, "mic",              "Integrity",    NULL,         "CHECKSUM");
         /* clang-format on */
         decoder_output_data(decoder, data);
         return 1;
@@ -864,16 +860,15 @@ static int oregon_scientific_v3_decode(r_device *decoder, bitbuffer_t *bitbuffer
         }
 
         /* clang-format off */
-        data_t *data = data_make(
-                "model",            "",                     DATA_STRING,    "Oregon-WGR800",
-                "id",                 "House Code", DATA_INT,         device_id,
-                "channel",        "Channel",        DATA_INT,         channel,
-                "battery_ok",          "Battery",         DATA_INT,    !battery_low,
-                "wind_max_m_s",             "Gust",             DATA_FORMAT,    "%.1f m/s",DATA_DOUBLE, gustWindspeed,
-                "wind_avg_m_s",        "Average",        DATA_FORMAT,    "%.1f m/s",DATA_DOUBLE, avgWindspeed,
-                "wind_dir_deg",    "Direction",    DATA_FORMAT,    "%.1f degrees",DATA_DOUBLE, quadrant,
-                "mic",              "Integrity",    DATA_STRING, "CHECKSUM",
-                NULL);
+        data_t *data = data_new();
+        data_str(data, "model",            "",                     NULL,         "Oregon-WGR800");
+        data_int(data, "id",                 "House Code", NULL,         device_id);
+        data_int(data, "channel",        "Channel",        NULL,         channel);
+        data_int(data, "battery_ok",          "Battery",         NULL,         !battery_low);
+        data_dbl(data, "wind_max_m_s",             "Gust",             "%.1f m/s",   gustWindspeed);
+        data_dbl(data, "wind_avg_m_s",        "Average",        "%.1f m/s",   avgWindspeed);
+        data_dbl(data, "wind_dir_deg",    "Direction",    "%.1f degrees",quadrant);
+        data_str(data, "mic",              "Integrity",    NULL,         "CHECKSUM");
         /* clang-format on */
         decoder_output_data(decoder, data);
         return 1;
@@ -898,15 +893,14 @@ static int oregon_scientific_v3_decode(r_device *decoder, bitbuffer_t *bitbuffer
         //result compares to the CM160 LCD display values when * 1.12 between readings
 
         /* clang-format off */
-        data_t *data = data_make(
-                "model",            "",                     DATA_STRING,    "Oregon-CM160",
-                "id",               "House Code",           DATA_INT, id,
+        data_t *data = data_new();
+        data_str(data, "model",            "",                     NULL,         "Oregon-CM160");
+        data_int(data, "id",               "House Code",           NULL,         id);
  //               "current_A",        "Current Amps",         DATA_FORMAT,   "%d A", DATA_INT, current_amps,
  //               "total_As",         "Total Amps",           DATA_FORMAT,   "%d As", DATA_INT, (int)total_amps,
-                "power_W",          "Power",                DATA_FORMAT,   "%7.4f W", DATA_DOUBLE, current_watts,
-                "energy_kWh",       "Energy",               DATA_FORMAT, "%7.4f kWh",DATA_DOUBLE, total_kWh,
-                "mic",              "Integrity",    DATA_STRING, "CHECKSUM",
-                NULL);
+        data_dbl(data, "power_W",          "Power",                "%7.4f W",    current_watts);
+        data_dbl(data, "energy_kWh",       "Energy",               "%7.4f kWh",  total_kWh);
+        data_str(data, "mic",              "Integrity",    NULL,         "CHECKSUM");
         /* clang-format on */
         decoder_output_data(decoder, data);
         return 1;
@@ -931,15 +925,16 @@ static int oregon_scientific_v3_decode(r_device *decoder, bitbuffer_t *bitbuffer
         float total_energy        = itotal / 3600.0f / 1000.0f;
 
         /* clang-format off */
-        data_t *data = data_make(
-                "model",            "",                 DATA_STRING, "Oregon-CM180",
-                "id",               "House Code",       DATA_INT,    id,
-                "battery_ok",       "Battery",          DATA_INT,    !batt_low,
-                "power_W",          "Power",            DATA_FORMAT, "%d W",DATA_INT, ipower,
-                "energy_kWh",       "Energy",           DATA_COND,   itotal != 0, DATA_FORMAT, "%.2f kWh",DATA_DOUBLE, total_energy,
-                "sequence",         "sequence number",  DATA_INT,    sequence,
-                "mic",              "Integrity",    DATA_STRING, "CHECKSUM",
-                NULL);
+        data_t *data = data_new();
+        data_str(data, "model",            "",                 NULL,         "Oregon-CM180");
+        data_int(data, "id",               "House Code",       NULL,         id);
+        data_int(data, "battery_ok",       "Battery",          NULL,         !batt_low);
+        data_int(data, "power_W",          "Power",            "%d W",       ipower);
+        if (itotal != 0) {
+            data_dbl(data, "energy_kWh",       "Energy",           "%.2f kWh",   total_energy);
+        }
+        data_int(data, "sequence",         "sequence number",  NULL,         sequence);
+        data_str(data, "mic",              "Integrity",    NULL,         "CHECKSUM");
         /* clang-format on */
         decoder_output_data(decoder, data);
         return 1;
@@ -969,16 +964,17 @@ static int oregon_scientific_v3_decode(r_device *decoder, bitbuffer_t *bitbuffer
         float total_energy        = itotal / 3600.0f / 1000.0f;
 
         /* clang-format off */
-        data_t *data = data_make(
-                "model",            "",                 DATA_STRING, "Oregon-CM180i",
-                "id",               "House Code",       DATA_INT,    id,
-                "battery_ok",       "Battery",          DATA_INT,    !batt_low,
-                "power1_W",         "Power1",           DATA_FORMAT, "%d W",DATA_INT, ipower1,
-                "power2_W",         "Power2",           DATA_FORMAT, "%d W",DATA_INT, ipower2,
-                "power3_W",         "Power3",           DATA_FORMAT, "%d W",DATA_INT, ipower3,
-                "energy_kWh",       "Energy",           DATA_COND,   itotal != 0, DATA_FORMAT, "%.2f kWh",DATA_DOUBLE, total_energy,
-                "sequence",         "sequence number",  DATA_INT,    sequence,
-                NULL);
+        data_t *data = data_new();
+        data_str(data, "model",            "",                 NULL,         "Oregon-CM180i");
+        data_int(data, "id",               "House Code",       NULL,         id);
+        data_int(data, "battery_ok",       "Battery",          NULL,         !batt_low);
+        data_int(data, "power1_W",         "Power1",           "%d W",       ipower1);
+        data_int(data, "power2_W",         "Power2",           "%d W",       ipower2);
+        data_int(data, "power3_W",         "Power3",           "%d W",       ipower3);
+        if (itotal != 0) {
+            data_dbl(data, "energy_kWh",       "Energy",           "%.2f kWh",   total_energy);
+        }
+        data_int(data, "sequence",         "sequence number",  NULL,         sequence);
         /* clang-format on */
         decoder_output_data(decoder, data);
         return 1;
@@ -1006,13 +1002,12 @@ static int oregon_scientific_v3_decode(r_device *decoder, bitbuffer_t *bitbuffer
         float energy_kwh    = energy_cnt / 8192.0f;
 
         /* clang-format off */
-        data_t *data = data_make(
-                "model",            "",                 DATA_STRING, "Oregon-CM130",
-                "id",               "House Code",       DATA_INT,    id,
-                "power_W",          "Power",            DATA_FORMAT, "%d W", DATA_INT, power_w,
-                "energy_kWh",       "Energy",           DATA_FORMAT, "%.2f kWh", DATA_DOUBLE, (double)energy_kwh,
-                "mic",              "Integrity",        DATA_STRING, "CRC",
-                NULL);
+        data_t *data = data_new();
+        data_str(data, "model",            "",                 NULL,         "Oregon-CM130");
+        data_int(data, "id",               "House Code",       NULL,         id);
+        data_int(data, "power_W",          "Power",            "%d W",       power_w);
+        data_dbl(data, "energy_kWh",       "Energy",           "%.2f kWh",   (double)energy_kwh);
+        data_str(data, "mic",              "Integrity",        NULL,         "CRC");
         /* clang-format on */
         decoder_output_data(decoder, data);
         return 1;

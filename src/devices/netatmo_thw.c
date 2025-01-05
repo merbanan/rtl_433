@@ -173,12 +173,11 @@ static int netatmo_thw_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     data_t *data;
     if (msg_len == 6) {
         /* clang-format off */
-        data = data_make(
-                "model",        "",             DATA_STRING,    "NetAtmo-TH",
-                "id",           "ID Code",      DATA_FORMAT,    "%08x",        DATA_INT,    id,
-                "signal_dB",    "Signal",       DATA_FORMAT,    "%d dB",       DATA_INT,    signal,
-                "mic",          "Integrity",    DATA_STRING,    "CRC",
-                NULL);
+        data = data_new();
+        data_str(data, "model",        "",             NULL,         "NetAtmo-TH");
+        data_int(data, "id",           "ID Code",      "%08x",       id);
+        data_int(data, "signal_dB",    "Signal",       "%d dB",      signal);
+        data_str(data, "mic",          "Integrity",    NULL,         "CRC");
         /* clang-format on */
     }
     else if (msg_len == 0x19) {
@@ -188,15 +187,14 @@ static int netatmo_thw_decode(r_device *decoder, bitbuffer_t *bitbuffer)
         int humidity   = b[25];
 
         /* clang-format off */
-        data = data_make(
-                "model",         "",            DATA_STRING,    "NetAtmo-TH",
-                "id",            "House Code",  DATA_FORMAT,    "%08x",        DATA_INT,    id,
-                "battery_mV",    "Battery U",   DATA_FORMAT,    "%d mV",       DATA_INT,    battery_mV,
-                "signal_dB",     "Signal",      DATA_FORMAT,    "%d dB",       DATA_INT,    signal,
-                "temperature_C", "Temperature", DATA_FORMAT,    "%.01f C",     DATA_DOUBLE, temp_c,
-                "humidity",      "Humidity",    DATA_FORMAT,    "%u %%",       DATA_INT,    humidity,
-                "mic",           "Integrity",   DATA_STRING,    "CRC",
-                NULL);
+        data = data_new();
+        data_str(data, "model",         "",            NULL,         "NetAtmo-TH");
+        data_int(data, "id",            "House Code",  "%08x",       id);
+        data_int(data, "battery_mV",    "Battery U",   "%d mV",      battery_mV);
+        data_int(data, "signal_dB",     "Signal",      "%d dB",      signal);
+        data_dbl(data, "temperature_C", "Temperature", "%.01f C",    temp_c);
+        data_int(data, "humidity",      "Humidity",    "%u %%",      humidity);
+        data_str(data, "mic",           "Integrity",   NULL,         "CRC");
         /* clang-format on */
     }
     else if (msg_len == 0x31) {
@@ -211,29 +209,27 @@ static int netatmo_thw_decode(r_device *decoder, bitbuffer_t *bitbuffer)
         int wind_dir   = (int)(atan2f((float)ws45, (float)ws315) / (float)M_PI * 180 + 315) % 360;
 
         /* clang-format off */
-        data = data_make(
-                "model",         "",            DATA_STRING,  "NetAtmo-Wind",
-                "id",            "ID Code",     DATA_FORMAT,  "%08x",         DATA_INT,    id,
-                "battery_mV",    "Battery U",   DATA_FORMAT,  "%d mV",        DATA_INT,    battery_mV,
-                "signal_dB",     "Signal",      DATA_FORMAT,  "%d dB",        DATA_INT,    signal,
-                "raw_a_315",     "raw_a 315°",  DATA_FORMAT,  "%d",           DATA_INT,    raw_a_315,
-                "raw_b_315",     "raw_b 315°",  DATA_FORMAT,  "%d",           DATA_INT,    raw_b_315,
-                "raw_c_045",     "raw_c 045°",  DATA_FORMAT,  "%d",           DATA_INT,    raw_c_045,
-                "raw_d_045",     "raw_d 045°",  DATA_FORMAT,  "%d",           DATA_INT,    raw_d_045,
-                "wind_spd_km_h", "Wind Speed",  DATA_FORMAT,  "%.01f km/h",   DATA_DOUBLE, wind_speed,
-                "wind_dir_deg",  "Wind Dir",    DATA_FORMAT,  "%u °",        DATA_INT,    wind_dir,
-                "mic",           "Integrity",   DATA_STRING,  "CRC",
-                NULL);
+        data = data_new();
+        data_str(data, "model",         "",            NULL,         "NetAtmo-Wind");
+        data_int(data, "id",            "ID Code",     "%08x",       id);
+        data_int(data, "battery_mV",    "Battery U",   "%d mV",      battery_mV);
+        data_int(data, "signal_dB",     "Signal",      "%d dB",      signal);
+        data_int(data, "raw_a_315",     "raw_a 315°",  "%d",         raw_a_315);
+        data_int(data, "raw_b_315",     "raw_b 315°",  "%d",         raw_b_315);
+        data_int(data, "raw_c_045",     "raw_c 045°",  "%d",         raw_c_045);
+        data_int(data, "raw_d_045",     "raw_d 045°",  "%d",         raw_d_045);
+        data_dbl(data, "wind_spd_km_h", "Wind Speed",  "%.01f km/h", wind_speed);
+        data_int(data, "wind_dir_deg",  "Wind Dir",    "%u °",      wind_dir);
+        data_str(data, "mic",           "Integrity",   NULL,         "CRC");
         /* clang-format on */
     }
     else {
         /* clang-format off */
-        data = data_make(
-                "model",         "",            DATA_STRING,  "NetAtmo-THW",
-                "id",            "ID Code",     DATA_FORMAT,  "%08x",        DATA_INT,   id,
-                "signal_dB",     "Signal",      DATA_FORMAT,  "%d dB",       DATA_INT,   signal,
-                "mic",           "Integrity",   DATA_STRING,  "CRC",
-                NULL);
+        data = data_new();
+        data_str(data, "model",         "",            NULL,         "NetAtmo-THW");
+        data_int(data, "id",            "ID Code",     "%08x",       id);
+        data_int(data, "signal_dB",     "Signal",      "%d dB",      signal);
+        data_str(data, "mic",           "Integrity",   NULL,         "CRC");
         /* clang-format on */
     }
 

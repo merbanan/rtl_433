@@ -118,16 +118,15 @@ static int fineoffset_wh43_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     int batt_lvl   = MIN(batt_bars * 20, 100); // cap for external power
 
     /* clang-format off */
-    data_t *data = data_make(
-            "model",                    "",                         DATA_STRING, "Fineoffset-WH43",
-            "id",                       "ID",                       DATA_FORMAT, "%06x", DATA_INT, id,
-            "battery_ok",               "Battery",      	        DATA_INT,    batt_bars > 1, // Level 1 means "Low"
-    		"battery_pct",              "Battery level",            DATA_INT,    batt_lvl, // Note: this might change with #3103
-            "ext_power",                "External Power",           DATA_INT,    ext_power,
-            "pm2_5_ug_m3",              "2.5um Fine PM",            DATA_FORMAT, "%d ug/m3", DATA_INT, pm25 / 10,
-            "estimated_pm10_0_ug_m3",   "Estimate of 10um Coarse PM", DATA_FORMAT, "%d ug/m3", DATA_INT, pm100 / 10,
-            "mic",                      "Integrity",                DATA_STRING, "CRC",
-            NULL);
+    data_t *data = data_new();
+    data_str(data, "model",                    "",                         NULL,         "Fineoffset-WH43");
+    data_int(data, "id",                       "ID",                       "%06x",       id);
+    data_int(data, "battery_ok",               "Battery",      	        NULL,         batt_bars > 1); // Level 1 means "Low"
+    data_int(data, "battery_pct",              "Battery level",            NULL,         batt_lvl); // Note: this might change with #3103
+    data_int(data, "ext_power",                "External Power",           NULL,         ext_power);
+    data_int(data, "pm2_5_ug_m3",              "2.5um Fine PM",            "%d ug/m3",   pm25 / 10);
+    data_int(data, "estimated_pm10_0_ug_m3",   "Estimate of 10um Coarse PM", "%d ug/m3",   pm100 / 10);
+    data_str(data, "mic",                      "Integrity",                NULL,         "CRC");
     /* clang-format on */
 
     decoder_output_data(decoder, data);

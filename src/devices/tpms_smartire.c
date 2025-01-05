@@ -110,16 +110,21 @@ static int tpms_smartire_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     int flags   = b[4] & 0x7f;
 
     /* clang-format off */
-    data_t *data = data_make(
-            "model",         "",              DATA_STRING, "SmarTire-AM", // Aston Martin model
-            "type",          "",              DATA_STRING, "TPMS",
-            "id",            "",              DATA_INT,    id,
-            "pressure_kPa",  "Pressure",      DATA_COND, msg_type == 0, DATA_FORMAT, "%.1f kPa", DATA_DOUBLE, (double)pressure_kPa,
-            "temperature_C", "Temperature",   DATA_COND, msg_type == 1, DATA_FORMAT, "%.1f C",   DATA_DOUBLE, (double)temperature_C,
-            "inflate",       "Inflate",       DATA_COND, inflate == 1,  DATA_INT, 1,
-            "flags",         "Flags",         DATA_FORMAT, "%07b", DATA_INT, flags,
-            "mic",           "Integrity",     DATA_STRING, "CRC",
-            NULL);
+    data_t *data = data_new();
+    data_str(data, "model",         "",              NULL,         "SmarTire-AM"); // Aston Martin model
+    data_str(data, "type",          "",              NULL,         "TPMS");
+    data_int(data, "id",            "",              NULL,         id);
+    if (msg_type == 0) {
+        data_dbl(data, "pressure_kPa",  "Pressure",      "%.1f kPa",   (double)pressure_kPa);
+    }
+    if (msg_type == 1) {
+        data_dbl(data, "temperature_C", "Temperature",   "%.1f C",     (double)temperature_C);
+    }
+    if (inflate == 1) {
+        data_int(data, "inflate",       "Inflate",       NULL,         1);
+    }
+    data_int(data, "flags",         "Flags",         "%07b",       flags);
+    data_str(data, "mic",           "Integrity",     NULL,         "CRC");
     /* clang-format on */
 
     decoder_output_data(decoder, data);

@@ -110,12 +110,11 @@ static int malibu_surfband_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     int button = b[3];
 
     /* clang-format off */
-    data_t *data = data_make(
-            "model",        "",             DATA_STRING, "Malibu-SurfBand",
-            "button",       "Button",       DATA_FORMAT, "%02x", DATA_INT, button,
-            "button_name",  "Button name",  DATA_STRING, malibu_surfband_button_name(button),
-            "mic",          "Integrity",    DATA_STRING, "CRC",
-            NULL);
+    data_t *data = data_new();
+    data_str(data, "model",        "",             NULL,         "Malibu-SurfBand");
+    data_int(data, "button",       "Button",       "%02x",       button);
+    data_str(data, "button_name",  "Button name",  NULL,         malibu_surfband_button_name(button));
+    data_str(data, "mic",          "Integrity",    NULL,         "CRC");
     /* clang-format on */
 
     decoder_output_data(decoder, data);

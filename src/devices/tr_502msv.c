@@ -86,13 +86,12 @@ static int tr502msv_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     char const *command_str = commands[(on_off << 1) | command];
 
     /* clang-format off */
-    data_t *data = data_make(
-            "model",        "Model",        DATA_STRING, "TR-502MSV",
-            "id",           "Device ID",    DATA_FORMAT, "%u", DATA_INT, device_id,
-            "socket_id",    "Socket",       DATA_STRING, socket_str,
-            "command",      "Command",      DATA_STRING, command_str,
-            "mic",          "Integrity",    DATA_STRING, "CHECKSUM",
-            NULL);
+    data_t *data = data_new();
+    data_str(data, "model",        "Model",        NULL,         "TR-502MSV");
+    data_int(data, "id",           "Device ID",    "%u",         device_id);
+    data_str(data, "socket_id",    "Socket",       NULL,         socket_str);
+    data_str(data, "command",      "Command",      NULL,         command_str);
+    data_str(data, "mic",          "Integrity",    NULL,         "CHECKSUM");
     /* clang-format on */
 
     decoder_output_data(decoder, data);

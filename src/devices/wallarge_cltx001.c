@@ -185,15 +185,18 @@ static int wallarge_cltx001_decode(r_device *decoder, bitbuffer_t *bitbuffer)
         double temp_c = (temp_raw >> 4) * 0.1f;
 
         /* clang-format off */
-        data_t *data = data_make(
-                "model",            "Model",        DATA_STRING,    "WallarGe-CLTX001",
-                "id",               "Sensor ID",    DATA_INT,       sensor_id,
-                "channel",          "Channel",      DATA_INT,       channel + 1,
-                "battery_ok",       "Battery",      DATA_COND,      battery_low, DATA_INT, !battery_low,
-                "temperature_C",    "Temperature",  DATA_FORMAT,    "%.1f C", DATA_DOUBLE, temp_c,
-                "test",             "Test?",        DATA_COND,      test_mode,   DATA_INT, test_mode,
-                "mic",              "Integrity",    DATA_STRING,    "CHECKSUM", // Technically CHECKSUM+PARITY
-                NULL);
+        data_t *data = data_new();
+        data_str(data, "model",            "Model",        NULL,         "WallarGe-CLTX001");
+        data_int(data, "id",               "Sensor ID",    NULL,         sensor_id);
+        data_int(data, "channel",          "Channel",      NULL,         channel + 1);
+        if (battery_low) {
+            data_int(data, "battery_ok",       "Battery",      NULL,         !battery_low);
+        }
+        data_dbl(data, "temperature_C",    "Temperature",  "%.1f C",     temp_c);
+        if (test_mode) {
+            data_int(data, "test",             "Test?",        NULL,         test_mode);
+        }
+        data_str(data, "mic",              "Integrity",    NULL,         "CHECKSUM"); // Technically CHECKSUM+PARITY
         /* clang-format on */
 
         decoder_output_data(decoder, data);

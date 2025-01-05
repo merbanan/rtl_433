@@ -61,13 +61,12 @@ static int heatmiser_prtw_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     }
 
     /* clang-format off */
-    data_t *data = data_make(
-            "model",        "",             DATA_STRING, "Heatmiser-PRTW",
-            "id",           "Receiver",     DATA_FORMAT, "%02x", DATA_INT, b[1],
-            "zone",         "Zone",         DATA_INT,    b[2] & 0x0f,
-            "heating",      "Heating",      DATA_STRING, state == 3 ? "ON" : "OFF",
-            "mic",          "Integrity",    DATA_STRING, "CRC",
-            NULL);
+    data_t *data = data_new();
+    data_str(data, "model",        "",             NULL,         "Heatmiser-PRTW");
+    data_int(data, "id",           "Receiver",     "%02x",       b[1]);
+    data_int(data, "zone",         "Zone",         NULL,         b[2] & 0x0f);
+    data_str(data, "heating",      "Heating",      NULL,         state == 3 ? "ON" : "OFF");
+    data_str(data, "mic",          "Integrity",    NULL,         "CRC");
     /* clang-format on */
 
     decoder_output_data(decoder, data);
