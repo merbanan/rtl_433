@@ -238,26 +238,28 @@ static void **ring_list_next(ring_list_t *ring, void **iter)
 
 static data_t *meta_data(r_cfg_t *cfg)
 {
-    return data_make(
-            "frequencies", "", DATA_ARRAY, data_array(cfg->frequencies, DATA_INT, cfg->frequency),
-            "hop_times", "", DATA_ARRAY, data_array(cfg->hop_times, DATA_INT, cfg->hop_time),
-            "sample_rates", "", DATA_ARRAY, data_array(cfg->hop_rates, DATA_INT, cfg->hop_rate),
-            "center_frequency", "", DATA_INT, cfg->center_frequency,
-            "duration", "", DATA_INT, cfg->duration,
-            "samp_rate", "", DATA_INT, cfg->samp_rate,
-            "conversion_mode", "", DATA_INT, cfg->conversion_mode,
-            "fsk_pulse_detect_mode", "", DATA_INT, cfg->fsk_pulse_detect_mode,
-            "after_successful_events_flag", "", DATA_INT, cfg->after_successful_events_flag,
-            "report_meta", "", DATA_INT, cfg->report_meta,
-            "report_protocol", "", DATA_INT, cfg->report_protocol,
-            "report_time", "", DATA_INT, cfg->report_time,
-            "report_time_hires", "", DATA_INT, cfg->report_time_hires,
-            "report_time_tz", "", DATA_INT, cfg->report_time_tz,
-            "report_time_utc", "", DATA_INT, cfg->report_time_utc,
-            "report_description", "", DATA_INT, cfg->report_description,
-            "report_stats", "", DATA_INT, cfg->report_stats,
-            "stats_interval", "", DATA_INT, cfg->stats_interval,
-            NULL);
+    /* clang-format off */
+    data_t *data = NULL;
+    data = data_ary(data, "frequencies",                    "", NULL, data_array(cfg->frequencies, DATA_INT, cfg->frequency));
+    data = data_ary(data, "hop_times",                      "", NULL, data_array(cfg->hop_times, DATA_INT, cfg->hop_time));
+    data = data_ary(data, "sample_rates",                   "", NULL, data_array(cfg->hop_rates, DATA_INT, cfg->hop_rate));
+    data = data_int(data, "center_frequency",               "", NULL, cfg->center_frequency);
+    data = data_int(data, "duration",                       "", NULL, cfg->duration);
+    data = data_int(data, "samp_rate",                      "", NULL, cfg->samp_rate);
+    data = data_int(data, "conversion_mode",                "", NULL, cfg->conversion_mode);
+    data = data_int(data, "fsk_pulse_detect_mode",          "", NULL, cfg->fsk_pulse_detect_mode);
+    data = data_int(data, "after_successful_events_flag",   "", NULL, cfg->after_successful_events_flag);
+    data = data_int(data, "report_meta",                    "", NULL, cfg->report_meta);
+    data = data_int(data, "report_protocol",                "", NULL, cfg->report_protocol);
+    data = data_int(data, "report_time",                    "", NULL, cfg->report_time);
+    data = data_int(data, "report_time_hires",              "", NULL, cfg->report_time_hires);
+    data = data_int(data, "report_time_tz",                 "", NULL, cfg->report_time_tz);
+    data = data_int(data, "report_time_utc",                "", NULL, cfg->report_time_utc);
+    data = data_int(data, "report_description",             "", NULL, cfg->report_description);
+    data = data_int(data, "report_stats",                   "", NULL, cfg->report_stats);
+    data = data_int(data, "stats_interval",                 "", NULL, cfg->stats_interval);
+    /* clang-format on */
+    return data;
 }
 
 static data_t *protocols_data(r_cfg_t *cfg)
@@ -281,22 +283,23 @@ static data_t *protocols_data(r_cfg_t *cfg)
         for (char const *const *iter = dev->fields; iter && *iter; ++iter) {
             fields_len++;
         }
-        data_t *data = data_make(
-                "num", "", DATA_INT, dev->protocol_num,
-                "name", "", DATA_STRING, dev->name,
-                "mod", "", DATA_INT, dev->modulation,
-                "short", "", DATA_DOUBLE, dev->short_width,
-                "long", "", DATA_DOUBLE, dev->long_width,
-                "reset", "", DATA_DOUBLE, dev->reset_limit,
-                "gap", "", DATA_DOUBLE, dev->gap_limit,
-                "sync", "", DATA_DOUBLE, dev->sync_width,
-                "tolerance", "", DATA_DOUBLE, dev->tolerance,
-                "fields", "", DATA_ARRAY, data_array(fields_len, DATA_STRING, dev->fields),
-                "def", "", DATA_INT, dev->disabled == 0,
-                "en", "", DATA_INT, enabled,
-                "verbose", "", DATA_INT, dev->verbose,
-                "verbose_bits", "", DATA_INT, dev->verbose_bits,
-                NULL);
+        /* clang-format off */
+        data_t *data = NULL;
+        data = data_int(data, "num",            "", NULL, dev->protocol_num);
+        data = data_str(data, "name",           "", NULL, dev->name);
+        data = data_int(data, "mod",            "", NULL, dev->modulation);
+        data = data_dbl(data, "short",          "", NULL, dev->short_width);
+        data = data_dbl(data, "long",           "", NULL, dev->long_width);
+        data = data_dbl(data, "reset",          "", NULL, dev->reset_limit);
+        data = data_dbl(data, "gap",            "", NULL, dev->gap_limit);
+        data = data_dbl(data, "sync",           "", NULL, dev->sync_width);
+        data = data_dbl(data, "tolerance",      "", NULL, dev->tolerance);
+        data = data_ary(data, "fields",         "", NULL, data_array(fields_len, DATA_STRING, dev->fields));
+        data = data_int(data, "def",            "", NULL, dev->disabled == 0);
+        data = data_int(data, "en",             "", NULL, enabled);
+        data = data_int(data, "verbose",        "", NULL, dev->verbose);
+        data = data_int(data, "verbose_bits",   "", NULL, dev->verbose_bits);
+        /* clang-format on */
         list_push(&devs, data);
     }
 
@@ -310,26 +313,29 @@ static data_t *protocols_data(r_cfg_t *cfg)
         for (char const *const *iter2 = dev->fields; iter2 && *iter2; ++iter2) {
             fields_len++;
         }
-        data_t *data = data_make(
-                "name", "", DATA_STRING, dev->name,
-                "mod", "", DATA_INT, dev->modulation,
-                "short", "", DATA_DOUBLE, dev->short_width,
-                "long", "", DATA_DOUBLE, dev->long_width,
-                "reset", "", DATA_DOUBLE, dev->reset_limit,
-                "gap", "", DATA_DOUBLE, dev->gap_limit,
-                "sync", "", DATA_DOUBLE, dev->sync_width,
-                "tolerance", "", DATA_DOUBLE, dev->tolerance,
-                "fields", "", DATA_ARRAY, data_array(fields_len, DATA_STRING, dev->fields),
-                "en", "", DATA_INT, 1,
-                "verbose", "", DATA_INT, dev->verbose,
-                "verbose_bits", "", DATA_INT, dev->verbose_bits,
-                NULL);
+        /* clang-format off */
+        data_t *data = NULL;
+        data = data_str(data, "name",           "", NULL, dev->name);
+        data = data_int(data, "mod",            "", NULL, dev->modulation);
+        data = data_dbl(data, "short",          "", NULL, dev->short_width);
+        data = data_dbl(data, "long",           "", NULL, dev->long_width);
+        data = data_dbl(data, "reset",          "", NULL, dev->reset_limit);
+        data = data_dbl(data, "gap",            "", NULL, dev->gap_limit);
+        data = data_dbl(data, "sync",           "", NULL, dev->sync_width);
+        data = data_dbl(data, "tolerance",      "", NULL, dev->tolerance);
+        data = data_ary(data, "fields",         "", NULL, data_array(fields_len, DATA_STRING, dev->fields));
+        data = data_int(data, "en",             "", NULL, 1);
+        data = data_int(data, "verbose",        "", NULL, dev->verbose);
+        data = data_int(data, "verbose_bits",   "", NULL, dev->verbose_bits);
+        /* clang-format on */
         list_push(&devs, data);
     }
 
-    data_t *data = data_make(
-            "protocols", "", DATA_ARRAY, data_array((int)devs.len, DATA_DATA, devs.elems),
-            NULL);
+    /* clang-format off */
+    data_t *data = NULL;
+    data = data_ary(data, "protocols", "", NULL, data_array((int)devs.len, DATA_DATA, devs.elems));
+    /* clang-format on */
+
     list_free_elems(&devs, NULL);
     return data;
 }

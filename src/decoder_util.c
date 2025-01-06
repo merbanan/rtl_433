@@ -130,11 +130,10 @@ void decoder_log(r_device *decoder, int level, char const *func, char const *msg
         level += 4;
 
         /* clang-format off */
-        data_t *data = data_make(
-                "src",     "",     DATA_STRING, func,
-                "lvl",      "",     DATA_INT,    level,
-                "msg",      "",     DATA_STRING, msg,
-                NULL);
+        data_t *data = NULL;
+        data = data_str(data, "src",            "", NULL, func);
+        data = data_int(data, "lvl",            "", NULL, level);
+        data = data_str(data, "msg",            "", NULL, msg);
         /* clang-format on */
         decoder_output_log(decoder, level, data);
     }
@@ -175,13 +174,12 @@ void decoder_log_bitbuffer(r_device *decoder, int level, char const *func, const
         }
 
         /* clang-format off */
-        data_t *data = data_make(
-                "src",     "",     DATA_STRING, func,
-                "lvl",      "",     DATA_INT,    level,
-                "msg",      "",     DATA_STRING, msg,
-                "num_rows", "",     DATA_INT, num_rows,
-                "codes",    "",     DATA_ARRAY, data_array(num_rows, DATA_STRING, row_codes),
-                NULL);
+        data_t *data = NULL;
+        data = data_str(data, "src",            "", NULL, func);
+        data = data_int(data, "lvl",            "", NULL, level);
+        data = data_str(data, "msg",            "", NULL, msg);
+        data = data_int(data, "num_rows",       "", NULL, num_rows);
+        data = data_ary(data, "codes",          "", NULL, data_array(num_rows, DATA_STRING, row_codes));
         /* clang-format on */
 
         if (decoder->verbose_bits) {
@@ -226,12 +224,11 @@ void decoder_log_bitrow(r_device *decoder, int level, char const *func, uint8_t 
         row_code = bitrow_asprint_code(bitrow, bit_len);
 
         /* clang-format off */
-        data_t *data = data_make(
-                "src",     "",     DATA_STRING, func,
-                "lvl",      "",     DATA_INT,    level,
-                "msg",      "",     DATA_STRING, msg,
-                "codes",    "",     DATA_STRING, row_code,
-                NULL);
+        data_t *data = NULL;
+        data = data_str(data, "src",            "", NULL, func);
+        data = data_int(data, "lvl",            "", NULL, level);
+        data = data_str(data, "msg",            "", NULL, msg);
+        data = data_str(data, "codes",          "", NULL, row_code);
         /* clang-format on */
 
         if (decoder->verbose_bits) {

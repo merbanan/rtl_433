@@ -739,11 +739,10 @@ static void log_handler(log_level_t level, char const *src, char const *msg, voi
         return;
     }
     /* clang-format off */
-    data_t *data = data_make(
-            "src",     "",     DATA_STRING, src,
-            "lvl",      "",     DATA_INT,    level,
-            "msg",      "",     DATA_STRING, msg,
-            NULL);
+    data_t *data = NULL;
+    data = data_str(data, "src",    "",     NULL,   src);
+    data = data_int(data, "lvl",    "",     NULL,   level);
+    data = data_str(data, "msg",    "",     NULL,   msg);
     /* clang-format on */
 
     // prepend "time" if requested
@@ -1047,7 +1046,6 @@ void data_acquired_handler(r_device *r_dev, data_t *data)
 data_t *create_report_data(r_cfg_t *cfg, int level)
 {
     list_t *r_devs = &cfg->demod->r_devs;
-    data_t *data;
     list_t dev_data_list = {0};
     list_ensure_size(&dev_data_list, r_devs->len);
 
@@ -1060,13 +1058,14 @@ data_t *create_report_data(r_cfg_t *cfg, int level)
         if (level <= 0)
             continue;
 
-        data = data_make(
-                "device",       "", DATA_INT, r_dev->protocol_num,
-                "name",         "", DATA_STRING, r_dev->name,
-                "events",       "", DATA_INT, r_dev->decode_events,
-                "ok",           "", DATA_INT, r_dev->decode_ok,
-                "messages",     "", DATA_INT, r_dev->decode_messages,
-                NULL);
+        /* clang-format off */
+        data_t *data = NULL;
+        data = data_int(data, "device",       "", NULL, r_dev->protocol_num);
+        data = data_str(data, "name",         "", NULL, r_dev->name);
+        data = data_int(data, "events",       "", NULL, r_dev->decode_events);
+        data = data_int(data, "ok",           "", NULL, r_dev->decode_ok);
+        data = data_int(data, "messages",     "", NULL, r_dev->decode_messages);
+        /* clang-format on */
 
         if (r_dev->decode_fails[-DECODE_FAIL_OTHER])
             data = data_int(data, "fail_other",   "", NULL, r_dev->decode_fails[-DECODE_FAIL_OTHER]);
@@ -1082,21 +1081,23 @@ data_t *create_report_data(r_cfg_t *cfg, int level)
         list_push(&dev_data_list, data);
     }
 
-    data = data_make(
-            "count",            "", DATA_INT, cfg->demod->frames_ook,
-            "fsk",              "", DATA_INT, cfg->demod->frames_fsk,
-            "events",           "", DATA_INT, cfg->demod->frames_events,
-            NULL);
+    /* clang-format off */
+    data_t *ndata = NULL;
+    ndata = data_int(ndata, "count",          "", NULL, cfg->demod->frames_ook);
+    ndata = data_int(ndata, "fsk",            "", NULL, cfg->demod->frames_fsk);
+    ndata = data_int(ndata, "events",         "", NULL, cfg->demod->frames_events);
+    /* clang-format on */
 
     char since_str[LOCAL_TIME_BUFLEN];
     format_time_str(since_str, "%Y-%m-%dT%H:%M:%S", cfg->report_time_tz, cfg->demod->frames_since);
 
-    data = data_make(
-            "enabled",          "", DATA_INT, r_devs->len,
-            "since",            "", DATA_STRING, since_str,
-            "frames",           "", DATA_DATA, data,
-            "stats",            "", DATA_ARRAY, data_array((int)dev_data_list.len, DATA_DATA, dev_data_list.elems),
-            NULL);
+    /* clang-format off */
+    data_t *data = NULL;
+    data = data_int(data, "enabled",        "", NULL, r_devs->len);
+    data = data_str(data, "since",          "", NULL, since_str);
+    data = data_dat(data, "frames",         "", NULL, ndata);
+    data = data_ary(data, "stats",          "", NULL, data_array((int)dev_data_list.len, DATA_DATA, dev_data_list.elems));
+    /* clang-format on */
 
     list_free_elems(&dev_data_list, NULL);
     return data;

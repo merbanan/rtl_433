@@ -91,17 +91,16 @@ static int test_jsons_large_report(void)
 int main(void)
 {
     /* clang-format off */
-    data_t *data = data_make(
-            "label",        "",             DATA_STRING, "1.2.3",
-            "house_code",   "House Code",   DATA_INT,    42,
-            "temp",         "Temperature",  DATA_DOUBLE, 99.9,
-            "array",        "Array",        DATA_ARRAY, data_array(2, DATA_STRING, (char*[2]){"hello", "world"}),
-            "array2",       "Array 2",      DATA_ARRAY, data_array(2, DATA_INT, (int[2]){4, 2}),
-            "array3",       "Array 3",      DATA_ARRAY, data_array(2, DATA_ARRAY, (data_array_t*[2]){
+    data_t *data = NULL;
+    data = data_str(data, "label",        "",             NULL, "1.2.3");
+    data = data_int(data, "house_code",   "House Code",   NULL, 42);
+    data = data_dbl(data, "temp",         "Temperature",  NULL, 99.9);
+    data = data_ary(data, "array",        "Array",        NULL, data_array(2, DATA_STRING, (char*[2]){"hello", "world"}));
+    data = data_ary(data, "array2",       "Array 2",      NULL, data_array(2, DATA_INT, (int[2]){4, 2}));
+    data = data_ary(data, "array3",       "Array 3",      NULL, data_array(2, DATA_ARRAY, (data_array_t*[2]){
                                                             data_array(2, DATA_INT, (int[2]){4, 2}),
-                                                            data_array(2, DATA_INT, (int[2]){5, 5}) }),
-            "data",         "Data",        DATA_DATA, data_make("Hello", "hello", DATA_STRING, "world", NULL),
-            NULL);
+                                                            data_array(2, DATA_INT, (int[2]){5, 5}) }));
+    data = data_dat(data, "data",         "Data",        NULL, data_make("Hello", "hello", DATA_STRING, "world", NULL));
     /* clang-format on */
     const char *fields[] = { "label", "house_code", "temp", "array", "array2", "array3", "data", "house_code" };
 

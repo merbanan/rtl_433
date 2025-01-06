@@ -250,29 +250,32 @@ void pulse_data_dump(FILE *file, pulse_data_t const *data)
     chk_ret(fprintf(file, ";end\n"));
 }
 
-data_t *pulse_data_print_data(pulse_data_t const *data)
+data_t *pulse_data_print_data(pulse_data_t const *pulse_data)
 {
     int pulses[2 * PD_MAX_PULSES];
-    double to_us = 1e6 / data->sample_rate;
-    for (unsigned i = 0; i < data->num_pulses; ++i) {
-        pulses[i * 2 + 0] = data->pulse[i] * to_us;
-        pulses[i * 2 + 1] = data->gap[i] * to_us;
+    double to_us = 1e6 / pulse_data->sample_rate;
+    for (unsigned i = 0; i < pulse_data->num_pulses; ++i) {
+        pulses[i * 2 + 0] = pulse_data->pulse[i] * to_us;
+        pulses[i * 2 + 1] = pulse_data->gap[i] * to_us;
     }
 
     /* clang-format off */
-    return data_make(
-            "mod",              "", DATA_STRING, (data->fsk_f2_est) ? "FSK" : "OOK",
-            "count",            "", DATA_INT,    data->num_pulses,
-            "pulses",           "", DATA_ARRAY,  data_array(2 * data->num_pulses, DATA_INT, pulses),
-            "freq1_Hz",         "", DATA_FORMAT, "%u Hz", DATA_INT, (unsigned)data->freq1_hz,
-            "freq2_Hz",         "", DATA_COND,   data->fsk_f2_est, DATA_FORMAT, "%u Hz", DATA_INT, (unsigned)data->freq2_hz,
-            "freq_Hz",          "", DATA_INT,    (unsigned)data->centerfreq_hz,
-            "rate_Hz",          "", DATA_INT,    data->sample_rate,
-            "depth_bits",       "", DATA_INT,    data->depth_bits,
-            "range_dB",         "", DATA_FORMAT, "%.1f dB", DATA_DOUBLE, data->range_db,
-            "rssi_dB",          "", DATA_FORMAT, "%.1f dB", DATA_DOUBLE, data->rssi_db,
-            "snr_dB",           "", DATA_FORMAT, "%.1f dB", DATA_DOUBLE, data->snr_db,
-            "noise_dB",         "", DATA_FORMAT, "%.1f dB", DATA_DOUBLE, data->noise_db,
-            NULL);
+    data_t * data = NULL;
+    data = data_str(data, "mod",              "", NULL,         (pulse_data->fsk_f2_est) ? "FSK" : "OOK");
+    data = data_int(data, "count",            "", NULL,         pulse_data->num_pulses);
+    data = data_ary(data, "pulses",           "", NULL,         data_array(2 * pulse_data->num_pulses, DATA_INT, pulses));
+    data = data_int(data, "freq1_Hz",         "", "%u Hz",      (unsigned)pulse_data->freq1_hz);
+    if (pulse_data->fsk_f2_est) {
+        data = data_int(data, "freq2_Hz",     "", "%u Hz",      (unsigned)pulse_data->freq2_hz);
+    }
+    data = data_int(data, "freq_Hz",          "", NULL,         (unsigned)pulse_data->centerfreq_hz);
+    data = data_int(data, "rate_Hz",          "", NULL,         pulse_data->sample_rate);
+    data = data_int(data, "depth_bits",       "", NULL,         pulse_data->depth_bits);
+    data = data_dbl(data, "range_dB",         "", "%.1f dB",    pulse_data->range_db);
+    data = data_dbl(data, "rssi_dB",          "", "%.1f dB",    pulse_data->rssi_db);
+    data = data_dbl(data, "snr_dB",           "", "%.1f dB",    pulse_data->snr_db);
+    data = data_dbl(data, "noise_dB",         "", "%.1f dB",    pulse_data->noise_db);
     /* clang-format on */
+
+    return data;
 }
