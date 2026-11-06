@@ -498,6 +498,7 @@ See [CONTRIBUTING.md](./docs/CONTRIBUTING.md).
     [401]  Malibu Boats Surf Band remote
     [402]* Jarolift shutter remotes
     [403]* Ditec GOL4 gate remotes
+    [404]* Phoenix V2 gate remotes
 
 * Disabled by default, use -R n or a conf file to enable
 
