@@ -410,6 +410,7 @@
     DECL(forever_young_rth11) \
     DECL(malibu_surfband) \
     DECL(jarolift) \
+    DECL(ditec_gol4) \
     /* Add new decoders here. */
 
 #define DECL(name) extern r_device const name;
