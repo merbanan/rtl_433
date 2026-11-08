@@ -500,6 +500,8 @@ See [CONTRIBUTING.md](./docs/CONTRIBUTING.md).
     [403]* Ditec GOL4 gate remotes
     [404]* Phoenix V2 gate remotes
     [405]  Marantec garage door remote
+    [406]* CAME TWEE gate remotes
+    [407]* CAME Atomo gate remotes
 
 * Disabled by default, use -R n or a conf file to enable
 
