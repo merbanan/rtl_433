@@ -412,6 +412,7 @@
     DECL(jarolift) \
     DECL(ditec_gol4) \
     DECL(phoenix_v2) \
+    DECL(marantec) \
     /* Add new decoders here. */
 
 #define DECL(name) extern r_device const name;
