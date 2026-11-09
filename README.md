@@ -502,6 +502,7 @@ See [CONTRIBUTING.md](./docs/CONTRIBUTING.md).
     [405]  Marantec garage door remote
     [406]* CAME TWEE gate remotes
     [407]* CAME Atomo gate remotes
+    [408]* Holtek HT640 remotes
 
 * Disabled by default, use -R n or a conf file to enable
 

@@ -415,6 +415,7 @@
     DECL(marantec) \
     DECL(came_twee) \
     DECL(came_atomo) \
+    DECL(holtek_ht640) \
     /* Add new decoders here. */
 
 #define DECL(name) extern r_device const name;
