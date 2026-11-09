@@ -503,6 +503,7 @@ See [CONTRIBUTING.md](./docs/CONTRIBUTING.md).
     [406]* CAME TWEE gate remotes
     [407]* CAME Atomo gate remotes
     [408]* Holtek HT640 remotes
+    [409]  Hormann BiSecur garage door remotes
 
 * Disabled by default, use -R n or a conf file to enable
 

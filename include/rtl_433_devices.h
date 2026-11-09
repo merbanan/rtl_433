@@ -416,6 +416,7 @@
     DECL(came_twee) \
     DECL(came_atomo) \
     DECL(holtek_ht640) \
+    DECL(hormann_bisecur) \
     /* Add new decoders here. */
 
 #define DECL(name) extern r_device const name;
