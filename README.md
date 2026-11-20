@@ -494,6 +494,7 @@ See [CONTRIBUTING.md](./docs/CONTRIBUTING.md).
     [397]* iDo 117/111 gate remotes
     [398]* Bresser Thermo-/Hygro-Sensor 3CH, V0 format
     [399]  Baylan water meter with UM-1 RF module (-f 868M -s 1M)
+    [400]  Forever Young RTH11 temperature and humidity sensor
 
 * Disabled by default, use -R n or a conf file to enable
 
