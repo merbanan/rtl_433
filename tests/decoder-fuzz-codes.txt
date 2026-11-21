@@ -689,3 +689,6 @@
 {130}aaaaaaaa55aa9aa9596a959a66969a9000{130}aaaaaaaa559a696695a65aa99659669000
 # King Height 5107WIFI weather station
 {138}0faffcc0f58f2ac8ffffff5ffeffffbd428{138}0faefcc0f58f2ac8ffffff5ffeffff3ec18
+# Watts Clever EW4500 (Hideki WAC22) optical energy meter, needs two frames
+{80}0541279fa69b073f8b47
+{64}059f7c31cda3d3ee
