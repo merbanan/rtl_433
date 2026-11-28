@@ -22,7 +22,7 @@ Encoded with a variant of Thomas Manchester encoding:
 0 is represented by 01, a 1 by 10, zero padding (Z) by 00, and synchronization words (S) as 11.
 The encoded command packet is 182 bits, and the decoded packet is 91 bits.
 
-A packet is made up of 7 words, each 13 bits,
+A packet is made up of 7 words (10 words for extended packets), each 13 bits,
 starts with a synchronization symbol, followed by a 1 as a guard bit,
 then 8 bits of data, a padding bit, a parity bit, and finally a 1 as an end guard bit.
 The padding bit is 1 for the first word and 0 for all other words.
@@ -39,10 +39,25 @@ The payload data is 7 bytes:
 - Error Detection 1
 - Error Detection 2
 
+The error detection uses constants that are different for each remote and is not checked.
+
+The payload data of extended packets is 10 bytes:
+
+- Serial 1
+- Serial 2
+- Serial 3
+- Command 1
+- Command 2
+- W6, W7, W8: unknown
+- W9: digest over bytes 1, 3, 5, 7
+- W10: digest over bytes 2, 4, 6, 8
+
+The pilot bit is 0 for IPI (intermittent) and 1 for CPI (continuous pilot ignition).
+
 */
 #include "decoder.h"
 
-/// out needs to be at least (bits / 26, usually 7) bytes long
+/// out needs to be at least (bits / 26, usually 7 or 10) bytes long
 static int proflame2_mc(bitbuffer_t *bitbuffer, unsigned row, unsigned start, uint8_t *out, size_t out_len)
 {
     uint8_t *b   = bitbuffer->bb[row];
@@ -87,59 +102,91 @@ static int proflame2_mc(bitbuffer_t *bitbuffer, unsigned row, unsigned start, ui
     return out_len;
 }
 
+/// Digest over every other byte of an extended packet.
+static uint8_t proflame2_digest(uint8_t const *b, int start)
+{
+    uint8_t acc = 0;
+    for (int i = start; i < 8; i += 2) {
+        uint8_t v = acc ^ b[i];
+        int hi    = v >> 4;
+        int lo    = v & 0x0f;
+        acc       = (((hi ^ (hi << 1) ^ (lo << 1)) & 0x0f) << 4) | (hi ^ lo);
+    }
+    return acc;
+}
+
 static int proflame2_decode(r_device *decoder, bitbuffer_t *bitbuffer)
 {
-    for (int row = 0; row < bitbuffer->num_rows; ++row) {
-        uint8_t b[7] = {0};
-        int ret = proflame2_mc(bitbuffer, row, 0, b, sizeof(b));
-
-        if (ret != 7)
-            continue;
-
-        int id   = b[0] << 16 | b[1] << 8 | b[2];
-        int cmd1 = b[3];
-        int cmd2 = b[4];
-        int err1 = b[5];
-        int err2 = b[6];
-
-        int pilot      = (b[3] >> 7);
-        int light      = (b[3] & 0x70) >> 4;
-        int thermostat = (b[3] & 0x02) >> 1;
-        int power      = (b[3] & 0x01);
-        int front      = (b[4] >> 7);
-        int fan        = (b[4] & 0x70) >> 4;
-        int aux        = (b[4] & 0x08) >> 3;
-        int flame      = (b[4] & 0x07);
-
-        /* clang-format off */
-        data_t *data = data_make(
-                "model",        "",             DATA_STRING, "Proflame2-Remote",
-                "id",           "Id",           DATA_FORMAT, "%06x", DATA_INT,    id,
-                "cmd1",         "Cmd1",         DATA_FORMAT, "%02x", DATA_INT,    cmd1, // add chk then remove this
-                "cmd2",         "Cmd2",         DATA_FORMAT, "%02x", DATA_INT,    cmd2, // add chk then remove this
-                "err1",         "Err1",         DATA_FORMAT, "%02x", DATA_INT,    err1, // add chk then remove this
-                "err2",         "Err2",         DATA_FORMAT, "%02x", DATA_INT,    err2, // add chk then remove this
-                "pilot",        "Pilot",        DATA_INT,    pilot,
-                "light",        "Light",        DATA_INT,    light,
-                "thermostat",   "Thermostat",   DATA_INT,    thermostat,
-                "power",        "Power",        DATA_INT,    power,
-                "front",        "Front",        DATA_INT,    front,
-                "fan",          "Fan",          DATA_INT,    fan,
-                "aux",          "Aux",          DATA_INT,    aux,
-                "flame",        "Flame",        DATA_INT,    flame,
-                "mic",          "Integrity",    DATA_STRING, "CHECKSUM",
-                NULL);
-        /* clang-format on */
-
-        decoder_output_data(decoder, data);
-        return 1;
+    // The packet is sent 5 times
+    int row = bitbuffer_find_repeated_row(bitbuffer, 2, 182);
+    if (row < 0) {
+        return DECODE_ABORT_EARLY;
     }
-    return 0;
+
+    uint8_t b[10] = {0};
+    int words     = proflame2_mc(bitbuffer, row, 0, b, sizeof(b));
+    // A damaged extended packet must not pass as a 7 word packet
+    if ((words != 7 && words != 10) || words != bitbuffer->bits_per_row[row] / 26) {
+        return DECODE_ABORT_LENGTH;
+    }
+
+    int extended = words == 10;
+    if (extended && (proflame2_digest(b, 0) != b[8] || proflame2_digest(b, 1) != b[9])) {
+        return DECODE_FAIL_MIC;
+    }
+
+    int id   = b[0] << 16 | b[1] << 8 | b[2];
+    int cmd1 = b[3];
+    int cmd2 = b[4];
+    int err1 = b[5];
+    int err2 = b[6];
+
+    int pilot      = (b[3] >> 7);
+    int light      = (b[3] & 0x70) >> 4;
+    int thermostat = (b[3] & 0x02) >> 1;
+    int power      = (b[3] & 0x01);
+    int front      = (b[4] >> 7);
+    int fan        = (b[4] & 0x70) >> 4;
+    int aux        = (b[4] & 0x08) >> 3;
+    int flame      = (b[4] & 0x07);
+
+    /* clang-format off */
+    data_t *data = data_make(
+            "model",        "",             DATA_STRING, "Proflame2-Remote",
+            "id",           "Id",           DATA_FORMAT, "%06x", DATA_INT,    id,
+            "cmd1",         "Cmd1",         DATA_FORMAT, "%02x", DATA_INT,    cmd1, // add chk then remove this
+            "cmd2",         "Cmd2",         DATA_FORMAT, "%02x", DATA_INT,    cmd2, // add chk then remove this
+            "err1",         "Err1",         DATA_COND, !extended, DATA_FORMAT, "%02x", DATA_INT, err1, // add chk then remove this
+            "err2",         "Err2",         DATA_COND, !extended, DATA_FORMAT, "%02x", DATA_INT, err2, // add chk then remove this
+            "w6",           "W6",           DATA_COND, extended,  DATA_FORMAT, "%02x", DATA_INT, b[5],
+            "w7",           "W7",           DATA_COND, extended,  DATA_FORMAT, "%02x", DATA_INT, b[6],
+            "w8",           "W8",           DATA_COND, extended,  DATA_FORMAT, "%02x", DATA_INT, b[7],
+            "pilot",        "Pilot",        DATA_INT,    pilot,
+            "light",        "Light",        DATA_INT,    light,
+            "thermostat",   "Thermostat",   DATA_INT,    thermostat,
+            "power",        "Power",        DATA_INT,    power,
+            "front",        "Front",        DATA_INT,    front,
+            "fan",          "Fan",          DATA_INT,    fan,
+            "aux",          "Aux",          DATA_INT,    aux,
+            "flame",        "Flame",        DATA_INT,    flame,
+            "mic",          "Integrity",    DATA_STRING, extended ? "CHECKSUM" : "PARITY",
+            NULL);
+    /* clang-format on */
+
+    decoder_output_data(decoder, data);
+    return 1;
 }
 
 static char const *const output_fields[] = {
         "model",
         "id",
+        "cmd1",
+        "cmd2",
+        "err1",
+        "err2",
+        "w6",
+        "w7",
+        "w8",
         "pilot",
         "light",
         "thermostat",
