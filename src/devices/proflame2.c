@@ -39,10 +39,19 @@ The payload data is 7 bytes:
 - Error Detection 1
 - Error Detection 2
 
+Extended packets are 10 words (260 bits):
+
+- Serial 1-3, Command 1-2 as above
+- W6, W7, W8: unknown
+- W9, W10: digest
+
+W9 is computed over W1, W3, W5, W7 and W10 over W2, W4, W6, W8,
+each starting at zero with acc = T(acc ^ word), see proflame2_digest().
+
 */
 #include "decoder.h"
 
-/// out needs to be at least (bits / 26, usually 7) bytes long
+/// out needs to be at least (bits / 26, usually 7 or 10) bytes long
 static int proflame2_mc(bitbuffer_t *bitbuffer, unsigned row, unsigned start, uint8_t *out, size_t out_len)
 {
     uint8_t *b   = bitbuffer->bb[row];
@@ -87,14 +96,34 @@ static int proflame2_mc(bitbuffer_t *bitbuffer, unsigned row, unsigned start, ui
     return out_len;
 }
 
+/// Digest lane over every other word of an extended packet.
+static uint8_t proflame2_digest(uint8_t const *b, int start)
+{
+    uint8_t acc = 0;
+    for (int i = start; i < 8; i += 2) {
+        uint8_t v = acc ^ b[i];
+        int hi    = v >> 4;
+        int lo    = v & 0x0f;
+        acc       = (((hi ^ (hi << 1) ^ (lo << 1)) & 0x0f) << 4) | (hi ^ lo);
+    }
+    return acc;
+}
+
 static int proflame2_decode(r_device *decoder, bitbuffer_t *bitbuffer)
 {
     for (int row = 0; row < bitbuffer->num_rows; ++row) {
-        uint8_t b[7] = {0};
+        uint8_t b[10] = {0};
         int ret = proflame2_mc(bitbuffer, row, 0, b, sizeof(b));
 
-        if (ret != 7)
+        if (ret != 7 && ret != 10) {
             continue;
+        }
+
+        int extended = ret == 10;
+        if (extended && (proflame2_digest(b, 0) != b[8] || proflame2_digest(b, 1) != b[9])) {
+            decoder_log(decoder, 2, __func__, "Extended digest fail");
+            continue;
+        }
 
         int id   = b[0] << 16 | b[1] << 8 | b[2];
         int cmd1 = b[3];
@@ -117,8 +146,11 @@ static int proflame2_decode(r_device *decoder, bitbuffer_t *bitbuffer)
                 "id",           "Id",           DATA_FORMAT, "%06x", DATA_INT,    id,
                 "cmd1",         "Cmd1",         DATA_FORMAT, "%02x", DATA_INT,    cmd1, // add chk then remove this
                 "cmd2",         "Cmd2",         DATA_FORMAT, "%02x", DATA_INT,    cmd2, // add chk then remove this
-                "err1",         "Err1",         DATA_FORMAT, "%02x", DATA_INT,    err1, // add chk then remove this
-                "err2",         "Err2",         DATA_FORMAT, "%02x", DATA_INT,    err2, // add chk then remove this
+                "err1",         "Err1",         DATA_COND, !extended, DATA_FORMAT, "%02x", DATA_INT, err1, // add chk then remove this
+                "err2",         "Err2",         DATA_COND, !extended, DATA_FORMAT, "%02x", DATA_INT, err2, // add chk then remove this
+                "w6",           "W6",           DATA_COND, extended,  DATA_FORMAT, "%02x", DATA_INT, b[5],
+                "w7",           "W7",           DATA_COND, extended,  DATA_FORMAT, "%02x", DATA_INT, b[6],
+                "w8",           "W8",           DATA_COND, extended,  DATA_FORMAT, "%02x", DATA_INT, b[7],
                 "pilot",        "Pilot",        DATA_INT,    pilot,
                 "light",        "Light",        DATA_INT,    light,
                 "thermostat",   "Thermostat",   DATA_INT,    thermostat,
@@ -140,6 +172,13 @@ static int proflame2_decode(r_device *decoder, bitbuffer_t *bitbuffer)
 static char const *const output_fields[] = {
         "model",
         "id",
+        "cmd1",
+        "cmd2",
+        "err1",
+        "err2",
+        "w6",
+        "w7",
+        "w8",
         "pilot",
         "light",
         "thermostat",
