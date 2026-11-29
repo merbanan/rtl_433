@@ -279,13 +279,13 @@ static int govee_h5059_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     int leak_alarm  = enc_len > GOVEE_H5059_LEAK_ALARM_OFFSET ? dec[GOVEE_H5059_LEAK_ALARM_OFFSET] : -1;
     int leak_status = GOVEE_H5059_LEAK_UNKNOWN;
     int battery_pct = -1;
-    char const *model = "Govee-H5059";
+    int is_h5830    = 0;
 
     char const *event = "Unknown";
     if (msg_class == GOVEE_H5059_MSG_CLASS_TELEMETRY) {
         event = "Telemetry";
         if (dec[GOVEE_H5059_PRODUCT_OFFSET] == GOVEE_H5059_PRODUCT_H5830) {
-            model = "Govee-H5830";
+            is_h5830 = 1;
         }
         if (dec[GOVEE_H5059_BATTERY_OFFSET] <= 100) {
             battery_pct = dec[GOVEE_H5059_BATTERY_OFFSET];
@@ -317,7 +317,8 @@ static int govee_h5059_decode(r_device *decoder, bitbuffer_t *bitbuffer)
 
     /* clang-format off */
     data_t *data = data_make(
-            "model",        "",                 DATA_STRING, model,
+            "model",        "",                 DATA_COND,   is_h5830,  DATA_STRING, "Govee-H5830",
+            "model",        "",                 DATA_COND,   !is_h5830, DATA_STRING, "Govee-H5059",
             "id",           "",                 DATA_STRING, id_str,
             "id_wire",      "",                 DATA_STRING, id_wire_str,
             "event",        "",                 DATA_STRING, event,
