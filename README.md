@@ -495,6 +495,7 @@ See [CONTRIBUTING.md](./docs/CONTRIBUTING.md).
     [398]* Bresser Thermo-/Hygro-Sensor 3CH, V0 format
     [399]  Baylan water meter with UM-1 RF module (-f 868M -s 1M)
     [400]  Forever Young RTH11 temperature and humidity sensor
+    [401]  Malibu Boats Surf Band remote
 
 * Disabled by default, use -R n or a conf file to enable
 
