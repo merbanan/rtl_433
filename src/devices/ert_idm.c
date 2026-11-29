@@ -20,11 +20,12 @@ Random information:
 
 This file contains supports callbacks for both IDM and NetIDM Given the similarities.
 
-Currently the code is unable to differentiate between the the two
-similar protocols thus both will respond to the same packet. As
-of this time I am unable to find any documentation on how to
-differentiate IDM and NetIDM packets as both use identical use Sync
-ID / Packet Type / length / App Version ID and CRC.
+Both protocols use identical Sync ID / Packet Type / length /
+App Version ID and CRC. Net meters typically have an endpoint type
+of 8, while non-net meters have type 7, see
+https://github.com/bemasher/rtlamr/issues/155
+NetIDM is therefore only decoded for an endpoint type of 8, otherwise
+every IDM packet is also output as a garbled NetIDM message.
 
 Eventually ert_idm_decode() and ert_netidm_decode() may be merged.
 
@@ -326,6 +327,9 @@ Differential Cons     | 48     | 36    27 intervals of 14-bit unsigned integers.
 Transmit Time Offset  | 2      | 84
 Meter ID Checksum     | 2      | 86    CRC-16-CCITT of Meter ID.
 Packet Checksum       | 2      | 88    CRC-16-CCITT of packet starting at Packet Type.
+
+The least significant nibble of the Endpoint Type is 8 for net meters,
+IDM packets (e.g. type 7) are rejected.
 */
 static int ert_netidm_decode(r_device *decoder, bitbuffer_t *bitbuffer)
 {
@@ -431,6 +435,12 @@ static int ert_netidm_decode(r_device *decoder, bitbuffer_t *bitbuffer)
 
     ERTType = b[6]; // & 0x0f;
     // snprintf(ERTType_str, sizeof(ERTType_str), "0x%02X", ERTType);
+
+    // IDM packets are identical up to the CRC, only net meters use endpoint type 8
+    if ((ERTType & 0x0f) != 8) {
+        decoder_logf(decoder, 1, __func__, "not a net meter, ERTType 0x%02X", ERTType);
+        return DECODE_FAIL_SANITY;
+    }
 
     // memcpy(&t_32, &b[7], 4);
     // ERTSerialNumber = ntohl(t_32);
