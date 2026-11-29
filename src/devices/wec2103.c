@@ -71,7 +71,7 @@ static int wec2103_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     float temp_f    = (temp_raw - 900) * 0.1f;
     int humidity    = ((b[3] & 0x0f) * 10) + ((b[4] & 0xf0) >> 4);
     int button      = (b[1] & 0x08) >> 3;
-    int battery_low = (b[1] & 0x04) >> 3;
+    int battery_low = (b[1] & 0x04) >> 2;
 
     if (channel == 0 || (b[4] >> 4) > 9 || humidity > 100 || temp_f < -40.0f || temp_f > 158.0f) {
         return DECODE_FAIL_SANITY;
