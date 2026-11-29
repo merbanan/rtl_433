@@ -551,6 +551,7 @@ static int ert_netidm_decode(r_device *decoder, bitbuffer_t *bitbuffer)
 
     /*
         Field key names and format set to  match rtlamr field names
+        (the sample below has ERTType 7: it is an IDM packet misread as NetIDM, see #3682)
 
         {Time":"2020-06-25T08:22:08.569276915-04:00","Offset":1605632,"Length":229376,"Type":"NetIDM","Message":
         {"Preamble":1431639715,"ProtocolID":28,"PacketLength":92,"HammingCode":198,"ApplicationVersion":4,"ERTType":7,
