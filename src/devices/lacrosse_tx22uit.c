@@ -104,14 +104,14 @@ static int lacrosse_tx22uit_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     // LTV-R1/R3/W1 family (lacrosse_r1.c), which shares the same "aa 2d d4"
     // tail but always precedes it with 0xd2 instead - otherwise this shorter
     // pattern also matches inside their sync word.
-    uint8_t const preamble_pattern[] = { 0xaa, 0xaa, 0x2d, 0xd4 };
+    uint8_t const preamble_pattern[] = {0xaa, 0xaa, 0x2d, 0xd4};
 
     data_t *data;
     uint8_t b[64], *p;
     uint32_t id;
     int flags, offset, size;
     int raw_temp = -1, humidity = -1, raw_speed = -1, direction = -1;
-    float temp_c, rain_mm = -1.0, speed_kmh, wind_gust_kmh = -1.0;
+    float temp_c, rain_mm = -1.0f, speed_kmh, wind_gust_kmh = -1.0f;
 
     offset = bitbuffer_search(bitbuffer, 0, 0,
             preamble_pattern, sizeof(preamble_pattern) * 8);
@@ -167,7 +167,7 @@ static int lacrosse_tx22uit_decode(r_device *decoder, bitbuffer_t *bitbuffer)
             recognized_quartets++;
             break;
         case 2:
-            rain_mm = 0.5180 * decode_3nybble(p);
+            rain_mm = 0.5180f * decode_3nybble(p);
             recognized_quartets++;
             break;
         case 3:
@@ -176,7 +176,7 @@ static int lacrosse_tx22uit_decode(r_device *decoder, bitbuffer_t *bitbuffer)
             recognized_quartets++;
             break;
         case 4:
-            wind_gust_kmh = decode_3nybble(p) * 0.1;
+            wind_gust_kmh = decode_3nybble(p) * 0.1f;
             recognized_quartets++;
             break;
         default:
@@ -196,17 +196,24 @@ static int lacrosse_tx22uit_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     temp_c = (raw_temp - 400) * 0.1f;
     speed_kmh = raw_speed * 0.1f;
 
+    int valid_temp = -40.0f < temp_c && temp_c <= 70.0f;
+    int valid_hum  = 0 < humidity && humidity <= 100;
+    int valid_rain = 0.0f <= rain_mm && rain_mm <= (0xfff * 0.5180f);
+    int valid_wind = 0.0f <= speed_kmh && speed_kmh <= 200.0f;
+    int valid_gust = 0.0f <= wind_gust_kmh && wind_gust_kmh <= 200.0f;
+    int valid_dir  = 0 <= direction && direction <= 360;
+
     /* clang-format off */
     data = data_make(
         "model",            "",               DATA_STRING, "LaCrosse-TX22UIT",
         "id",               "Sensor ID",      DATA_FORMAT, "%02x", DATA_INT, id,
         "flags",            "Flags",          DATA_FORMAT, "%02x", DATA_INT, flags,
-        "temperature_C",    "Temperature",    DATA_COND, -40.0 < temp_c && temp_c <= 70.0, DATA_FORMAT, "%.1f C", DATA_DOUBLE, temp_c,
-        "humidity",         "Humidity",       DATA_COND, 0 < humidity && humidity <= 100, DATA_FORMAT, "%u %%", DATA_INT, humidity,
-        "rain_mm",          "Rainfall",       DATA_COND, 0.0 <= rain_mm && rain_mm <= (0xfff * 0.5180), DATA_FORMAT, "%.2f mm", DATA_DOUBLE, rain_mm,
-        "wind_avg_km_h",    "Wind speed",     DATA_COND, 0.0 <= speed_kmh && speed_kmh <= 200.0, DATA_FORMAT, "%.1f km/h", DATA_DOUBLE, speed_kmh,
-        "wind_gust_km_h",   "Wind gust",      DATA_COND, 0.0 <= wind_gust_kmh && wind_gust_kmh <= 200.0, DATA_FORMAT, "%.1f km/h", DATA_DOUBLE, wind_gust_kmh,
-        "wind_dir_deg",     "Wind direction", DATA_COND, 0 <= direction && direction <= 360, DATA_INT, direction,
+        "temperature_C",    "Temperature",    DATA_COND, valid_temp, DATA_FORMAT, "%.1f C", DATA_DOUBLE, temp_c,
+        "humidity",         "Humidity",       DATA_COND, valid_hum,  DATA_FORMAT, "%u %%", DATA_INT, humidity,
+        "rain_mm",          "Rainfall",       DATA_COND, valid_rain, DATA_FORMAT, "%.2f mm", DATA_DOUBLE, rain_mm,
+        "wind_avg_km_h",    "Wind speed",     DATA_COND, valid_wind, DATA_FORMAT, "%.1f km/h", DATA_DOUBLE, speed_kmh,
+        "wind_gust_km_h",   "Wind gust",      DATA_COND, valid_gust, DATA_FORMAT, "%.1f km/h", DATA_DOUBLE, wind_gust_kmh,
+        "wind_dir_deg",     "Wind direction", DATA_COND, valid_dir,  DATA_INT, direction,
         "mic",              "Integrity",      DATA_STRING, "CRC",
         NULL);
 
