@@ -44,12 +44,17 @@ Example datagram:
 
 static int wec2103_decode(r_device *decoder, bitbuffer_t *bitbuffer)
 {
-    if (bitbuffer->num_rows != 6 || bitbuffer->bits_per_row[2] != 42) {
+    if (bitbuffer->num_rows != 6 || bitbuffer->bits_per_row[2] != 42 || bitbuffer->bits_per_row[3] != 42) {
         return DECODE_ABORT_LENGTH;
     }
 
     uint8_t b[5];
     bitbuffer_extract_bytes(bitbuffer, 3, 0, b, 40);
+
+    // Reject all-zero rows which trivially pass CRC-4 with init 0.
+    if (!b[0] && !b[1] && !b[2] && !b[3] && !b[4]) {
+        return DECODE_FAIL_SANITY;
+    }
 
     int crc_received = b[1] >> 4;
     b[1] = (b[1] & 0x0F) | ((b[4] & 0x0f) << 4);
@@ -67,6 +72,10 @@ static int wec2103_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     int humidity    = ((b[3] & 0x0f) * 10) + ((b[4] & 0xf0) >> 4);
     int button      = (b[1] & 0x08) >> 3;
     int battery_low = (b[1] & 0x04) >> 3;
+
+    if (channel == 0 || (b[4] >> 4) > 9 || humidity > 100 || temp_f < -40.0f || temp_f > 158.0f) {
+        return DECODE_FAIL_SANITY;
+    }
 
     /* clang-format off */
     data_t *data = data_make(
