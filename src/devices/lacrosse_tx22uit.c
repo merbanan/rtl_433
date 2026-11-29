@@ -14,7 +14,13 @@
 
 static int decode_3bcd(uint8_t *p)
 {
-    return ((*p & 0x0f) * 100) + ((*(p + 1) >> 4) * 10) + (*(p + 1) & 0x0f);
+    int d2 = *p & 0x0f;
+    int d1 = *(p + 1) >> 4;
+    int d0 = *(p + 1) & 0x0f;
+    if (d2 > 9 || d1 > 9 || d0 > 9) {
+        return -1;
+    }
+    return (d2 * 100) + (d1 * 10) + d0;
 }
 
 static int decode_3nybble(uint8_t *p)
@@ -155,42 +161,40 @@ static int lacrosse_tx22uit_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     p = b;
     id = *p++;
     flags = *p++;
-    int recognized_quartets = 0;
+    int seen_types = 0;
     for (; p < &b[size] - 2; p += 2) {
-        switch (*p >> 4) {
+        int qtype = *p >> 4;
+        // Every quartet in a frame must have a distinct valid type (0..4).
+        if (qtype > 4 || (seen_types & (1 << qtype))) {
+            decoder_log(decoder, 2, __func__, "invalid or duplicate quartet type");
+            return DECODE_FAIL_SANITY;
+        }
+        seen_types |= (1 << qtype);
+
+        switch (qtype) {
         case 0:
             raw_temp = decode_3bcd(p);
-            recognized_quartets++;
+            if (raw_temp < 0) {
+                return DECODE_FAIL_SANITY;
+            }
             break;
         case 1:
             humidity = decode_3bcd(p);
-            recognized_quartets++;
+            if (humidity < 0) {
+                return DECODE_FAIL_SANITY;
+            }
             break;
         case 2:
             rain_mm = 0.5180f * decode_3nybble(p);
-            recognized_quartets++;
             break;
         case 3:
             direction = (*p & 0x0f) * 22.5;
             raw_speed = *(p + 1);
-            recognized_quartets++;
             break;
         case 4:
             wind_gust_kmh = decode_3nybble(p) * 0.1f;
-            recognized_quartets++;
-            break;
-        default:
             break;
         }
-    }
-
-    // Every genuine quartet type indicator is one of only 5 out of 16
-    // possible nibble values; a decode where none of them are recognized
-    // (despite passing the CRC) is a strong sign of a coincidental CRC match
-    // on foreign data rather than a real transmission.
-    if (recognized_quartets == 0) {
-        decoder_log(decoder, 2, __func__, "no recognized quartet types");
-        return DECODE_FAIL_SANITY;
     }
 
     temp_c = (raw_temp - 400) * 0.1f;
@@ -202,6 +206,10 @@ static int lacrosse_tx22uit_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     int valid_wind = 0.0f <= speed_kmh && speed_kmh <= 200.0f;
     int valid_gust = 0.0f <= wind_gust_kmh && wind_gust_kmh <= 200.0f;
     int valid_dir  = 0 <= direction && direction <= 360;
+
+    if (!valid_temp && !valid_hum && !valid_rain && !valid_wind && !valid_gust) {
+        return DECODE_FAIL_SANITY;
+    }
 
     /* clang-format off */
     data = data_make(
