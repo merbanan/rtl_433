@@ -496,6 +496,7 @@ See [CONTRIBUTING.md](./docs/CONTRIBUTING.md).
     [399]  Baylan water meter with UM-1 RF module (-f 868M -s 1M)
     [400]  Forever Young RTH11 temperature and humidity sensor
     [401]  Malibu Boats Surf Band remote
+    [402]* Jarolift shutter remotes
 
 * Disabled by default, use -R n or a conf file to enable
 
