@@ -204,6 +204,7 @@ add_library(r_433 STATIC
     devices/ctt_life_power_hybrid.c
     devices/current_cost.c
     devices/danfoss.c
+    devices/davis_vantage.c
     devices/deltadore_x3d.c
     devices/dickert_mahs.c
     devices/digitech_xc0324.c
