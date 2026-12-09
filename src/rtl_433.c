@@ -134,14 +134,17 @@ static void usage(int exit_code)
             "  [-R <device> | help] Enable only the specified device decoding protocol (can be used multiple times)\n"
             "       Specify a negative number to disable a device decoding protocol (can be used multiple times)\n"
             "  [-X <spec> | help] Add a general purpose decoder (prepend -R 0 to disable all decoders)\n"
-            "  [-Y auto | classic | minmax] FSK pulse detector mode.\n"
+            "  [-Y auto | classic | minmax | hysteresis | median] FSK pulse detector mode.\n"
+            "  [-Y lora-fm | lora-fft] LoRa (FM default); needs 1000k/2000k.\n"
             "  [-Y level=<dB level>] Manual detection level used to determine pulses (-1.0 to -30.0) (0=auto).\n"
             "  [-Y minlevel=<dB level>] Manual minimum detection level used to determine pulses (-1.0 to -99.0).\n"
             "  [-Y minsnr=<dB level>] Minimum SNR to determine pulses (1.0 to 99.0).\n"
             "  [-Y autolevel] Set minlevel automatically based on average estimated noise.\n"
             "  [-Y squelch] Skip frames below estimated noise level to reduce cpu load.\n"
             "  [-Y ampest | magest] Choose amplitude or magnitude level estimator.\n"
-            "  [-Y filter=<value>] Manual FM low-pass filter cutoff to separate simultaneous transmissions: us (1-9999, e.g. 20), Hz (10000+), or ratio of sample rate (0.0-1.0).\n"
+            "  [-Y filter=<value>] Manual FM low-pass filter cutoff to separate simultaneous transmissions: us (1-9999, e.g. 20), Hz (10000+), or ratio of sample rate (0.0-1.0).\n",
+            DEFAULT_FREQUENCY, DEFAULT_HOP_TIME, DEFAULT_SAMPLE_RATE);
+    term_help_fprintf(exit_code ? stderr : stdout,
             "\t\t= Analyze/Debug options =\n"
             "  [-A] Pulse Analyzer. Enable pulse analysis and decode attempt.\n"
             "       Disable all decoders with -R 0 if you want analyzer output only.\n"
@@ -163,8 +166,7 @@ static void usage(int exit_code)
             "  [-T <seconds>] Specify number of seconds to run, also 12:34 or 1h23m45s\n"
             "  [-E hop | quit] Hop/Quit after outputting successful event(s)\n"
             "  [-h] Output this usage help and exit\n"
-            "       Use -d, -g, -R, -X, -F, -M, -r, -w, or -W without argument for more help\n\n",
-            DEFAULT_FREQUENCY, DEFAULT_HOP_TIME, DEFAULT_SAMPLE_RATE);
+            "       Use -d, -g, -R, -X, -F, -M, -r, -w, or -W without argument for more help\n\n");
     exit(exit_code);
 }
 
@@ -381,11 +383,19 @@ static void help_write(void)
     exit(0);
 }
 
+#ifdef __NEWLIB__
+// newlib and picolibc only fully re-initialise getopt (its scan position too) with optind = 0;
+// with 1 the first call re-reads the '-' of argv[1] as an option character
+#define GETOPT_RESET 0
+#else
+#define GETOPT_RESET 1
+#endif
+
 static int hasopt(int test, int argc, char *argv[], char const *optstring)
 {
     int opt;
 
-    optind = 1; // reset getopt
+    optind = GETOPT_RESET; // reset getopt
     while ((opt = getopt(argc, argv, optstring)) != -1) {
         if (opt == test || optopt == test) {
             return opt;
@@ -480,7 +490,7 @@ static void parse_conf_args(r_cfg_t *cfg, int argc, char *argv[])
 {
     int opt;
 
-    optind = 1; // reset getopt
+    optind = GETOPT_RESET; // reset getopt
     while ((opt = getopt(argc, argv, OPTSTRING)) != -1) {
         if (opt == '?') {
             opt = optopt; // allow missing arguments
@@ -594,6 +604,13 @@ static void parse_conf_option(r_cfg_t *cfg, int opt, char *arg)
         break;
     case 's':
         cfg->samp_rate = atouint32_metric(arg, "-s: ");
+        // like -H: each -s goes with the -f in the same position, e.g. -f 433.92M -s 250k -f 915M -s 1024k
+        if (cfg->hop_rates < MAX_FREQS) {
+            cfg->hop_rate[cfg->hop_rates++] = cfg->samp_rate;
+        }
+        else {
+            fprintf(stderr, "Max number of sample rates reached %d\n", MAX_FREQS);
+        }
         break;
     case 'b':
         cfg->out_block_size = atouint32_metric(arg, "-b: ");
@@ -956,6 +973,42 @@ static void parse_conf_option(r_cfg_t *cfg, int opt, char *arg)
             else if (kwargs_match(p, "minmax", &val)) {
                 cfg->fsk_pulse_detect_mode = FSK_PULSE_DETECT_NEW;
             }
+            else if (kwargs_match(p, "hysteresis", &val)) {
+                cfg->fsk_pulse_detect_mode = FSK_PULSE_DETECT_HYSTERESIS;
+            }
+            else if (kwargs_match(p, "median", &val)) {
+                cfg->fsk_pulse_detect_mode = FSK_PULSE_DETECT_MEDIAN;
+            }
+            else if (kwargs_match(p, "lora-fft", &val)) {
+                int const enabled = atobv(val, 1);
+                if (enabled && !cfg->demod->lora_fft_demod) {
+                    cfg->demod->lora_fft_demod = lora_fft_demod_create();
+                    if (!cfg->demod->lora_fft_demod) {
+                        FATAL_CALLOC("lora_fft_demod_create()");
+                    }
+                    lora_fm_demod_free(cfg->demod->lora_fm_demod);
+                    cfg->demod->lora_fm_demod = NULL;
+                }
+                else if (!enabled && cfg->demod->lora_fft_demod) {
+                    lora_fft_demod_free(cfg->demod->lora_fft_demod);
+                    cfg->demod->lora_fft_demod = NULL;
+                }
+            }
+            else if (kwargs_match(p, "lora-fm", &val)) {
+                int const enabled = atobv(val, 1);
+                if (enabled && !cfg->demod->lora_fm_demod) {
+                    cfg->demod->lora_fm_demod = lora_fm_demod_create();
+                    if (!cfg->demod->lora_fm_demod) {
+                        FATAL_CALLOC("lora_fm_demod_create()");
+                    }
+                    lora_fft_demod_free(cfg->demod->lora_fft_demod);
+                    cfg->demod->lora_fft_demod = NULL;
+                }
+                else if (!enabled && cfg->demod->lora_fm_demod) {
+                    lora_fm_demod_free(cfg->demod->lora_fm_demod);
+                    cfg->demod->lora_fm_demod = NULL;
+                }
+            }
             else if (kwargs_match(p, "ampest", &val)) {
                 cfg->demod->use_mag_est = 0;
             }
@@ -1069,6 +1122,17 @@ static void sighandler(int signum)
 }
 #endif
 
+/// The sample rate for the current hop frequency, or 0 if a single rate applies (the last -s given).
+static uint32_t current_hop_rate(r_cfg_t *cfg)
+{
+    if (cfg->hop_rates <= 1 || cfg->frequencies <= 1) {
+        return 0;
+    }
+    // choose rate_index as frequency_index, if there are too few hop_rates use the last one
+    int rate_index = cfg->hop_rates > cfg->frequency_index ? cfg->frequency_index : cfg->hop_rates - 1;
+    return cfg->hop_rate[rate_index];
+}
+
 /**
 Process an IQ data frame with push_sdr_flow() and run side effects.
 
@@ -1097,20 +1161,9 @@ static void process_sdr_frame(r_cfg_t *cfg, unsigned char *iq_buf, uint32_t len)
         cfg->exit_async = 1;
     }
 
-    // Select needed discriminator based on current frequency or manual setting
-    unsigned fpdm = cfg->fsk_pulse_detect_mode;
-    if (cfg->fsk_pulse_detect_mode == FSK_PULSE_DETECT_AUTO) {
-        if (cfg->center_frequency > FSK_PULSE_DETECTOR_LIMIT) {
-            fpdm = FSK_PULSE_DETECT_NEW;
-        }
-        else {
-            fpdm = FSK_PULSE_DETECT_OLD;
-        }
-    }
-
     // Setup variable demod parameters
     cfg->demod->raw_handler           = &cfg->raw_handler;
-    cfg->demod->fsk_pulse_detect_mode = fpdm; // cfg->fsk_pulse_detect_mode;
+    cfg->demod->fsk_pulse_detect_mode = cfg->fsk_pulse_detect_mode; // auto is resolved per frequency in r_flow
     cfg->demod->report_noise          = cfg->report_noise;
     cfg->demod->verbosity             = cfg->verbosity;
     cfg->demod->raw_mode              = cfg->raw_mode;
@@ -1180,6 +1233,10 @@ static void process_sdr_frame(r_cfg_t *cfg, unsigned char *iq_buf, uint32_t len)
         cfg->hop_now = 0;
         time(&cfg->hop_start_time);
         cfg->frequency_index = (cfg->frequency_index + 1) % cfg->frequencies;
+        uint32_t hop_rate = current_hop_rate(cfg);
+        if (hop_rate && hop_rate != cfg->samp_rate) {
+            sdr_set_sample_rate(cfg->dev, hop_rate, 1);
+        }
         sdr_set_center_freq(cfg->dev, cfg->frequency[cfg->frequency_index], 1);
     }
 }
@@ -1228,6 +1285,9 @@ static void sdr_handler(struct mg_connection *nc, int ev_type, void *ev_data)
         if (cfg->frequencies > 1) {
             data = data_ary(data, "frequencies", "", NULL, data_array(cfg->frequencies, DATA_INT, cfg->frequency));
             data = data_ary(data, "hop_times", "", NULL, data_array(cfg->hop_times, DATA_INT, cfg->hop_time));
+            if (cfg->hop_rates > 1) {
+                data = data_ary(data, "sample_rates", "", NULL, data_array(cfg->hop_rates, DATA_INT, cfg->hop_rate));
+            }
         }
     }
     if (ev->ev & SDR_EV_GAIN) {
@@ -1292,6 +1352,7 @@ static int start_sdr(r_cfg_t *cfg)
 {
     int r;
     if (cfg->dev) {
+        cfg->dev_info = NULL; // owned by the dev: do not leave it dangling if the reopen fails
         r = sdr_close(cfg->dev);
         cfg->dev = NULL;
         if (r < 0) {
@@ -1302,11 +1363,19 @@ static int start_sdr(r_cfg_t *cfg)
     if (r < 0) {
         return -1; // exit(2);
     }
+    // A reopened device often comes back at the same rate and frequency, so process_sdr_frame() sees
+    // no change and resets nothing: start the filters and the pulse detector from scratch instead of
+    // carrying a half-seen pulse across the gap
+    reset_sdr_flow(cfg);
     cfg->dev_info = sdr_get_dev_info(cfg->dev);
     cfg->demod->sample_size = sdr_get_sample_size(cfg->dev);
     // cfg->demod->sample_signed = sdr_get_sample_signed(cfg->dev);
 
-    /* Set the sample rate */
+    /* Set the sample rate, (re)start at the one that goes with the current frequency */
+    uint32_t hop_rate = current_hop_rate(cfg);
+    if (hop_rate) {
+        cfg->samp_rate = hop_rate;
+    }
     sdr_set_sample_rate(cfg->dev, cfg->samp_rate, 1); // always verbose
 
     if (cfg->verbosity || cfg->demod->level_limit < 0.0) {
@@ -1333,7 +1402,9 @@ static int start_sdr(r_cfg_t *cfg)
         print_log(LOG_NOTICE, "Input", "Reading samples in async mode...");
     }
 
-    sdr_set_center_freq(cfg->dev, cfg->center_frequency, 1); // always verbose
+    // not center_frequency: that is the last frequency that delivered data, stale after a retune or a hop
+    // made while the device was away
+    sdr_set_center_freq(cfg->dev, cfg->frequency[cfg->frequency_index], 1); // always verbose
 
     r = sdr_start(cfg->dev, acquire_callback, (void *)get_mgr(cfg),
             DEFAULT_ASYNC_BUF_NUMBER, cfg->out_block_size);
@@ -1527,13 +1598,22 @@ int main(int argc, char **argv) {
     // check if we need FM demod
     for (void **iter = demod->r_devs.elems; iter && *iter; ++iter) {
         r_device *r_dev = *iter;
-        if (r_dev->modulation >= FSK_DEMOD_MIN_VAL) {
+        if (r_dev->modulation >= FSK_DEMOD_MIN_VAL
+                && r_dev->modulation < LORA_DEMOD_MIN_VAL) {
             demod->enable_FM_demod = 1;
             break;
         }
     }
     // if any dumpers are requested the FM demod might be needed
     if (cfg->demod->dumper.len) {
+        demod->enable_FM_demod = 1;
+    }
+    unsigned lora_sf;
+    uint32_t lora_bandwidth;
+    unsigned lora_sync_word;
+    if (demod->lora_fm_demod
+            && get_lora_params(&demod->r_devs, &lora_sf, &lora_bandwidth,
+                &lora_sync_word)) {
         demod->enable_FM_demod = 1;
     }
 

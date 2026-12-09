@@ -18,7 +18,10 @@
 #define FSK_PULSE_DETECTOR_LIMIT 800000000
 
 #define MINIMAL_BUF_LENGTH      512
+#ifndef MAXIMAL_BUF_LENGTH
+// the demod state embeds buffers of this many samples: small targets can define a lower limit
 #define MAXIMAL_BUF_LENGTH      (256 * 16384)
+#endif
 #define SIGNAL_GRABBER_BUFFER   (12 * DEFAULT_BUF_LENGTH)
 #define MAX_FREQS               32
 
@@ -80,6 +83,8 @@ typedef struct r_cfg {
     int fsk_pulse_detect_mode;
     int hop_times;
     int hop_time[MAX_FREQS];
+    int hop_rates;                   ///< Number of -s given; more than one pairs a sample rate with each frequency.
+    uint32_t hop_rate[MAX_FREQS];    ///< The sample rate for each frequency, if there are too few the last one applies.
     time_t hop_start_time;
     int duration;
     time_t stop_time;
