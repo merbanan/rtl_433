@@ -107,6 +107,11 @@ static int fineoffset_wh43_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     for (unsigned n = 0; n < 9; ++n)
         sum += b[n];
 
+    if (crc != b[8] || sum != b[9]) {
+        decoder_logf(decoder, 1, __func__, "Checksum error: %02x %02x", crc, sum);
+        return DECODE_FAIL_MIC;
+    }
+
     // int family     = b[0];
     int id         = (b[1] << 16) | (b[2] << 8) | b[3]; // 24-bit ID
     int pm25       = ((b[4] & 0x3F) << 8) | b[5];
