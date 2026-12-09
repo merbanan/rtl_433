@@ -409,6 +409,7 @@
     DECL(baylan_um1) \
     DECL(forever_young_rth11) \
     DECL(malibu_surfband) \
+    DECL(vion_c6500) \
     /* Add new decoders here. */
 
 #define DECL(name) extern r_device const name;
