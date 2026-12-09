@@ -103,9 +103,7 @@ static int fineoffset_wh43_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     decoder_log_bitrow(decoder, 2, __func__, b, sizeof (b) * 8, "Payload data");
 
     uint8_t crc = crc8(b, 8, 0x31, 0x00);  // Compute CRC over first 8 bytes.
-    uint8_t sum = 0;
-    for (unsigned n = 0; n < 9; ++n)
-        sum += b[n];
+    uint8_t sum = add_bytes(b, 9) & 0xff;
 
     if (crc != b[8] || sum != b[9]) {
         decoder_logf(decoder, 1, __func__, "Checksum error: %02x %02x", crc, sum);
@@ -125,7 +123,7 @@ static int fineoffset_wh43_decode(r_device *decoder, bitbuffer_t *bitbuffer)
             "model",                    "",                         DATA_STRING, "Fineoffset-WH43",
             "id",                       "ID",                       DATA_FORMAT, "%06x", DATA_INT, id,
             "battery_ok",               "Battery",      	        DATA_INT,    batt_bars > 1, // Level 1 means "Low"
- 	    "battery_pct",              "Battery level",            DATA_INT,    100 * batt_lvl, // Note: this might change with #3103
+	    "battery_pct",              "Battery level",            DATA_INT,    100 * batt_lvl, // Note: this might change with #3103
             "ext_power",                "External Power",           DATA_INT,    ext_power,
             "pm2_5_ug_m3",              "2.5um Fine PM",            DATA_FORMAT, "%d ug/m3", DATA_INT, pm25 / 10,
             "estimated_pm10_0_ug_m3",   "Estimate of 10um Coarse PM", DATA_FORMAT, "%d ug/m3", DATA_INT, pm100 / 10,
