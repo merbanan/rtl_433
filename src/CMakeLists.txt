@@ -448,6 +448,7 @@ add_library(r_433 STATIC
     devices/vaillant_vrt340f.c
     devices/vauno_en8822c.c
     devices/vevor_7in1.c
+    devices/vion_c6500.c
     devices/visonic_powercode.c
     devices/vivint.c
     devices/wallarge_cltx001.c
