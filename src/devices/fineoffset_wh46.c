@@ -96,7 +96,7 @@ static int fineoffset_wh46_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     // A battery bars value of 6 means the sensor is powered via USB (the Ecowitt WS View app shows 'DC')
     int ext_power     = battery_bars == 6;
     //  Battery level is indicated with 5 bars. Convert to 0 (0 bars) to 1 (5 or 6 bars)
-    float batt_lvl    = MIN(battery_bars * 0.2f, 1.0f);
+    int batt_lvl      = MIN(battery_bars * 20, 100); // cap for external power
     int pm2_5_raw     = (b[7] & 0x3f) << 8 | b[8];
     float pm2_5       = pm2_5_raw * 0.1f;
     int pm10_raw      = (b[9] & 0x3f) << 8 | b[10];
@@ -113,7 +113,7 @@ static int fineoffset_wh46_decode(r_device *decoder, bitbuffer_t *bitbuffer)
             "model",            "",                 DATA_STRING, "Fineoffset-WH46",
             "id",               "ID",               DATA_FORMAT, "%06x", DATA_INT, id,
             "battery_ok",       "Battery",          DATA_INT,    battery_bars > 1, // Level 1 means "Low"
-            "battery_pct",      "Battery level",    DATA_DOUBLE, 100 * batt_lvl, // Note: this might change with #3103
+            "battery_pct",      "Battery level",    DATA_INT,    batt_lvl, // Note: this might change with #3103
             "temperature_C",    "Temperature",      DATA_FORMAT, "%.1f C", DATA_DOUBLE, temp_c,
             "humidity",         "Humidity",         DATA_FORMAT, "%u %%", DATA_INT, humidity,
             "pm1_ug_m3",        "1um Fine PM",      DATA_FORMAT, "%.1f ug/m3", DATA_DOUBLE, pm1,
