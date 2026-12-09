@@ -28,7 +28,15 @@ Hardware buttons might map to combinations of these bits.
 The warm-up of 12 short pulses is followed by a long 4400 us gap.
 There are two packets with a 17500 us gap.
 
-rtl_433 -R 0 -X 'n=hcs200,m=OOK_PWM,s=370,l=772,r=9000,g=1500,t=152'
+The timing element (TE) comes from the encoder's internal RC oscillator.
+The datasheet gives 400 us nominal and a guaranteed range of 260 to 660 us
+over supply voltage and temperature (HCS300 datasheet, table 9-4).
+Real remotes are spread around the nominal, e.g. Profalux and Eveno roller
+shutter remotes on 868 MHz measure about 445 us. The slicer therefore uses
+the nominal widths and a midpoint threshold (no tolerance), which decodes
+a TE from about 320 to 600 us.
+
+rtl_433 -R 0 -X 'n=hcs200,m=OOK_PWM,s=400,l=800,r=9000,g=1500'
 */
 
 #include "decoder.h"
@@ -100,11 +108,11 @@ static char const *const output_fields[] = {
 r_device const hcs200 = {
         .name        = "Microchip HCS200/HCS300 KeeLoq Hopping Encoder based remotes",
         .modulation  = OOK_PULSE_PWM,
-        .short_width = 370,
-        .long_width  = 772,
+        .short_width = 400,
+        .long_width  = 800,
         .gap_limit   = 1500,
         .reset_limit = 9000,
-        .tolerance   = 152,
+        .tolerance   = 0,
         .decode_fn   = &hcs200_callback,
         .fields      = output_fields,
 };
@@ -112,11 +120,11 @@ r_device const hcs200 = {
 r_device const hcs200_fsk = {
         .name        = "Microchip HCS200/HCS300 KeeLoq Hopping Encoder based remotes (FSK)",
         .modulation  = FSK_PULSE_PWM,
-        .short_width = 370,
-        .long_width  = 772,
+        .short_width = 400,
+        .long_width  = 800,
         .gap_limit   = 1500,
         .reset_limit = 9000,
-        .tolerance   = 152,
+        .tolerance   = 0,
         .decode_fn   = &hcs200_callback,
         .fields      = output_fields,
 };
