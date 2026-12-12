@@ -66,7 +66,8 @@ See [CONTRIBUTING.md](./docs/CONTRIBUTING.md).
   [-R <device> | help] Enable only the specified device decoding protocol (can be used multiple times)
        Specify a negative number to disable a device decoding protocol (can be used multiple times)
   [-X <spec> | help] Add a general purpose decoder (prepend -R 0 to disable all decoders)
-  [-Y auto | classic | minmax] FSK pulse detector mode.
+  [-Y auto | classic | minmax | hysteresis | median] FSK pulse detector mode.
+  [-Y lora-fm | lora-fft] LoRa (FM default); needs 1000k/2000k.
   [-Y level=<dB level>] Manual detection level used to determine pulses (-1.0 to -30.0) (0=auto).
   [-Y minlevel=<dB level>] Manual minimum detection level used to determine pulses (-1.0 to -99.0).
   [-Y minsnr=<dB level>] Minimum SNR to determine pulses (1.0 to 99.0).
@@ -106,7 +107,7 @@ See [CONTRIBUTING.md](./docs/CONTRIBUTING.md).
     [04]  Waveman Switch Transmitter
     [06]* ELV EM 1000
     [07]* ELV WS 2000
-    [08]  LaCrosse TX Temperature / Humidity Sensor
+    [08]  LaCrosse TX Temperature / Humidity Sensor, TX5U rain gauge
     [10]  Acurite 896 Rain Gauge
     [11]  Acurite 609TXC Temperature and Humidity Sensor
     [12]  Oregon Scientific Weather Sensor
@@ -269,7 +270,7 @@ See [CONTRIBUTING.md](./docs/CONTRIBUTING.md).
     [173]  Bresser Weather Center 7-in-1, Air Quality PM2.5/PM10 7009970, CO2 7009977, HCHO/VOC 7009978 sensors
     [174]  EcoDHOME Smart Socket and MCEE Solar monitor
     [175]  LaCrosse Technology View LTV-R1, LTV-R3 Rainfall Gauge, LTV-W1/W2 Wind Sensor
-    [176]  BlueLine Innovations Power Cost Monitor
+    [176]  BlueLine Innovations Power Cost Monitor, Black & Decker EM100B
     [177]  Burnhard BBQ thermometer
     [178]  Security+ (Keyfob)
     [179]  Cavius smoke, heat and water detector
@@ -480,6 +481,21 @@ See [CONTRIBUTING.md](./docs/CONTRIBUTING.md).
     [384]  Bresser SmartHome Garden soil moisture and water timer valve (Baldr Homgar, RainPoint)
     [385]* Neptune R900 BCD flow meters
     [386]  Olympia Protect 9571 alarm system sensors
+    [387]  Cotech 36-9231 FT020TL LoRa weather station
+    [388]  LoRaWAN 1.0.x generic MAC frame
+    [389]  ELSYS ERS Series LoRaWAN sensors
+    [390]* Hollarm alarm system remotes
+    [391]  Power Smart blind remotes
+    [392]* Feron LED light remotes
+    [393]  Paradox Magellan security sensors
+    [394]  GangQi alarm system remotes
+    [395]* Chamberlain / LiftMaster DIP switch remotes
+    [396]* King Gates Stylo 4k gate remotes
+    [397]* iDo 117/111 gate remotes
+    [398]* Bresser Thermo-/Hygro-Sensor 3CH, V0 format
+    [399]  Baylan water meter with UM-1 RF module (-f 868M -s 1M)
+    [400]  Forever Young RTH11 temperature and humidity sensor
+    [401]  Malibu Boats Surf Band remote
 
 * Disabled by default, use -R n or a conf file to enable
 

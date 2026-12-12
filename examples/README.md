@@ -80,6 +80,7 @@ A generally usable script will likely need minor tweaking.
 
   - rtl_433_mqtt_relay.py: Send data via MQTT (e.g. to HA).
   - rtl_433_mqtt_hass.py: Send HA autoconfiguration data, so that entities for the decoded sensors will automatically appear.
+  - rtl_433_mcp.py: Model Context Protocol (MCP) adapter for integration with VS Code Copilot and other MCP-compatible AI assistants.
 
 ## True Examples
 
@@ -103,6 +104,7 @@ These scripts are in the directory but have not been sorted and described.
 
   - rtl_433_graphite_relay.py: Send data to graphite
   - rtl_433_influxdb_relay.py: Send data to influxdb
+  - rtl_433_nats_relay.py: Send data to NATS
   - rtl_433_prometheus_relay.py: Send data to prometheus
   - rtl_433_rrd_relay.py: Send data to rrd
   - rtl_433_statsd_relay.py: Send data to statsd

@@ -20,7 +20,7 @@ preamble aa aa 2d d4 followed by a 48-bit payload.
 
 Packet bit layout (MSB-first, 6 bytes = 48 bits):
 
-    NNNN NNNN  NNNN NNNN  NNNN NNNN  XXXX IYYY  WZZZ TTTS  CCCC CCCC
+    NNNN NNNN  NNNN NNNN  NNNN NNNN  XXXX IYYY  WKZZ TTTS  CCCC CCCC
     byte 0     byte 1     byte 2     byte 3     byte 4     byte 5
 
 - N[23:0]  device ID          @0:{24}
@@ -28,12 +28,16 @@ Packet bit layout (MSB-first, 6 bytes = 48 bits):
 - I        battery inserted   @28:{1}
 - Y[2:0]   constant = 0x6     @29:{3}    (marker, always 0x6)
 - W        battery weak       @32:{1}
-- Z[2:0]   device class       @33:{3}    0x0=sensor  0x1=keyfob
+- K        battery critical   @33:{1}
+- Z[1:0]   device class       @34:{2}    0x0=sensor  0x1=keyfob
 - T[2:0]   type / command     @36:{3}    see tables below
 - S        state / button     @39:{1}    Contact: 0=closed, 1=open
                                          PIR-Motion: 0=idle, 1=motion
                                          Keyfob: 1 for most buttons, 0 for SOS
 - C[7:0]   checksum           @40:{8}    sum(bytes 0-4) & 0xFF
+
+battery_ok is 0 if W or K is set. A sensor with a nearly empty battery
+has been seen with both set.
 
 sensor_type values  (device_class == 0x0):
 - 0x4 (100b) = Contact
@@ -72,7 +76,8 @@ static int olympia_9571_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     int marker_a     = (b[3] >> 4) & 0x0f;
     int marker_b     = b[3] & 0x07;
     int batt_weak    = (b[4] >> 7) & 0x01;
-    int device_class = (b[4] >> 4) & 0x07;
+    int batt_crit    = (b[4] >> 6) & 0x01;
+    int device_class = (b[4] >> 4) & 0x03;
     int sensor_type  = (b[4] >> 1) & 0x07;
     int sensor_state = b[4] & 0x01;
 
@@ -132,7 +137,7 @@ static int olympia_9571_decode(r_device *decoder, bitbuffer_t *bitbuffer)
             "state",      "State",     DATA_COND, has_state, DATA_STRING, state ? state : "",
             "cmd",        "CMD",       DATA_COND, has_cmd, DATA_STRING, cmd ? cmd : "",
             "cmd_id",     "CMD_ID",    DATA_COND, has_cmd, DATA_INT, cmd_id,
-            "battery_ok", "Battery",   DATA_INT,   !batt_weak,
+            "battery_ok", "Battery",   DATA_INT,   !(batt_weak || batt_crit),
             "mic",        "Integrity", DATA_STRING, "CHECKSUM",
             NULL);
     /* clang-format on */

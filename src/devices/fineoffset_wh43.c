@@ -115,14 +115,14 @@ static int fineoffset_wh43_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     int pm100      = ((b[6] & 0x3F) << 8) | b[7];
     int batt_bars  = ((b[4] & 0x40) >> 4) | ((b[6] & 0xC0) >> 6);
     int ext_power  = batt_bars == 6;
-    float batt_lvl = MIN(batt_bars * 0.2f, 1.0f); // cap for external power
+    int batt_lvl   = MIN(batt_bars * 20, 100); // cap for external power
 
     /* clang-format off */
     data_t *data = data_make(
             "model",                    "",                         DATA_STRING, "Fineoffset-WH43",
             "id",                       "ID",                       DATA_FORMAT, "%06x", DATA_INT, id,
             "battery_ok",               "Battery",      	        DATA_INT,    batt_bars > 1, // Level 1 means "Low"
-    		"battery_pct",              "Battery level",            DATA_INT,    100 * batt_lvl, // Note: this might change with #3103
+    		"battery_pct",              "Battery level",            DATA_INT,    batt_lvl, // Note: this might change with #3103
             "ext_power",                "External Power",           DATA_INT,    ext_power,
             "pm2_5_ug_m3",              "2.5um Fine PM",            DATA_FORMAT, "%d ug/m3", DATA_INT, pm25 / 10,
             "estimated_pm10_0_ug_m3",   "Estimate of 10um Coarse PM", DATA_FORMAT, "%d ug/m3", DATA_INT, pm100 / 10,

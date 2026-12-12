@@ -88,10 +88,15 @@ static int infactory_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     int button      = (b[1] >> 3) & 1;
     int battery_low = (b[1] >> 2) & 1;
     int temp_raw    = (b[2] << 4) | (b[3] >> 4);
-    int humidity    = (b[3] & 0x0F) * 10 + (b[4] >> 4); // BCD, 'A0'=100%rH
+    int hum_hi      = b[3] & 0x0F;
+    int hum_lo      = b[4] >> 4;
+    int humidity    = hum_hi * 10 + hum_lo; // BCD, 'A0'=100%rH
     float temp_f    = (temp_raw - 900) * 0.1f;
 
-    if (humidity > 100) {
+    // Humidity is BCD-encoded ('10'..'99', plus 'A0'=100%rH); Pearl rates the
+    // NC-3982 family at 20-95% rH (10-99% across wider OEM variants), so < 10%
+    // or non-BCD nibbles cannot be a real reading.
+    if (hum_lo > 9 || humidity < 10 || humidity > 100) {
         return DECODE_FAIL_SANITY;
     }
 

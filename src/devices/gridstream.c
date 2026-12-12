@@ -95,7 +95,8 @@ static int gridstream_checksum(int fulllength, uint16_t length, uint8_t *bits, i
     int crc_ok         = 0;
     uint16_t crc;
 
-    if ((fulllength - 4 + adjust) < length) {
+    // length covers the CI byte, payload and the 2-byte CRC: it must hold at least the CRC
+    if (length < 2 || (fulllength - 4 + adjust) < length) {
         return DECODE_ABORT_LENGTH;
     }
     crc = (bits[2 + length + adjust] << 8) | bits[3 + length + adjust];
