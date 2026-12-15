@@ -71,6 +71,24 @@ add_test(flex_decoder_w_getter_and_format_specifier bash -c
         -X 'n=name,m=FSK_PCM,s=10,l=10,r=10240,get=@2:{32}:code:%x' \
         -r empty_file.cu8")
 
+# A value missing from a full map (16 entries) is reported as a number.
+add_test(flex_decoder_w_full_getter_map
+    ../src/rtl_433
+    -F json
+    -X "n=name,m=OOK_PWM,s=100,l=200,r=1000,get=@0:{8}:code:[0:v0 1:v1 2:v2 3:v3 4:v4 5:v5 6:v6 7:v7 8:v8 9:v9 10:v10 11:v11 12:v12 13:v13 14:v14 15:v15]"
+    -y {8}ff)
+set_tests_properties(flex_decoder_w_full_getter_map PROPERTIES
+    PASS_REGULAR_EXPRESSION "\"code\" : 255"
+    FAIL_REGULAR_EXPRESSION "runtime error")
+# A map with more entries than slots is rejected.
+add_test(flex_decoder_w_oversized_getter_map
+    ../src/rtl_433
+    -F json
+    -X "n=name,m=OOK_PWM,s=100,l=200,r=1000,get=@0:{8}:code:[0:v0 1:v1 2:v2 3:v3 4:v4 5:v5 6:v6 7:v7 8:v8 9:v9 10:v10 11:v11 12:v12 13:v13 14:v14 15:v15 16:v16]"
+    -y {8}ff)
+set_tests_properties(flex_decoder_w_oversized_getter_map PROPERTIES
+    PASS_REGULAR_EXPRESSION "map has more than 16 entries")
+
 # OpenSSL-generated LoRaWAN 1.0.x uplink containing an ELSYS ERS CO2 payload.
 add_test(elsys_ers_lorawan
     ../src/rtl_433
