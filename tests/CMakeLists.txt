@@ -53,6 +53,11 @@ add_test(rtl_433_help ../src/rtl_433 -h)
 add_test(lora_fft_demod_option ../src/rtl_433 -Y lora-fft -h)
 add_test(lora_fm_demod_option ../src/rtl_433 -Y lora-fm -h)
 add_test(flex_decoder_help ../src/rtl_433 -X)
+# Flex spec keys that need a value are rejected without one.
+add_test(flex_decoder_missing_values bash -c
+    "for key in n name m modulation match preamble decode_uart symbol_zero symbol_one symbol_sync; do \
+        ../src/rtl_433 -X n=name,m=OOK_PWM,s=100,l=200,r=1000,$key 2>&1 | grep -q 'Bad flex spec' || exit 1; \
+    done")
 add_test(flex_decoder bash -c
     "touch empty_file.cu8 && \
     ../src/rtl_433 \
