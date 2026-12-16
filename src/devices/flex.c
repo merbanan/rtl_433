@@ -135,13 +135,13 @@ static void render_getters(data_t *data, uint8_t *bits, struct flex_params *para
         else
             val = extract_number(bits, getter->bit_offset, getter->bit_count);
         int m;
-        for (m = 0; getter->map[m].val[0]; m++) {
+        for (m = 0; m < GETTER_MAP_SLOTS && getter->map[m].val[0]; m++) {
             if (getter->map[m].key == val) {
                 data_str(data, getter->name, "", NULL, getter->map[m].val);
                 break;
             }
         }
-        if (!getter->map[m].val[0]) {
+        if (m == GETTER_MAP_SLOTS || !getter->map[m].val[0]) {
             char const *format = getter->format[0] ? getter->format : NULL;
             data_int(data, getter->name, "", format, val);
         }
@@ -580,6 +580,12 @@ static const char *parse_map(const char *arg, struct flex_get *getter)
 
         while (*c == ' ') c++;
         if (*c == ']') return c + 1;
+        if (!*c) break;
+
+        if (i >= GETTER_MAP_SLOTS) {
+            fprintf(stderr, "Bad flex spec, \"get\" map has more than %d entries!\n", GETTER_MAP_SLOTS);
+            usage();
+        }
 
         // first parse a number
         key = strtol(c, (char **)&c, 0); // hex, oct, or dec
