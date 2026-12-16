@@ -500,6 +500,10 @@ static float parse_float(char const *str, char const *error_hint)
 
 static unsigned parse_modulation(char const *str)
 {
+    if (!str) {
+        fprintf(stderr, "Bad flex spec, missing modulation!\n");
+        usage();
+    }
     if (!strcasecmp(str, "OOK_MC_ZEROBIT"))
         return OOK_PULSE_MANCHESTER_ZEROBIT;
     else if (!strcasecmp(str, "OOK_PCM"))
@@ -535,7 +539,9 @@ static unsigned parse_modulation(char const *str)
 static unsigned parse_bits(const char *code, uint8_t *bitrow)
 {
     bitbuffer_t bits = {0};
-    bitbuffer_parse(&bits, code);
+    if (code) {
+        bitbuffer_parse(&bits, code);
+    }
     if (bits.num_rows != 1) {
         fprintf(stderr, "Bad flex spec, \"match\", \"preamble\", and getter mask need exactly one bit row (%d found)!\n", bits.num_rows);
         usage();
@@ -553,7 +559,9 @@ static unsigned parse_bits(const char *code, uint8_t *bitrow)
 static uint32_t parse_symbol(const char *code)
 {
     bitbuffer_t bits = {0};
-    bitbuffer_parse(&bits, code);
+    if (code) {
+        bitbuffer_parse(&bits, code);
+    }
     if (bits.num_rows != 1) {
         fprintf(stderr, "Bad flex spec, \"symbol\" needs exactly one bit row (%d found)!\n", bits.num_rows);
         usage();
@@ -656,6 +664,10 @@ static void parse_getter(char *arg, struct flex_get *getter)
 
 static unsigned parse_uart_mode(char const *str)
 {
+    if (!str) {
+        fprintf(stderr, "Bad flex spec, missing uart mode!\n");
+        usage();
+    }
     if (!strcasecmp(str, "8n1"))
         return UART_MODE_8N1;
     else if (!strcasecmp(str, "8n2"))
@@ -700,6 +712,10 @@ static r_device *flex_create_device(char const *spec)
         if (!key || !*key)
             continue;
         else if (!strcasecmp(key, "n") || !strcasecmp(key, "name")) {
+            if (!val) {
+                fprintf(stderr, "Bad flex spec, missing name!\n");
+                usage();
+            }
             strncpy(params->name, val, FLEX_GET_STR_LEN - 1);
             params->name[FLEX_GET_STR_LEN - 1] = '\0';
             if (strlen(val) >= FLEX_GET_STR_LEN)
