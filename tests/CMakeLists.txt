@@ -171,6 +171,14 @@ if(UNIX)
     else()
         message(STATUS "Skipping http_server_integration test (need sh and curl)")
     endif()
+    # Unknown tuner types in the rtl_tcp dongle-info header are reported as "Invalid".
+    if(BASH_PROGRAM AND PYTHON3_PROGRAM)
+        add_test(
+            NAME rtltcp_tuner_type
+            COMMAND ${BASH_PROGRAM}
+                ${CMAKE_CURRENT_SOURCE_DIR}/rtltcp-tuner-test.sh
+                $<TARGET_FILE:rtl_433>)
+    endif()
     # Black-box test of the MQTT client against a scripted fake broker that
     # doesn't accept the connection.
     if(PYTHON3_PROGRAM)

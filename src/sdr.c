@@ -212,7 +212,7 @@ static int rtltcp_open(sdr_dev_t **out_dev, char const *dev_query, int verbose)
     //int tuner_gain_count  = ntohl(info.tuner_gain_count);
 
     char const *tuner_names[] = { "Unknown", "E4000", "FC0012", "FC0013", "FC2580", "R820T", "R828D" };
-    char const *tuner_name = tuner_number > sizeof (tuner_names) ? "Invalid" : tuner_names[tuner_number];
+    char const *tuner_name = tuner_number >= sizeof(tuner_names) / sizeof(*tuner_names) ? "Invalid" : tuner_names[tuner_number];
 
     print_logf(LOG_CRITICAL, "SDR", "rtl_tcp connected to %s:%s (Tuner: %s)", host, port, tuner_name);
 

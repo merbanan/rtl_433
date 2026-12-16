@@ -33,6 +33,7 @@ Usage: rtl_tcp_serve.py --port N --bits BITSTRING [options]
   --gap US         inter-pulse gap    (default 500)
   --lead-in US     leading silence    (default 8000; must exceed ~1024 samples)
   --reset US       trailing silence   (default 6000; must exceed the reset_limit)
+  --tuner N        tuner type sent in the dongle-info header (default 5 = R820T)
 Prints "LISTENING <port>" to stdout once bound, so a caller can synchronize.
 """
 import argparse
@@ -82,7 +83,7 @@ def drain_commands(conn):
         return
 
 
-def serve(port, payload):
+def serve(port, payload, tuner=5):
     srv = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
     srv.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
     srv.bind(("127.0.0.1", port))
@@ -94,7 +95,7 @@ def serve(port, payload):
     srv.close()
     try:
         # rtl_tcp dongle-info header: magic + tuner type (5 = R820T) + gain count.
-        conn.sendall(b"RTL0" + struct.pack(">II", 5, 0))
+        conn.sendall(b"RTL0" + struct.pack(">II", tuner, 0))
         threading.Thread(target=drain_commands, args=(conn,), daemon=True).start()
 
         conn.sendall(payload)
@@ -123,13 +124,14 @@ def main():
     p.add_argument("--gap", type=float, default=500)
     p.add_argument("--lead-in", type=float, default=8000)
     p.add_argument("--reset", type=float, default=6000)
+    p.add_argument("--tuner", type=int, default=5)
     a = p.parse_args()
     if any(c not in "01" for c in a.bits):
         print("error: --bits must be a string of 0/1", file=sys.stderr)
         return 2
     payload = synth_cu8(a.bits, a.rate, a.short, a.long, a.sync,
                         a.gap, getattr(a, "lead_in"), a.reset)
-    serve(a.port, payload)
+    serve(a.port, payload, a.tuner)
     return 0
 
 
