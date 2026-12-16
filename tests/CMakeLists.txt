@@ -50,6 +50,15 @@ add_test(lora_fm_test test_lora_fm)
 # Define integration tests
 ########################################################################
 add_test(rtl_433_help ../src/rtl_433 -h)
+# TFA-Marbella needs the full 88 bit message after the preamble.
+add_test(tfa_marbella_message
+    ../src/rtl_433 -R 182 -F json -y {88}aa2dd4683f0b0a319aaa20)
+set_tests_properties(tfa_marbella_message PROPERTIES
+    PASS_REGULAR_EXPRESSION "TFA-Marbella.*683f0b")
+add_test(tfa_marbella_truncated_message bash -c
+    "../src/rtl_433 -R 182 -F json -y {84}aa2dd4683f0b0a319aaa2 2>&1 | grep -q TFA-Marbella && exit 1; \
+    ../src/rtl_433 -R 182 -F json -y {51200}$(printf '%012794d' 0)aa2dd4 2>&1 | grep -qE 'TFA-Marbella|AddressSanitizer' && exit 1; \
+    exit 0")
 add_test(lora_fft_demod_option ../src/rtl_433 -Y lora-fft -h)
 add_test(lora_fm_demod_option ../src/rtl_433 -Y lora-fm -h)
 add_test(flex_decoder_help ../src/rtl_433 -X)
