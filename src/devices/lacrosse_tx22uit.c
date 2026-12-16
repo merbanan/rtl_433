@@ -14,7 +14,13 @@
 
 static int decode_3bcd(uint8_t *p)
 {
-    return ((*p & 0x0f) * 100) + ((*(p + 1) >> 4) * 10) + (*(p + 1) & 0x0f);
+    int d2 = *p & 0x0f;
+    int d1 = *(p + 1) >> 4;
+    int d0 = *(p + 1) & 0x0f;
+    if (d2 > 9 || d1 > 9 || d0 > 9) {
+        return -1;
+    }
+    return (d2 * 100) + (d1 * 10) + d0;
 }
 
 static int decode_3nybble(uint8_t *p)
@@ -104,14 +110,14 @@ static int lacrosse_tx22uit_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     // LTV-R1/R3/W1 family (lacrosse_r1.c), which shares the same "aa 2d d4"
     // tail but always precedes it with 0xd2 instead - otherwise this shorter
     // pattern also matches inside their sync word.
-    uint8_t const preamble_pattern[] = { 0xaa, 0xaa, 0x2d, 0xd4 };
+    uint8_t const preamble_pattern[] = {0xaa, 0xaa, 0x2d, 0xd4};
 
     data_t *data;
     uint8_t b[64], *p;
     uint32_t id;
     int flags, offset, size;
     int raw_temp = -1, humidity = -1, raw_speed = -1, direction = -1;
-    float temp_c, rain_mm = -1.0, speed_kmh, wind_gust_kmh = -1.0;
+    float temp_c, rain_mm = -1.0f, speed_kmh, wind_gust_kmh = -1.0f;
 
     offset = bitbuffer_search(bitbuffer, 0, 0,
             preamble_pattern, sizeof(preamble_pattern) * 8);
@@ -155,58 +161,67 @@ static int lacrosse_tx22uit_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     p = b;
     id = *p++;
     flags = *p++;
-    int recognized_quartets = 0;
+    int seen_types = 0;
     for (; p < &b[size] - 2; p += 2) {
-        switch (*p >> 4) {
+        int qtype = *p >> 4;
+        // Every quartet in a frame must have a distinct valid type (0..4).
+        if (qtype > 4 || (seen_types & (1 << qtype))) {
+            decoder_log(decoder, 2, __func__, "invalid or duplicate quartet type");
+            return DECODE_FAIL_SANITY;
+        }
+        seen_types |= (1 << qtype);
+
+        switch (qtype) {
         case 0:
             raw_temp = decode_3bcd(p);
-            recognized_quartets++;
+            if (raw_temp < 0) {
+                return DECODE_FAIL_SANITY;
+            }
             break;
         case 1:
             humidity = decode_3bcd(p);
-            recognized_quartets++;
+            if (humidity < 0) {
+                return DECODE_FAIL_SANITY;
+            }
             break;
         case 2:
-            rain_mm = 0.5180 * decode_3nybble(p);
-            recognized_quartets++;
+            rain_mm = 0.5180f * decode_3nybble(p);
             break;
         case 3:
             direction = (*p & 0x0f) * 22.5;
             raw_speed = *(p + 1);
-            recognized_quartets++;
             break;
         case 4:
-            wind_gust_kmh = decode_3nybble(p) * 0.1;
-            recognized_quartets++;
-            break;
-        default:
+            wind_gust_kmh = decode_3nybble(p) * 0.1f;
             break;
         }
     }
 
-    // Every genuine quartet type indicator is one of only 5 out of 16
-    // possible nibble values; a decode where none of them are recognized
-    // (despite passing the CRC) is a strong sign of a coincidental CRC match
-    // on foreign data rather than a real transmission.
-    if (recognized_quartets == 0) {
-        decoder_log(decoder, 2, __func__, "no recognized quartet types");
-        return DECODE_FAIL_SANITY;
-    }
-
     temp_c = (raw_temp - 400) * 0.1f;
     speed_kmh = raw_speed * 0.1f;
+
+    int valid_temp = -40.0f < temp_c && temp_c <= 70.0f;
+    int valid_hum  = 0 < humidity && humidity <= 100;
+    int valid_rain = 0.0f <= rain_mm && rain_mm <= (0xfff * 0.5180f);
+    int valid_wind = 0.0f <= speed_kmh && speed_kmh <= 200.0f;
+    int valid_gust = 0.0f <= wind_gust_kmh && wind_gust_kmh <= 200.0f;
+    int valid_dir  = 0 <= direction && direction <= 360;
+
+    if (!valid_temp && !valid_hum && !valid_rain && !valid_wind && !valid_gust) {
+        return DECODE_FAIL_SANITY;
+    }
 
     /* clang-format off */
     data = data_make(
         "model",            "",               DATA_STRING, "LaCrosse-TX22UIT",
         "id",               "Sensor ID",      DATA_FORMAT, "%02x", DATA_INT, id,
         "flags",            "Flags",          DATA_FORMAT, "%02x", DATA_INT, flags,
-        "temperature_C",    "Temperature",    DATA_COND, -40.0 < temp_c && temp_c <= 70.0, DATA_FORMAT, "%.1f C", DATA_DOUBLE, temp_c,
-        "humidity",         "Humidity",       DATA_COND, 0 < humidity && humidity <= 100, DATA_FORMAT, "%u %%", DATA_INT, humidity,
-        "rain_mm",          "Rainfall",       DATA_COND, 0.0 <= rain_mm && rain_mm <= (0xfff * 0.5180), DATA_FORMAT, "%.2f mm", DATA_DOUBLE, rain_mm,
-        "wind_avg_km_h",    "Wind speed",     DATA_COND, 0.0 <= speed_kmh && speed_kmh <= 200.0, DATA_FORMAT, "%.1f km/h", DATA_DOUBLE, speed_kmh,
-        "wind_gust_km_h",   "Wind gust",      DATA_COND, 0.0 <= wind_gust_kmh && wind_gust_kmh <= 200.0, DATA_FORMAT, "%.1f km/h", DATA_DOUBLE, wind_gust_kmh,
-        "wind_dir_deg",     "Wind direction", DATA_COND, 0 <= direction && direction <= 360, DATA_INT, direction,
+        "temperature_C",    "Temperature",    DATA_COND, valid_temp, DATA_FORMAT, "%.1f C", DATA_DOUBLE, temp_c,
+        "humidity",         "Humidity",       DATA_COND, valid_hum,  DATA_FORMAT, "%u %%", DATA_INT, humidity,
+        "rain_mm",          "Rainfall",       DATA_COND, valid_rain, DATA_FORMAT, "%.2f mm", DATA_DOUBLE, rain_mm,
+        "wind_avg_km_h",    "Wind speed",     DATA_COND, valid_wind, DATA_FORMAT, "%.1f km/h", DATA_DOUBLE, speed_kmh,
+        "wind_gust_km_h",   "Wind gust",      DATA_COND, valid_gust, DATA_FORMAT, "%.1f km/h", DATA_DOUBLE, wind_gust_kmh,
+        "wind_dir_deg",     "Wind direction", DATA_COND, valid_dir,  DATA_INT, direction,
         "mic",              "Integrity",      DATA_STRING, "CRC",
         NULL);
 
