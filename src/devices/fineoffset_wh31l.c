@@ -97,9 +97,10 @@ static int fineoffset_wh31l_decode(r_device *decoder, bitbuffer_t *bitbuffer)
         return DECODE_ABORT_EARLY;
     decoder_logf(decoder, 1, __func__, "WH31L detected, buffer is %d bits length", bitbuffer->bits_per_row[row]);
 
-    // Remove preamble and sync word, keep whole payload
-    uint8_t b[9];
-    bitbuffer_extract_bytes(bitbuffer, row, start_pos + 24, b, 9 * 8);
+    // Remove preamble and sync word, keep whole payload, but not past the end of the row
+    uint8_t b[9] = {0};
+    unsigned avail_bits = bitbuffer->bits_per_row[row] - (start_pos + 24);
+    bitbuffer_extract_bytes(bitbuffer, row, start_pos + 24, b, MIN(avail_bits, sizeof(b) * 8));
 
     // Check type code
     if (b[0] != 0x57) {
