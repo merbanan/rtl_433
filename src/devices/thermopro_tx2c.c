@@ -4,6 +4,7 @@
     Copyright (C) 2023 igor@pele.tech.
     Copyright (C) 2023 maxime@werlen.fr.
     Copyright (C) 2026 Philippe McLean
+    Copyright (C) 2026 Dan Moore
 
     This program is free software; you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -58,7 +59,7 @@ static int thermopro_tx2c_decode(r_device *decoder, bitbuffer_t *bitbuffer)
         return DECODE_ABORT_EARLY;
     uint8_t *b = bitbuffer->bb[row];
 
-    if (bitbuffer->bits_per_row[row] > 45)
+    if (bitbuffer->bits_per_row[row] != 45 && bitbuffer->bits_per_row[row] != 36)
         return DECODE_ABORT_LENGTH;
 
     // No need to decode/extract values for simple test
@@ -72,7 +73,10 @@ static int thermopro_tx2c_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     if ((b[4] & 0x0F) != 0x00 || b[5] != 0x00)
         return DECODE_FAIL_SANITY;
 
-    // int type     = b[0] >> 4;
+    int type = b[0] >> 4;
+    if (type != 9 && type != 5 && type != 6)
+        return DECODE_FAIL_SANITY;
+
     int id       = (((b[0] & 0xF) << 4) | (b[1] >> 4));
     int battery  = (b[1] & 0x08) >> 3;
     int button   = (b[1] & 0x04) >> 2;
@@ -80,6 +84,9 @@ static int thermopro_tx2c_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     int temp_raw = (int16_t)((b[2] << 8) | b[3]); // uses sign-extend
     float temp_c = (temp_raw >> 4) * 0.1f;
     int humidity = (((b[3] & 0xF) << 4) | (b[4] >> 4));
+
+    if (humidity == 0 || humidity > 100 || temp_c < -50.0f || temp_c > 70.0f)
+        return DECODE_FAIL_SANITY;
 
     /* clang-format off */
     data_t *data = data_make(
