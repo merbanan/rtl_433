@@ -224,8 +224,10 @@ static int ambientweather_whx_decode(r_device *decoder, bitbuffer_t *bitbuffer)
             continue; // DECODE_ABORT_EARLY
         decoder_logf(decoder, 1, __func__, "WH31E/WH31B/WH40/WN20 detected, buffer is %u bits length", bitbuffer->bits_per_row[row]);
 
-        // remove preamble, keep whole payload
-        bitbuffer_extract_bytes(bitbuffer, row, start_pos + 24, b, 18 * 8);
+        // remove preamble, keep whole payload, but not past the end of the row
+        unsigned avail_bits = bitbuffer->bits_per_row[row] - (start_pos + 24);
+        memset(b, 0, sizeof(b));
+        bitbuffer_extract_bytes(bitbuffer, row, start_pos + 24, b, MIN(avail_bits, sizeof(b) * 8));
         msg_type = b[0];
 
         if (msg_type == wh31e_type_code || msg_type == wh31b_type_code) {

@@ -107,8 +107,14 @@ static int apator_metra_erm30_decode(r_device *decoder, bitbuffer_t *bitbuffer)
         return DECODE_ABORT_EARLY; // no preamble and / or sync word detected
     }
 
+    unsigned const frame_pos = start_pos + 8 * sizeof(preamble);
+    if (frame_pos + 8 > bitbuffer->bits_per_row[0]) {
+        return DECODE_ABORT_LENGTH;
+    }
+    unsigned const avail_bits = bitbuffer->bits_per_row[0] - frame_pos;
+
     uint8_t len;
-    bitbuffer_extract_bytes(bitbuffer, 0, start_pos + 8 * sizeof(preamble), &len, 8);
+    bitbuffer_extract_bytes(bitbuffer, 0, frame_pos, &len, 8);
 
     decoder_logf(decoder, 1, __func__, "MSG LEN: %d", len);
 
@@ -120,7 +126,7 @@ static int apator_metra_erm30_decode(r_device *decoder, bitbuffer_t *bitbuffer)
 
     uint8_t frame[MAX_LEN] = {0}; // uint8_t max bytes + 2 bytes crc + 1 byte length
     // get frame (length field and CRC16 non included in len)
-    bitbuffer_extract_bytes(bitbuffer, 0, start_pos + 8 * sizeof(preamble), frame, 8 * (MAX_LEN));
+    bitbuffer_extract_bytes(bitbuffer, 0, frame_pos, frame, MIN(avail_bits, 8 * (MAX_LEN)));
 
     // Unwhiten the data coded with IBM Whitening Algorithm LFSR, simple XOR is enough to decode.
     for (int i = 0; i < len + CRC_LEN + LEN_LEN; i++) {

@@ -201,15 +201,19 @@ void bitbuffer_extract_bytes(bitbuffer_t *bitbuffer, unsigned row,
     else {
         unsigned shift = 8 - (pos & 7);
         unsigned bytes = (len + 7) >> 3;
+        // number of source bytes holding the requested bits, don't read past those
+        unsigned src_bytes = ((pos & 7) + len + 7) >> 3;
         uint8_t *p = out;
         uint16_t word;
         pos = pos >> 3; // Convert to bytes
 
         word = bits[pos];
 
-        while (bytes--) {
+        for (unsigned i = 1; i <= bytes; ++i) {
             word <<= 8;
-            word |= bits[++pos];
+            if (i < src_bytes) {
+                word |= bits[pos + i];
+            }
             *(p++) = word >> shift;
         }
     }

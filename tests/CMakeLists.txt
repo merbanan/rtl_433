@@ -113,6 +113,15 @@ add_test(lorawan_join_accept_vector
 set_tests_properties(lorawan_join_accept_vector PROPERTIES
     PASS_REGULAR_EXPRESSION "Join Accept.*join_nonce.*570bc7.*dev_addr.*02031980.*CMAC")
 
+# Decoders must not read past a row that fills the whole bitbuffer.
+add_test(decoders_full_bitbuffer_row bash -c
+    "for args in '113 12794 aa2dd4' '190 12794 aa2dd4' '277 12792 aaaa699a' '296 12792 aaaa699a' \
+            '113 12793 aa2dd45' '190 12793 aa2dd45' '277 12789 aaaa699aec5' '296 12789 aaaa699aee5'; do \
+        set -- $args; \
+        ../src/rtl_433 -R $1 -F json -y {51200}$(printf %0$2d 0)$3 2>&1 \
+            | grep -qE 'AddressSanitizer|runtime error' && exit 1; \
+    done; exit 0")
+
 # Black-box test of the HTTP/WS API server. Starts rtl_433 in manual device
 # mode (no SDR), exercises each endpoint, and shuts it down cleanly. Skipped
 # on Windows (POSIX shell script) and when python3/curl are unavailable.
