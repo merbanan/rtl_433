@@ -138,8 +138,8 @@ void bitbuffer_invert(bitbuffer_t *bits)
         if (bits->bits_per_row[row] > 0) {
             uint8_t *b = bits->bb[row];
 
-            const unsigned last_col  = (bits->bits_per_row[row] - 1) / 8;
-            const unsigned last_bits = ((bits->bits_per_row[row] - 1) % 8) + 1;
+            unsigned const last_col  = (bits->bits_per_row[row] - 1) / 8;
+            unsigned const last_bits = ((bits->bits_per_row[row] - 1) % 8) + 1;
             for (unsigned col = 0; col <= last_col; ++col) {
                 b[col] = ~b[col]; // Invert
             }
@@ -154,8 +154,8 @@ void bitbuffer_nrzs_decode(bitbuffer_t *bits)
         if (bits->bits_per_row[row] > 0) {
             uint8_t *b = bits->bb[row];
 
-            const unsigned last_col  = (bits->bits_per_row[row] - 1) / 8;
-            const unsigned last_bits = ((bits->bits_per_row[row] - 1) % 8) + 1;
+            unsigned const last_col  = (bits->bits_per_row[row] - 1) / 8;
+            unsigned const last_bits = ((bits->bits_per_row[row] - 1) % 8) + 1;
 
             int prev = 0;
             for (unsigned col = 0; col <= last_col; ++col) {
@@ -174,8 +174,8 @@ void bitbuffer_nrzm_decode(bitbuffer_t *bits)
         if (bits->bits_per_row[row] > 0) {
             uint8_t *b = bits->bb[row];
 
-            const unsigned last_col  = (bits->bits_per_row[row] - 1) / 8;
-            const unsigned last_bits = ((bits->bits_per_row[row] - 1) % 8) + 1;
+            unsigned const last_col  = (bits->bits_per_row[row] - 1) / 8;
+            unsigned const last_bits = ((bits->bits_per_row[row] - 1) % 8) + 1;
 
             int prev = 0;
             for (unsigned col = 0; col <= last_col; ++col) {
@@ -188,19 +188,33 @@ void bitbuffer_nrzm_decode(bitbuffer_t *bits)
     }
 }
 
-void bitbuffer_extract_bytes(bitbuffer_t *bitbuffer, unsigned row,
+unsigned bitbuffer_extract_bytes(bitbuffer_t const *bitbuffer, unsigned row,
         unsigned pos, uint8_t *out, unsigned len)
 {
-    uint8_t *bits = bitbuffer->bb[row];
     if (len == 0) {
-        return;
+        return 0; // Nothing to do
+    }
+    if (row >= bitbuffer->num_rows) {
+        // we could report a decoder error here
+        return 0; // Given row is out of bounds
+    }
+
+    uint8_t const *bits       = bitbuffer->bb[row];
+    unsigned const bits_len   = bitbuffer->bits_per_row[row];
+    // Remaining bits after pos
+    unsigned const bits_avail = pos <= bits_len ? bits_len - pos : 0;
+    // Requested bits bounded by available bits after pos
+    unsigned const len_avail  = len <= bits_avail ? len : bits_avail;
+
+    if (len_avail == 0) {
+        return 0; // Given pos is out of bounds
     }
     if ((pos & 7) == 0) {
-        memcpy(out, bits + (pos / 8), (len + 7) / 8);
+        memcpy(out, bits + (pos / 8), (len_avail + 7) / 8);
     }
     else {
         unsigned shift = 8 - (pos & 7);
-        unsigned bytes = (len + 7) >> 3;
+        unsigned bytes = (len_avail + 7) >> 3;
         uint8_t *p = out;
         uint16_t word;
         pos = pos >> 3; // Convert to bytes
@@ -213,20 +227,21 @@ void bitbuffer_extract_bytes(bitbuffer_t *bitbuffer, unsigned row,
             *(p++) = word >> shift;
         }
     }
-    if (len & 7) {
-        out[(len - 1) / 8] &= 0xff00 >> (len & 7); // mask off bottom bits
+    if (len_avail & 7) {
+        out[(len_avail - 1) / 8] &= 0xff00 >> (len_avail & 7); // mask off bottom bits
     }
+    return len_avail;
 }
 
 // If we make this an inline function instead of a macro, it means we don't
 // have to worry about using bit numbers with side-effects (bit++).
-static inline uint8_t bit_at(const uint8_t *bytes, unsigned bit)
+static inline uint8_t bit_at(uint8_t const *bytes, unsigned bit)
 {
     return (uint8_t)(bytes[bit >> 3] >> (7 - (bit & 7)) & 1);
 }
 
 unsigned bitbuffer_search(bitbuffer_t *bitbuffer, unsigned row, unsigned start,
-        const uint8_t *pattern, unsigned pattern_bits_len)
+        uint8_t const *pattern, unsigned pattern_bits_len)
 {
     uint8_t *bits = bitbuffer->bb[row];
     unsigned len  = bitbuffer->bits_per_row[row];
@@ -359,7 +374,7 @@ static void print_bitrow(uint8_t const *bitrow, unsigned bit_len, unsigned highe
     fprintf(stderr, "\n");
 }
 
-static void print_bitbuffer(const bitbuffer_t *bits, int always_binary)
+static void print_bitbuffer(bitbuffer_t const *bits, int always_binary)
 {
     // Figure out the longest row of bits to get the highest_indent
     unsigned highest_indent = sizeof("[dd] {dd} ") - 1;
@@ -381,12 +396,12 @@ static void print_bitbuffer(const bitbuffer_t *bits, int always_binary)
     }
 }
 
-void bitbuffer_print(const bitbuffer_t *bits)
+void bitbuffer_print(bitbuffer_t const *bits)
 {
     print_bitbuffer(bits, 0);
 }
 
-void bitbuffer_debug(const bitbuffer_t *bits)
+void bitbuffer_debug(bitbuffer_t const *bits)
 {
     print_bitbuffer(bits, 1);
 }
@@ -413,9 +428,9 @@ int bitrow_snprint(uint8_t const *bitrow, unsigned bit_len, char *str, size_t si
     return len;
 }
 
-void bitbuffer_parse(bitbuffer_t *bits, const char *code)
+void bitbuffer_parse(bitbuffer_t *bits, char const *code)
 {
-    const char *c;
+    char const *c;
     int data  = 0;
     int width = -1;
 

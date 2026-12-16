@@ -51,8 +51,18 @@ void bitbuffer_add_row(bitbuffer_t *bits);
 /// Increment sync counter, add new row if not empty.
 void bitbuffer_add_sync(bitbuffer_t *bits);
 
-/// Extract (potentially unaligned) bytes from the bit buffer. Len is bits.
-void bitbuffer_extract_bytes(bitbuffer_t *bitbuffer, unsigned row,
+/// Extract (potentially unaligned) bytes from the bit buffer.
+///
+/// Len is in bits. Will not read past the bitbuffer bounds.
+///
+/// @param bitbuffer the buffer to read from
+/// @param row the row to extract bits from
+/// @param pos the offset at which to start reading @p bitbuffer
+/// @param[out] out an output buffer of at least @p len bits
+/// @param len the number of bits to copy into @p out
+///
+/// @return the number of bits successfully extracted, 0 otherwise.
+unsigned bitbuffer_extract_bytes(bitbuffer_t const *bitbuffer, unsigned row,
         unsigned pos, uint8_t *out, unsigned len);
 
 /// Invert all bits in the bitbuffer (do not invert the empty bits).
@@ -68,11 +78,11 @@ void bitbuffer_nrzm_decode(bitbuffer_t *bits);
 
 /// Print the content of the bitbuffer.
 /// @deprecated For debug only, use decoder_log_bitbuffer otherwise
-void bitbuffer_print(const bitbuffer_t *bits);
+void bitbuffer_print(bitbuffer_t const *bits);
 
 /// Debug the content of the bitbuffer.
 /// @deprecated For debug only, use decoder_log_bitbuffer otherwise
-void bitbuffer_debug(const bitbuffer_t *bits);
+void bitbuffer_debug(bitbuffer_t const *bits);
 
 /// Print the content of a bit row (byte buffer).
 /// @deprecated For debug only, use decoder_log_bitrow otherwise
@@ -100,7 +110,7 @@ int bitrow_snprint(uint8_t const *bitrow, unsigned bit_len, char *str, size_t si
 /// The (optionally "0x" prefixed) hex code is processed into a bitbuffer_t.
 /// Each row is optionally prefixed with a length enclosed in braces "{}" or
 /// separated with a slash "/" character. Whitespace is ignored.
-void bitbuffer_parse(bitbuffer_t *bits, const char *code);
+void bitbuffer_parse(bitbuffer_t *bits, char const *code);
 
 /// Search the specified row of the bitbuffer, starting from bit 'start', for
 /// the pattern provided.
@@ -110,7 +120,7 @@ void bitbuffer_parse(bitbuffer_t *bits, const char *code);
 ///
 /// @return the location of the first match, or the end of the row if no match is found.
 unsigned bitbuffer_search(bitbuffer_t *bitbuffer, unsigned row, unsigned start,
-        const uint8_t *pattern, unsigned pattern_bits_len);
+        uint8_t const *pattern, unsigned pattern_bits_len);
 
 /// Manchester decoding from one bitbuffer into another, starting at the
 /// specified row and start bit.
