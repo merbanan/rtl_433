@@ -60,18 +60,19 @@ Nibble substitution table:
 E-RM 30 Payload fields:
 
            0  1  2  3  4  5  6  7  8  9 10 11 12 13 14 15 16 17 18
-          II II II II VV VV VV VV ?? ?? ?? ?? ?? ?? ?? DD DD ?? ??
+          II II II II VV VV VV VR RR RR RR ?? ?? ?? ?? DD DD ?? ??
 
 - I  32b: little-endian, id, visible on the radio module (not the one on the actual analog meter).
   Bits 27-29 are flags, not part of the serial; the printed id is
   `(raw & 0x07ffffff) | 0x10000000`
-- V  25b: little-endian, volume in liters (or scale 1000 in m3), VOL = (little-endian of the 32b & 0x0fffffff) >> 3
-- ?  56b: unknown
+- V  27b: little-endian, volume in liters (or scale 1000 in m3), VOL = (little-endian of the 32b & 0x3fffffff) >> 3
+- R  26b: little-endian, reverse flow volume in liters (or scale 1000 in m3)
+- ?  32b: unknown
 - D  16b: little-endian, date, bit distribution : Year (offset 2000) {7} Month {4} Day {5}
 - ?  16b: unknown
 
 According to the technical manual, the radio module also transmits other fields,
-like reverse flow volume, date of magnetic tampering, date of mechanical tampering
+like date of magnetic tampering, date of mechanical tampering
 etc., but they were not (yet) identified
 
 */
@@ -160,8 +161,10 @@ static int apator_metra_erm30_decode(r_device *decoder, bitbuffer_t *bitbuffer)
 
     uint32_t id      = ((p[3] << 24 | p[2] << 16 | p[1] << 8 | p[0]) & 0x07ffffff) | 0x10000000;
 
-    uint32_t vol_raw = ((p[7] << 24 | p[6] << 16 | p[5] << 8 | p[4]) & 0x0fffffff) >> 3;
-    float    volume  = vol_raw / 1000.0f;
+    uint32_t vol_raw = ((p[7] << 24 | p[6] << 16 | p[5] << 8 | p[4]) & 0x3fffffff) >> 3;
+    double   volume  = vol_raw / 1000.0;
+    uint32_t rev_raw = p[10] << 18 | p[9] << 10 | p[8] << 2 | p[7] >> 6;
+    double   reverse = rev_raw / 1000.0;
     uint16_t date    = p[16] << 8 | p[15];
     uint8_t  day     = date & 0x1f;
     uint8_t  month   = (date >> 5) & 0x0f;
@@ -176,6 +179,7 @@ static int apator_metra_erm30_decode(r_device *decoder, bitbuffer_t *bitbuffer)
         "id",              "ID",                       DATA_FORMAT, "%09d",    DATA_INT,    id,
         "len",             "Frame length",             DATA_INT,    len,
         "volume_m3",       "Volume",                   DATA_FORMAT, "%.3f m3", DATA_DOUBLE, volume,
+        "reverse_volume_m3", "Reverse volume",         DATA_FORMAT, "%.3f m3", DATA_DOUBLE, reverse,
         "date",            "Date",                     DATA_STRING, date_str,
         "mic",             "Integrity",                DATA_STRING, "CRC",
         NULL);
@@ -190,6 +194,7 @@ static char const *const output_fields[] = {
     "id",
     "len",
     "volume_m3",
+    "reverse_volume_m3",
     "date",
     "mic",
     NULL,
