@@ -75,7 +75,7 @@ char *expand_topic_string(char *topic, char const *format, data_t *data, char co
             break;
         ++format;
         // read slash
-        if (!leading_slash && (*format < 'a' || *format > 'z')) {
+        if (!leading_slash && *format && (*format < 'a' || *format > 'z')) {
             leading_slash = *format;
             format++;
         }
