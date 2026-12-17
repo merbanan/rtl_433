@@ -60,11 +60,12 @@ Nibble substitution table:
 E-RM 30 Payload fields:
 
            0  1  2  3  4  5  6  7  8  9 10 11 12 13 14 15 16 17 18
-          II II II II VV VV VV VV ?? ?? ?? ?? ?? ?? ?? DD DD ?? ??
+          II II II II VV VV VV VR RR RR RR ?? ?? ?? ?? DD DD ?? ??
 
 - I  32b: little-endian, id, visible on the radio module (not the one on the actual analog meter)
-- V  25b: little-endian, volume in liters (or scale 1000 in m3), VOL = (little-endian of the 32b & 0x0fffffff) >> 3
-- ?  56b: unknown
+- V  27b: little-endian, forward flow volume in liters (or scale 1000 in m3), VOL = (little-endian of the 32b & 0x3fffffff) >> 3
+- R  26b: little-endian, reverse flow volume in liters (or scale 1000 in m3)
+- ?  32b: unknown
 - D  16b: little-endian, date, bit distribution : Year (offset 2000) {7} Month {4} Day {5}
 - ?  16b: unknown
 
@@ -156,26 +157,29 @@ static int apator_metra_erm30_decode(r_device *decoder, bitbuffer_t *bitbuffer)
 
     decoder_log_bitrow(decoder, 1, __func__, p, 8 * (len), "MSG Decoded");
 
-    uint32_t id      = (p[3] << 24 | p[2] << 16 | p[1] << 8 | p[0]) ^ 0x30000000;
+    uint32_t id         = (p[3] << 24 | p[2] << 16 | p[1] << 8 | p[0]) ^ 0x30000000;
 
-    uint32_t vol_raw = ((p[7] << 24 | p[6] << 16 | p[5] << 8 | p[4]) & 0x0fffffff) >> 3;
-    float    volume  = vol_raw / 1000.0f;
-    uint16_t date    = p[16] << 8 | p[15];
-    uint8_t  day     = date & 0x1f;
-    uint8_t  month   = (date >> 5) & 0x0f;
-    uint8_t  year    = (date >> 9) & 0x7f;
+    uint32_t vol_raw    = ((p[7] << 24 | p[6] << 16 | p[5] << 8 | p[4]) & 0x3fffffff) >> 3;
+    double   volume     = vol_raw / 1000.0;
+    uint32_t rev_raw    = p[10] << 18 | p[9] << 10 | p[8] << 2 | p[7] >> 6;
+    double   rev_volume = rev_raw / 1000.0;
+    uint16_t date       = p[16] << 8 | p[15];
+    uint8_t  day        = date & 0x1f;
+    uint8_t  month      = (date >> 5) & 0x0f;
+    uint8_t  year       = (date >> 9) & 0x7f;
 
     char date_str[DATE_STR_LEN + 1];
     sprintf(date_str, "%04d-%02d-%02d", 2000 + year, month, day);
 
     /* clang-format off */
     data_t *data = data_make(
-        "model",           "",                         DATA_STRING, "ApatorMetra-ERM30",
-        "id",              "ID",                       DATA_FORMAT, "%09d",    DATA_INT,    id,
-        "len",             "Frame length",             DATA_INT,    len,
-        "volume_m3",       "Volume",                   DATA_FORMAT, "%.3f m3", DATA_DOUBLE, volume,
-        "date",            "Date",                     DATA_STRING, date_str,
-        "mic",             "Integrity",                DATA_STRING, "CRC",
+        "model",                "",                         DATA_STRING, "ApatorMetra-ERM30",
+        "id",                   "ID",                       DATA_FORMAT, "%09d",    DATA_INT,    id,
+        "len",                  "Frame length",             DATA_INT,    len,
+        "volume_m3",            "Volume",                   DATA_FORMAT, "%.3f m3", DATA_DOUBLE, volume,
+        "reverse_volume_m3",    "Reverse volume",           DATA_FORMAT, "%.3f m3", DATA_DOUBLE, rev_volume,
+        "date",                 "Date",                     DATA_STRING, date_str,
+        "mic",                  "Integrity",                DATA_STRING, "CRC",
         NULL);
     /* clang-format on */
 
@@ -188,6 +192,7 @@ static char const *const output_fields[] = {
     "id",
     "len",
     "volume_m3",
+    "reverse_volume_m3",
     "date",
     "mic",
     NULL,
