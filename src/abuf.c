@@ -42,6 +42,18 @@ void abuf_pop(abuf_t *buf, char *end)
     buf->tail = end;
 }
 
+int abuf_putc(abuf_t *buf, char c)
+{
+    if (buf->left <= 1) {
+        buf->overflow = 1;
+        return 0; // no space left
+    }
+    *buf->tail++ = c;
+    buf->left -= 1;
+    *buf->tail = '\0';
+    return 1;
+}
+
 int abuf_cat(abuf_t *buf, char const *str)
 {
     size_t len   = strlen(str);

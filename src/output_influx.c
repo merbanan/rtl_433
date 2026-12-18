@@ -351,7 +351,7 @@ static void R_API_CALLCONV print_influx_data(data_output_t *output, data_t *data
     if (influx->metric_format[0])  {
         char metric_name[1000];
         mbuf_reserve(buf, sizeof (metric_name) + 1000);
-        expand_topic_string(metric_name, influx->metric_format, data, influx->hostname, influx_sanitize_tag);
+        expand_topic_string(metric_name, sizeof (metric_name), influx->metric_format, data, influx->hostname, influx_sanitize_tag);
         mbuf_snprintf(buf, "%s", metric_name);
     } else if (!data_model) {
         // data isn't from device (maybe report for example)

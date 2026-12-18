@@ -10,31 +10,31 @@
 */
 
 #include "string_expand.h"
+#include "abuf.h"
 #include "logger.h"
 
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
-static char *append_topic(char *topic, data_t *data, expand_string_sanitizer sanitizer)
+static void append_topic(abuf_t *topicbuf, data_t *data, expand_string_sanitizer sanitizer)
 {
     if (data->type == DATA_STRING) {
-        strcpy(topic, data->value.v_ptr); // NOLINT
-        size_t len = strlen(topic);
-        (*sanitizer)(topic, topic + len);
-        topic += len;
+        char *start = abuf_push(topicbuf);
+        abuf_cat(topicbuf, data->value.v_ptr);
+        char *end = abuf_push(topicbuf);
+        // sanitize newly written chars
+        (*sanitizer)(start, end);
     }
     else if (data->type == DATA_INT) {
-        topic += sprintf(topic, "%d", data->value.v_int);
+        abuf_printf(topicbuf, "%d", data->value.v_int);
     }
     else {
         print_logf(LOG_ERROR, __func__, "Can't append data type %d to topic", data->type);
     }
-
-    return topic;
 }
 
-char *expand_topic_string(char *topic, char const *format, data_t *data, char const *hostname, expand_string_sanitizer sanitizer)
+char *expand_topic_string(char *topic, size_t topic_size, char const *format, data_t *data, char const *hostname, expand_string_sanitizer sanitizer)
 {
     // collect well-known top level keys
     data_t *data_type    = NULL;
@@ -58,6 +58,11 @@ char *expand_topic_string(char *topic, char const *format, data_t *data, char co
             data_protocol = d;
     }
 
+    // use a string builder to keep track of used space
+    *topic = '\0';
+    abuf_t topicbuf;
+    abuf_init(&topicbuf, topic, topic_size);
+
     // consume entire format string
     while (format && *format) {
         data_t *data_token  = NULL;
@@ -68,11 +73,13 @@ char *expand_topic_string(char *topic, char const *format, data_t *data, char co
         char const *d_start = NULL;
         char const *d_end   = NULL;
         // copy until '['
-        while (*format && *format != '[')
-            *topic++ = *format++;
+        while (*format && *format != '[') {
+            abuf_putc(&topicbuf, *format++);
+        }
         // skip '['
-        if (!*format)
+        if (!*format) {
             break;
+        }
         ++format;
         // read slash
         if (!leading_slash && *format && (*format < 'a' || *format > 'z')) {
@@ -81,8 +88,9 @@ char *expand_topic_string(char *topic, char const *format, data_t *data, char co
         }
         // read key until : or ]
         t_start = t_end = format;
-        while (*format && *format != ':' && *format != ']' && *format != '[')
+        while (*format && *format != ':' && *format != ']' && *format != '[') {
             t_end = ++format;
+        }
         // read default until ]
         if (*format == ':') {
             d_start = d_end = ++format;
@@ -120,15 +128,14 @@ char *expand_topic_string(char *topic, char const *format, data_t *data, char co
         if (!data_token && !string_token && !d_start)
             continue;
         if (leading_slash)
-            *topic++ = leading_slash;
+            abuf_putc(&topicbuf, leading_slash);
         if (data_token)
-            topic = append_topic(topic, data_token, sanitizer);
+            append_topic(&topicbuf, data_token, sanitizer);
         else if (string_token)
-            topic += sprintf(topic, "%s", string_token);
+            abuf_cat(&topicbuf, string_token);
         else
-            topic += sprintf(topic, "%.*s", (int)(d_end - d_start), d_start);
+            abuf_printf(&topicbuf, "%.*s", (int)(d_end - d_start), d_start);
     }
 
-    *topic = '\0';
-    return topic;
+    return topicbuf.tail;
 }

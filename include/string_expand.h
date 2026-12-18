@@ -9,8 +9,9 @@
     (at your option) any later version.
 */
 
+#include <stddef.h>
 #include "data.h"
 
 typedef char *(expand_string_sanitizer)(char *, char *);
 
-char *expand_topic_string(char *topic, char const *format, data_t *data, char const *hostname, expand_string_sanitizer sanitizer);
+char *expand_topic_string(char *topic, size_t topic_size, char const *format, data_t *data, char const *hostname, expand_string_sanitizer sanitizer);

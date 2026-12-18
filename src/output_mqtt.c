@@ -533,7 +533,7 @@ static void R_API_CALLCONV print_mqtt_data(data_output_t *output, data_t *data, 
                     return; // NOTE: skip output on alloc failure.
                 }
                 data_print_jsons(data, message, message_size);
-                expand_topic_string(mqtt->topic, mqtt->states, data, mqtt->hostname, mqtt_sanitize_topic);
+                expand_topic_string(mqtt->topic, sizeof (mqtt->topic), mqtt->states, data, mqtt->hostname, mqtt_sanitize_topic);
                 mqtt_client_publish(mqtt->mqc, mqtt->topic, message);
                 *mqtt->topic = '\0'; // clear topic
                 free(message);
@@ -545,7 +545,7 @@ static void R_API_CALLCONV print_mqtt_data(data_output_t *output, data_t *data, 
         if (mqtt->events) {
             char message[2048]; // we expect the biggest strings to be around 500 bytes.
             data_print_jsons(data, message, sizeof(message));
-            expand_topic_string(mqtt->topic, mqtt->events, data, mqtt->hostname, mqtt_sanitize_topic);
+            expand_topic_string(mqtt->topic, sizeof (mqtt->topic), mqtt->events, data, mqtt->hostname, mqtt_sanitize_topic);
             mqtt_client_publish(mqtt->mqc, mqtt->topic, message);
             *mqtt->topic = '\0'; // clear topic
         }
@@ -555,7 +555,7 @@ static void R_API_CALLCONV print_mqtt_data(data_output_t *output, data_t *data, 
             return;
         }
 
-        end = expand_topic_string(mqtt->topic, mqtt->devices, data, mqtt->hostname, mqtt_sanitize_topic);
+        end = expand_topic_string(mqtt->topic, sizeof (mqtt->topic), mqtt->devices, data, mqtt->hostname, mqtt_sanitize_topic);
     }
 
     for (; data; data = data->next) {
