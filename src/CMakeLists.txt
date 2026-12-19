@@ -458,6 +458,7 @@ add_library(r_433 STATIC
     devices/tpms_truck.c
     devices/tpms_trw.c
     devices/tpms_tyreguard400.c
+    devices/tpms_valvecap_solar.c
     devices/tr_502msv.c
     devices/ts_ft002.c
     devices/ttx201.c
