@@ -33,7 +33,7 @@ Preamble is aaaa aaaa aaaa, sync word is 2dd4.
 Packet layout:
 
      0  1  2  3  4  5  6  7  8  9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31
-    YY II II II BB FF UU WW DD GG UU UU RS UU UU R1 R2 SS UU UU UU UU UU UU UU UU XX AA
+    YY II II II BB FF UU WW DD GG UU UU RS UU UU R1 R2 SS UU UU UU UU UU UU UU ZZ XX AA
     85 00 28 EB 87 82 6F 00 83 00 3F FF 00 00 00 00 00 0B 00 00 FF EF FD 00 00 6B DD 0F 00 00 00
 
 - Y = fixed sensor type 0x85
@@ -168,7 +168,7 @@ r_device const fineoffset_ws85 = {
         .modulation  = FSK_PULSE_PCM,
         .short_width = 58,
         .long_width  = 58,
-        .reset_limit = 3000,
+        .reset_limit = 4000, // 3000 is not enough when supercap is equal 0
         .decode_fn   = &fineoffset_ws85_decode,
         .fields      = output_fields,
 };
