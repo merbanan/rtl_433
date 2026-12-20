@@ -10,6 +10,12 @@
     (at your option) any later version.
 */
 
+#include "decoder.h"
+
+#define NUM_BITS_PREAMBLE (32)
+#define NUM_BITS_DATA     (169)
+#define NUM_BITS_TOTAL    (201)
+
 /**
 CED7000 Shot Timer, also CED8000.
 
@@ -26,59 +32,16 @@ Data layout:
 - F: final time, 20 bit LSB, reversed in order, decimal representation per 4 bits, 5 digits with 2 decimal points assumed
 - S: split time, 20 bit LSB, reversed in order, decimal representation per 4 bits, 5 digits with 2 decimal points assumed
 - U: unknown 12 bits, currently used as packet_id to distinguish the rows and packets on ultra fast shooting
-- X: CRC 4 bit, XOR
+- X: XOR 4 bit, Checksum
 - E: Stop Bit
 
 */
-
-#include "decoder.h"
-#include <stdbool.h>
-
-#define NUM_BITS_PREAMBLE (32)
-#define NUM_BITS_DATA     (169)
-#define NUM_BITS_TOTAL    (201)
-
-/**
- * calculate 4 bit XOR CRC for one packet
- * packet has to be given without the stop-byte
- */
-static uint8_t calc_nibble_xor(const uint8_t *data, size_t len)
-{
-    uint8_t byte_xor = 0;
-
-    for (size_t i = 0; i < len - 1; i++) {
-        byte_xor ^= data[i];
-    }
-
-    uint8_t nibble_xor = (byte_xor >> 4) ^ (byte_xor & 0x0F);
-    nibble_xor ^= (data[len - 1] >> 4);
-
-    return nibble_xor & 0x0F;
-}
-
-/**
- * Check full frame with crc and stop-byte (0xF0).
- */
-static bool verify_frame(const uint8_t *frame, size_t total_len)
-{
-    // check if last byte is stop-byte 0xF0
-    if (frame[total_len - 1] != 0xF0) {
-        return false;
-    }
-
-    // check crc without stop-byte 0xF0
-    uint8_t expected_crc = calc_nibble_xor(frame, total_len - 1);
-
-    // crc in low nibble right in front of stop-byte
-    uint8_t actual_crc = frame[total_len - 2] & 0x0F;
-
-    return (expected_crc == actual_crc);
-}
-
 static int ced7000_decode(r_device *decoder, bitbuffer_t *bitbuffer)
 {
-    int lastpacketid     = -1;
-    data_t *data         = NULL;
+    // needed here to be able to update in loop and use later outside
+    int lastpacketid = -1;
+    uint8_t lastcorrectB[11];
+
     bitbuffer_t localbit = *bitbuffer;
     bitbuffer_invert(&localbit);
 
@@ -113,47 +76,68 @@ static int ced7000_decode(r_device *decoder, bitbuffer_t *bitbuffer)
             /* Reverse the bit order per nibble */
             reflect_nibbles(b, ret / 8);
 
-            // try next packet to find one with correct CRC
-            if (!verify_frame(b, 11)) {
+            // no stop bit
+            if (b[11 - 1] != 0xF0) {
                 continue;
             }
 
-            /* Read the values */
-            int id        = (b[1] & 0xF) * 1000 + (b[1] >> 4) * 100 + (b[0] & 0xF) * 10 + (b[0] >> 4);
-            int count     = (b[2] & 0xF) * 10 + (b[2] >> 4);
-            double final  = ((b[5] >> 4) * 10000 + (b[4] & 0xF) * 1000 + (b[4] >> 4) * 100 + (b[3] & 0xF) * 10 + (b[3] >> 4) * 1) / 100.0;
-            double split  = ((b[7] & 0xF) * 10000 + (b[7] >> 4) * 1000 + (b[6] & 0xF) * 100 + (b[6] >> 4) * 10 + (b[5] & 0xF) * 1) / 100.0;
+            // check xor without stop-byte 0xF0
+            uint8_t expected_xor = xor_bytes(b, 11 - 2);
+            expected_xor         = (expected_xor >> 4) ^ (expected_xor & 0x0F);
+            expected_xor ^= (b[11 - 2] >> 4);
+            expected_xor = expected_xor & 0x0F;
+
+            // xor in low nibble right in front of stop-byte
+            uint8_t actual_xor = b[11 - 2] & 0x0F;
+
+            decoder_logf(decoder, 2, __func__, "XOR received: %02X, calculated: %02X", actual_xor, expected_xor);
+
+            // false xor, try next packet
+            if (actual_xor != expected_xor) {
+                continue;
+            }
+
             int packet_id = ((b[9] >> 4) << 8) | ((b[8] >> 4) << 4) | (b[8] & 0x0F);
 
-            /* clang-format off */
+            // new correct packet, save for later
             if (packet_id != lastpacketid) {
-                data_free(data);
-                data = data_make(
-                    "model",    "Model",       DATA_STRING, "CED7000",
-                    "id",       "ID",          DATA_FORMAT, "%04d",    DATA_INT, id,
-                    "count",    "Shot Count",  DATA_INT,    count,
-                    "final",    "Final Time",  DATA_FORMAT, "%.2f s", DATA_DOUBLE, final,
-                    "split",    "Split Time",  DATA_FORMAT, "%.2f s", DATA_DOUBLE, split,
-                    "packet_id","Packet ID",   DATA_INT, packet_id,
-                    "mic",      "Integrity",   DATA_STRING, "CRC",
-                    NULL);
+                memcpy(lastcorrectB, b, 11);
                 lastpacketid = packet_id;
             }
-            /* clang-format on */
 
-            decoder_logf(decoder, 2, __func__, "Bits: %d | Bytes: %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X",
-                    ret, b[0], b[1], b[2], b[3], b[4], b[5], b[6], b[7], b[8], b[9], b[10]);
+            decoder_log_bitrow(decoder, 2, __func__, b, 88, "Bytes used for decoding:");
 
             bitpos += NUM_BITS_DATA;
         }
     }
 
-    if (data == NULL) {
+    // only read and send decoded values if correct packet is in storage
+    if (lastpacketid != -1) {
+        /* Read the values */
+        int id        = (lastcorrectB[1] & 0xF) * 1000 + (lastcorrectB[1] >> 4) * 100 + (lastcorrectB[0] & 0xF) * 10 + (lastcorrectB[0] >> 4);
+        int count     = (lastcorrectB[2] & 0xF) * 10 + (lastcorrectB[2] >> 4);
+        double final  = ((lastcorrectB[5] >> 4) * 10000 + (lastcorrectB[4] & 0xF) * 1000 + (lastcorrectB[4] >> 4) * 100 + (lastcorrectB[3] & 0xF) * 10 + (lastcorrectB[3] >> 4) * 1) / 100.0;
+        double split  = ((lastcorrectB[7] & 0xF) * 10000 + (lastcorrectB[7] >> 4) * 1000 + (lastcorrectB[6] & 0xF) * 100 + (lastcorrectB[6] >> 4) * 10 + (lastcorrectB[5] & 0xF) * 1) / 100.0;
+        int packet_id = ((lastcorrectB[9] >> 4) << 8) | ((lastcorrectB[8] >> 4) << 4) | (lastcorrectB[8] & 0x0F);
+
+        /* clang-format off */
+        data_t *data = data_make(
+            "model",    "Model",       DATA_STRING, "CED7000",
+            "id",       "ID",          DATA_FORMAT, "%04d",    DATA_INT, id,
+            "count",    "Shot Count",  DATA_INT,    count,
+            "final",    "Final Time",  DATA_FORMAT, "%.2f s", DATA_DOUBLE, final,
+            "split",    "Split Time",  DATA_FORMAT, "%.2f s", DATA_DOUBLE, split,
+            "packet_id","Packet ID",   DATA_INT, packet_id,
+            "mic",      "Integrity",   DATA_STRING, "CHECKSUM",
+            NULL);
+        /* clang-format on */
+
+        decoder_output_data(decoder, data);
+        return 1;
+    }
+    else {
         return DECODE_ABORT_EARLY;
     }
-
-    decoder_output_data(decoder, data);
-    return 1;
 }
 
 static char const *const output_fields[] = {
