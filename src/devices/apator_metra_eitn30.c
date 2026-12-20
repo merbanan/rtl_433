@@ -30,7 +30,7 @@ E-ITN 30:
 
 Flex decoder:
 
-    rtl_433 -X "n=Apator_eitn30,m=FSK_PCM,s=25,l=25,r=5000, preamble=aaaa699a"
+    rtl_433 -X "n=Apator_eitn30,m=FSK_PCM,s=26,l=26,r=5000, preamble=aaaa699a"
 
     Sample   ee c2 5e db 8e 00 3d 15 84 ca df 36 78 f9 30 c1 f7 bd c6 ec
     Sample   ee c2 5e db 8e 00 3d 15 84 ca df 34 78 f9 30 0a 82 bd f5 57
@@ -215,8 +215,8 @@ static char const *const output_fields[] = {
 r_device const apator_metra_eitn30 = {
     .name        = "Apator Metra E-ITN 30 heat cost allocator",
     .modulation  = FSK_PULSE_PCM,
-    .short_width = 25,
-    .long_width  = 25,
+    .short_width = 26, // 38.4 kBd
+    .long_width  = 26,
     .reset_limit = 5000,
     .decode_fn   = &apator_metra_eitn30_decode,
     .fields      = output_fields,

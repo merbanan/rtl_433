@@ -62,7 +62,9 @@ E-RM 30 Payload fields:
            0  1  2  3  4  5  6  7  8  9 10 11 12 13 14 15 16 17 18
           II II II II VV VV VV VV ?? ?? ?? ?? ?? ?? ?? DD DD ?? ??
 
-- I  32b: little-endian, id, visible on the radio module (not the one on the actual analog meter)
+- I  32b: little-endian, id, visible on the radio module (not the one on the actual analog meter).
+  Bits 27-29 are flags, not part of the serial; the printed id is
+  `(raw & 0x07ffffff) | 0x10000000`
 - V  25b: little-endian, volume in liters (or scale 1000 in m3), VOL = (little-endian of the 32b & 0x0fffffff) >> 3
 - ?  56b: unknown
 - D  16b: little-endian, date, bit distribution : Year (offset 2000) {7} Month {4} Day {5}
@@ -156,7 +158,7 @@ static int apator_metra_erm30_decode(r_device *decoder, bitbuffer_t *bitbuffer)
 
     decoder_log_bitrow(decoder, 1, __func__, p, 8 * (len), "MSG Decoded");
 
-    uint32_t id      = (p[3] << 24 | p[2] << 16 | p[1] << 8 | p[0]) ^ 0x30000000;
+    uint32_t id      = ((p[3] << 24 | p[2] << 16 | p[1] << 8 | p[0]) & 0x07ffffff) | 0x10000000;
 
     uint32_t vol_raw = ((p[7] << 24 | p[6] << 16 | p[5] << 8 | p[4]) & 0x0fffffff) >> 3;
     float    volume  = vol_raw / 1000.0f;
@@ -196,8 +198,8 @@ static char const *const output_fields[] = {
 r_device const apator_metra_erm30 = {
     .name        = "Apator Metra E-RM 30 water meter",
     .modulation  = FSK_PULSE_PCM,
-    .short_width = 25,
-    .long_width  = 25,
+    .short_width = 26, // 38.4 kBd
+    .long_width  = 26,
     .reset_limit = 5000,
     .decode_fn   = &apator_metra_erm30_decode,
     .fields      = output_fields,
