@@ -579,6 +579,8 @@ int push_sdr_flow(r_cfg_t *cfg, unsigned char *iq_buf, uint32_t len)
                     fprintf(stderr, "Detected OOK package\t%s\n", time_pos_str(cfg, demod->pulse_data.start_ago, time_str));
                 }
 
+                demod->lora_spreading_factor = 0; // TODO: Workaround since data_acquired_handler() keys on this data
+                demod->fsk_pulse_data.fsk_f2_est = 0; // TODO: Workaround since data_acquired_handler() keys on this data
                 p_events += run_ook_demods(&demod->r_devs, &demod->pulse_data);
                 demod->total_frames_ook += 1;
                 demod->total_frames_events += p_events > 0;
