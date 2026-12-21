@@ -385,7 +385,7 @@ int mtar_write_header(mtar_t *tar, const mtar_header_t *h) {
 }
 
 
-int mtar_write_file_header(mtar_t *tar, const char *name, unsigned size) {
+int mtar_write_file_header(mtar_t *tar, const char *name, unsigned size, unsigned mtime) {
   mtar_header_t h;
   /* Build header */
   memset(&h, 0, sizeof(h));
@@ -393,6 +393,7 @@ int mtar_write_file_header(mtar_t *tar, const char *name, unsigned size) {
   h.size = size;
   h.type = MTAR_TREG;
   h.mode = 0664;
+  h.mtime = mtime;
   /* Write header */
   return mtar_write_header(tar, &h);
 }

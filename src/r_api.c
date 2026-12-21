@@ -1418,12 +1418,16 @@ void add_dumper(r_cfg_t *cfg, char const *spec, int overwrite)
             WARN_STRDUP("add_dumper()");
         }
 
+        struct timeval tv;
+        get_time_now(&tv);
+
         sigmf->datatype           = datatype;
         sigmf->sample_rate        = dumper->sample_rate;
         sigmf->recorder           = recorder;
         sigmf->description        = description;
         sigmf->first_sample_start = 0;
         sigmf->first_frequency    = dumper->center_frequency;
+        sigmf->mtime              = tv.tv_sec;
         sigmf->data_len           = 0; // Unknown length
 
         int r = sigmf_writer_open(sigmf, dumper->path, overwrite);

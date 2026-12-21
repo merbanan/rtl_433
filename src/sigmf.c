@@ -16,11 +16,10 @@ Ignores PAX files of object types: 'x' and 'g'.
 S.a. tar oddities https://mort.coffee/home/tar/
 S.a. https://pubs.opengroup.org/onlinepubs/9699919799/utilities/pax.html
 
-tar xOf g001_433.92M_250k.sigmf rtl433.sigmf-meta | jq
+tar xOf g001_433.92M_250k.sigmf --wildcards "*.sigmf-meta" | jq
+tar xOf g001_433.92M_250k.sigmf --include "*.sigmf-meta" | jq
 
 TODO: Consider something more descriptive than "rtl433" filename prefix?
-TODO: Add proper timestamp on meta and data files
-
 */
 
 /*
@@ -72,8 +71,26 @@ TODO: Add proper timestamp on meta and data files
 #include "fatal.h"
 #include "microtar.h"
 #include "jsmn.h"
+#include <time.h>
 
 // Helper
+
+#define GM_TIME_FORMAT "%Y-%m-%dT%H:%M:%SZ"
+#define GM_TIME_BUFLEN 32
+
+static char *format_gmtime_str(char *buf, time_t time_secs)
+{
+    struct tm tm_info;
+
+#ifdef _WIN32 /* MinGW might have gmtime_r but apparently not MinGW64 */
+    gmtime_s(&tm_info, &time_secs); // win32 doesn't have gmtime_r()
+#else
+    gmtime_r(&time_secs, &tm_info); // thread-safe
+#endif
+
+    strftime(buf, GM_TIME_BUFLEN, GM_TIME_FORMAT, &tm_info);
+    return buf;
+}
 
 static int path_has_extension(char const *path, char const *ext)
 {
@@ -118,7 +135,8 @@ static char *jsondup(char const *json, jsmntok_t const *tok)
     "captures": [
         {
             "core:sample_start": 0,
-            "core:frequency": 433920000
+            "core:frequency": 433920000,
+            "core:datetime": "YYYY-MM-DDTHH:MM:SS.SSSZ"
         }
     ],
     "annotations": []
@@ -289,7 +307,8 @@ static int json_parse(sigmf_t *sigmf, char const *json)
 
 static int sigmf_write_meta(sigmf_t *sigmf, mtar_t *tar)
 {
-    (void)sigmf;
+    char mtimebuf[GM_TIME_BUFLEN];
+    format_gmtime_str(mtimebuf, sigmf->mtime);
 
     // NOTE: we need e.g. "core:dataset": "samples.cu12" for uncommon formats
     char json[1024] = {0};
@@ -303,7 +322,8 @@ static int sigmf_write_meta(sigmf_t *sigmf, mtar_t *tar)
     \"captures\" : [\
         {\
             \"core:sample_start\" : %u,\
-            \"core:frequency\" : %u\
+            \"core:frequency\" : %u,\
+            \"core:datetime\" : \"%s\"\
         }\
     ],\
     \"annotations\" : []\
@@ -313,10 +333,11 @@ static int sigmf_write_meta(sigmf_t *sigmf, mtar_t *tar)
             sigmf->sample_rate,
             sigmf->recorder,
             sigmf->first_sample_start,
-            sigmf->first_frequency);
+            sigmf->first_frequency,
+            mtimebuf);
 
     size_t json_len = strlen(json);
-    int r = mtar_write_file_header(tar, "foobar.sigmf-meta", json_len);
+    int r = mtar_write_file_header(tar, "foobar.sigmf-meta", json_len, sigmf->mtime);
     if (r != MTAR_ESUCCESS) {
         print_log(LOG_CRITICAL, "Output", "SigMF output file failed to write meta data header, aborting");
         return r;
@@ -499,7 +520,7 @@ int sigmf_writer_open(sigmf_t *sigmf, char const *path, int overwrite)
         return r;
     }
 
-    r = mtar_write_file_header(&sigmf->mtar, "foobar.sigmf-data", sigmf->data_len);
+    r = mtar_write_file_header(&sigmf->mtar, "foobar.sigmf-data", sigmf->data_len, sigmf->mtime);
     if (r != MTAR_ESUCCESS) {
         print_log(LOG_CRITICAL, "Output", "SigMF output file failed to write data header, aborting");
         return r;
@@ -542,7 +563,7 @@ int sigmf_writer_close(sigmf_t *sigmf)
         if (r) {
             print_logf(LOG_ERROR, "Output", "SigMF output file seek failed");
         } else {
-            r = mtar_write_file_header(&sigmf->mtar, "foobar.sigmf-data", d_len);
+            r = mtar_write_file_header(&sigmf->mtar, "foobar.sigmf-data", d_len, sigmf->mtime);
             if (r) {
                 print_logf(LOG_ERROR, "Output", "SigMF output file header rewrite failed");
             }

@@ -10,6 +10,7 @@
 */
 
 #include "samp_grab.h"
+#include "r_util.h"
 
 #include <stdlib.h>
 #include <stdio.h>
@@ -184,16 +185,19 @@ void samp_grab_write(samp_grab_t *g, unsigned grab_len, unsigned grab_end)
 
     char *datatype = strdup(datatype_s);
     if (!datatype) {
-        WARN_STRDUP("add_dumper()");
+        WARN_STRDUP("samp_grab_write()");
     }
     char *recorder = strdup("rtl_433");
     if (!recorder) {
-        WARN_STRDUP("add_dumper()");
+        WARN_STRDUP("samp_grab_write()");
     }
     char *description = strdup("Sample grabbed by rtl_433");
     if (!description) {
-        WARN_STRDUP("add_dumper()");
+        WARN_STRDUP("samp_grab_write()");
     }
+
+    struct timeval tv;
+    get_time_now(&tv);
 
     sigmf_t sigmf = {
             .datatype           = datatype,
@@ -202,6 +206,7 @@ void samp_grab_write(samp_grab_t *g, unsigned grab_len, unsigned grab_end)
             .description        = description,
             .first_sample_start = 0,
             .first_frequency    = *g->frequency,
+            .mtime              = tv.tv_sec,
             .data_len           = signal_bsize,
     };
 

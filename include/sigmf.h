@@ -26,6 +26,7 @@ typedef struct sigmf {
     char *description; ///< meta data
     uint32_t first_sample_start; ///< meta data
     uint32_t first_frequency; ///< meta data
+    uint32_t mtime; ///< meta data
 
     //FILE *file; ///< data stream output
     uint32_t data_len; ///< data size, if known beforehand
