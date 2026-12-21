@@ -362,6 +362,7 @@ int sigmf_reader_open(sigmf_t *sigmf, char const *path)
             int r = mtar_next(&sigmf->mtar);
             if (r != MTAR_ESUCCESS) {
                 print_logf(LOG_FATAL, "Input", "SigMF input file %s failed to read records (%s), aborting", path, mtar_strerror(r));
+                free(stream_name);
                 return -1;
             }
             continue;
@@ -374,6 +375,7 @@ int sigmf_reader_open(sigmf_t *sigmf, char const *path)
             int r = mtar_next(&sigmf->mtar);
             if (r != MTAR_ESUCCESS) {
                 print_logf(LOG_FATAL, "Input", "SigMF input file %s failed to read records (%s), aborting", path, mtar_strerror(r));
+                free(stream_name);
                 return -1;
             }
             continue;
@@ -420,6 +422,7 @@ int sigmf_reader_open(sigmf_t *sigmf, char const *path)
         int r = mtar_next(&sigmf->mtar);
         if (r != MTAR_ESUCCESS) {
             print_logf(LOG_FATAL, "Input", "SigMF input file %s failed to read records (%s), aborting", path, mtar_strerror(r));
+            free(stream_name);
             return -1;
         }
     }
