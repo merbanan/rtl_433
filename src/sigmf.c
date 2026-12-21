@@ -345,23 +345,37 @@ int sigmf_reader_open(sigmf_t *sigmf, char const *path)
     char *stream_name = NULL;
 
     // Open archive for reading
-    mtar_open(&sigmf->mtar, path, "r");
+    int oerr = mtar_open(&sigmf->mtar, path, "r");
+    if (oerr != MTAR_ESUCCESS) {
+        print_logf(LOG_FATAL, "Input", "SigMF input file %s failed to open (%s), aborting", path, mtar_strerror(oerr));
+        return -1;
+    }
 
     // Check all file names
-    while ((mtar_read_header(&sigmf->mtar, &h)) != MTAR_ENULLRECORD) {
+    while ((mtar_read_header(&sigmf->mtar, &h)) == MTAR_ESUCCESS) {
         print_logf(LOG_DEBUG, "Input", "SigMF input contains: %s (%u bytes)", h.name, h.size);
 
         // Skip maliciously sized files (bigger than 1G)
         if (h.size > 0x3fffffff) {
             print_logf(LOG_WARNING, "Input", "SigMF input file too big (%u bytes)", h.size);
-            mtar_next(&sigmf->mtar);
+
+            int r = mtar_next(&sigmf->mtar);
+            if (r != MTAR_ESUCCESS) {
+                print_logf(LOG_FATAL, "Input", "SigMF input file %s failed to read records (%s), aborting", path, mtar_strerror(r));
+                return -1;
+            }
             continue;
         }
 
         // Skip all non-regular files
         if (h.type != MTAR_TREG) {
             print_logf(LOG_WARNING, "Input", "SigMF input file contains a non-regular file");
-            mtar_next(&sigmf->mtar);
+
+            int r = mtar_next(&sigmf->mtar);
+            if (r != MTAR_ESUCCESS) {
+                print_logf(LOG_FATAL, "Input", "SigMF input file %s failed to read records (%s), aborting", path, mtar_strerror(r));
+                return -1;
+            }
             continue;
         }
 
@@ -403,7 +417,11 @@ int sigmf_reader_open(sigmf_t *sigmf, char const *path)
             // Continue to read through all tar entries to check for errors
         }
 
-        mtar_next(&sigmf->mtar);
+        int r = mtar_next(&sigmf->mtar);
+        if (r != MTAR_ESUCCESS) {
+            print_logf(LOG_FATAL, "Input", "SigMF input file %s failed to read records (%s), aborting", path, mtar_strerror(r));
+            return -1;
+        }
     }
 
     if (!stream_name) {
@@ -423,8 +441,8 @@ int sigmf_reader_open(sigmf_t *sigmf, char const *path)
     // Load and print contents of file "foo.sigmf-data"
     // NOTE: finds the first instance but should theoretically use the last one
     int r = mtar_find(&sigmf->mtar, stream_name, &h);
-    if (r) {
-        print_logf(LOG_ERROR, "Input", "SigMF input file with no stream data");
+    if (r != MTAR_ESUCCESS) {
+        print_logf(LOG_ERROR, "Input", "SigMF input file with no stream data (%s)", mtar_strerror(r));
         free(stream_name);
         return -1;
     }
@@ -433,7 +451,7 @@ int sigmf_reader_open(sigmf_t *sigmf, char const *path)
     // Seek past header
     size_t sizeof_mtar_raw_header_t = 512; // sizeof(mtar_raw_header_t)
     int err = mtar_seek(&sigmf->mtar, sigmf->mtar.pos + sizeof_mtar_raw_header_t);
-    if (err) {
+    if (err != MTAR_ESUCCESS) {
         return err;
     }
 
@@ -458,7 +476,11 @@ int sigmf_writer_open(sigmf_t *sigmf, char const *path, int overwrite)
     }
 
     // Open archive for writing
-    mtar_open(&sigmf->mtar, path, "w");
+    int err = mtar_open(&sigmf->mtar, path, "w");
+    if (err != MTAR_ESUCCESS) {
+        print_logf(LOG_FATAL, "Output", "SigMF output file %s failed to open (%s), exiting", path, mtar_strerror(err));
+        exit(1);
+    }
 
     sigmf_write_meta(sigmf, &sigmf->mtar);
 
