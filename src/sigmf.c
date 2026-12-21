@@ -349,7 +349,14 @@ int sigmf_reader_open(sigmf_t *sigmf, char const *path)
 
     // Check all file names
     while ((mtar_read_header(&sigmf->mtar, &h)) != MTAR_ENULLRECORD) {
-        print_logf(LOG_DEBUG, "Input", "SigMF input cotains: %s (%u bytes)", h.name, h.size);
+        print_logf(LOG_DEBUG, "Input", "SigMF input contains: %s (%u bytes)", h.name, h.size);
+
+        // Skip maliciously sized files (bigger than 1G)
+        if (h.size > 0x3fffffff) {
+            print_logf(LOG_WARNING, "Input", "SigMF input file too big (%u bytes)", h.size);
+            mtar_next(&sigmf->mtar);
+            continue;
+        }
 
         // Skip all non-regular files
         if (h.type != MTAR_TREG) {
@@ -380,7 +387,7 @@ int sigmf_reader_open(sigmf_t *sigmf, char const *path)
                     WARN_STRDUP("add_dumper()");
                 }
                 // read meta
-                char *p = calloc(1, h.size + 1);
+                char *p = calloc(1, (size_t)h.size + 1);
                 if (!p) {
                     WARN_MALLOC("sigmf_reader_open()");
                     free(stream_name);
