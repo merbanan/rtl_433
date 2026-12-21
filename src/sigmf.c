@@ -316,8 +316,16 @@ static int sigmf_write_meta(sigmf_t *sigmf, mtar_t *tar)
             sigmf->first_frequency);
 
     size_t json_len = strlen(json);
-    mtar_write_file_header(tar, "foobar.sigmf-meta", json_len);
-    mtar_write_data(tar, json, json_len);
+    int r = mtar_write_file_header(tar, "foobar.sigmf-meta", json_len);
+    if (r != MTAR_ESUCCESS) {
+        print_log(LOG_CRITICAL, "Output", "SigMF output file failed to write meta data header, aborting");
+        return r;
+    }
+    r = mtar_write_data(tar, json, json_len);
+    if (r != MTAR_ESUCCESS) {
+        print_log(LOG_CRITICAL, "Output", "SigMF output file failed to write meta data file, aborting");
+        return r;
+    }
 
     return 0;
 }
@@ -485,20 +493,39 @@ int sigmf_writer_open(sigmf_t *sigmf, char const *path, int overwrite)
         exit(1);
     }
 
-    sigmf_write_meta(sigmf, &sigmf->mtar);
+    int r = sigmf_write_meta(sigmf, &sigmf->mtar);
+    if (r != MTAR_ESUCCESS) {
+        print_log(LOG_CRITICAL, "Output", "SigMF output file failed to write meta data, aborting");
+        return r;
+    }
 
-    mtar_write_file_header(&sigmf->mtar, "foobar.sigmf-data", sigmf->data_len);
+    r = mtar_write_file_header(&sigmf->mtar, "foobar.sigmf-data", sigmf->data_len);
+    if (r != MTAR_ESUCCESS) {
+        print_log(LOG_CRITICAL, "Output", "SigMF output file failed to write data header, aborting");
+        return r;
+    }
     //mtar_write_data(&sigmf->mtar, data, size);
 
-    sigmf->data_offset = ftell(sigmf->mtar.stream);
+    long f_pos = ftell(sigmf->mtar.stream);
+    if (f_pos < 0) {
+        print_log(LOG_CRITICAL, "Output", "SigMF output file failed to report size, skipping");
+        f_pos = sigmf->mtar.pos; // should be 512 * 3 = meta header + meta data + data header
+    }
+    sigmf->data_offset = f_pos;
 
     return 0;
-    }
+}
 
 int sigmf_writer_close(sigmf_t *sigmf)
 {
     char const padding[512] = {0};
     long f_pos = ftell(sigmf->mtar.stream);
+    if (f_pos < 0) {
+        print_logf(LOG_CRITICAL, "Output", "SigMF output file failed to report size, aborting");
+
+        // return mtar_close(&sigmf->mtar);
+        return fclose(sigmf->mtar.stream);
+    }
     long d_len = f_pos - sigmf->data_offset;
     /* Write padding if needed */
     if (f_pos % 512) {
@@ -521,6 +548,7 @@ int sigmf_writer_close(sigmf_t *sigmf)
             }
         }
     }
+
     // return mtar_close(&sigmf->mtar);
     return fclose(sigmf->mtar.stream);
 }
