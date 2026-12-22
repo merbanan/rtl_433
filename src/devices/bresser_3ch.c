@@ -76,7 +76,8 @@ static int bresser_3ch_decode(r_device *decoder, bitbuffer_t *bitbuffer)
 
     humidity = b[3];
 
-    if ((channel == 0) || (humidity > 100) || (temp_f < -20.0) || (temp_f > 160.0)) {
+    // Note that sensors might report humidity values up to ~110 rH
+    if ((channel == 0) || (humidity > 110) || (temp_f < -20.0) || (temp_f > 160.0)) {
         decoder_log(decoder, 1, __func__, "data error");
         return DECODE_FAIL_SANITY;
     }
