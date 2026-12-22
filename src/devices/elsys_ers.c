@@ -291,7 +291,7 @@ static r_device *elsys_ers_create(char const *args)
         }
         *value++ = '\0';
         int parsed;
-        if (!strcasecmp(token, "port")) {
+        if (!strcmp(token, "port") || !strcmp(token, "PORT")) {
             parsed = parse_port(value, &ctx->port) ? 1 : -1;
         }
         else {
