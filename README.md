@@ -431,7 +431,7 @@ See [CONTRIBUTING.md](./docs/CONTRIBUTING.md).
     [334]  RfxMeter, RFXPwr
     [335]  Martec MPLCD Ceiling Fan Remote
     [336]  NetAtmo temp/hum and wind sensors
-    [337]  Omni Multisensor
+    [337]  Custom Omni Multisensor
     [338]  Elster/Honeywell R2S/REXU power meter
     [339]  Florabest FB-TH-1 BBQ Thermometer
     [340]  Holman Industries iWeather WS5029 weather station (older PWM, OOK), BIOWIN 270208
