@@ -33,10 +33,11 @@ The datasheet gives 400 us nominal and a guaranteed range of 260 to 660 us
 over supply voltage and temperature (HCS300 datasheet, table 9-4).
 Real remotes are spread around the nominal, e.g. Profalux and Eveno roller
 shutter remotes on 868 MHz measure about 445 us. The slicer therefore uses
-the nominal widths and a midpoint threshold (no tolerance), which decodes
-a TE from about 320 to 600 us.
+the nominal widths and a wide tolerance, which decodes a TE from about 320
+to 490 us. The tolerance is needed to reject truncated pulses, as there is
+no checksum.
 
-rtl_433 -R 0 -X 'n=hcs200,m=OOK_PWM,s=400,l=800,r=9000,g=1500'
+rtl_433 -R 0 -X 'n=hcs200,m=OOK_PWM,s=400,l=800,r=9000,g=1500,t=199'
 */
 
 #include "decoder.h"
@@ -112,7 +113,7 @@ r_device const hcs200 = {
         .long_width  = 800,
         .gap_limit   = 1500,
         .reset_limit = 9000,
-        .tolerance   = 0,
+        .tolerance   = 199,
         .decode_fn   = &hcs200_callback,
         .fields      = output_fields,
 };
@@ -124,7 +125,7 @@ r_device const hcs200_fsk = {
         .long_width  = 800,
         .gap_limit   = 1500,
         .reset_limit = 9000,
-        .tolerance   = 0,
+        .tolerance   = 199,
         .decode_fn   = &hcs200_callback,
         .fields      = output_fields,
 };
