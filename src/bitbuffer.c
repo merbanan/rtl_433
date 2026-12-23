@@ -194,6 +194,9 @@ unsigned bitbuffer_extract_bytes(bitbuffer_t const *bitbuffer, unsigned row,
     if (len == 0) {
         return 0; // Nothing to do
     }
+    // Decoders rely on zero padding if the row is too short
+    memset(out, 0, (len + 7) / 8);
+
     if (row >= bitbuffer->num_rows) {
         // we could report a decoder error here
         return 0; // Given row is out of bounds

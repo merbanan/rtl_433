@@ -53,7 +53,8 @@ void bitbuffer_add_sync(bitbuffer_t *bits);
 
 /// Extract (potentially unaligned) bytes from the bit buffer.
 ///
-/// Len is in bits. Will not read past the bitbuffer bounds.
+/// Len is in bits. Will not read past the bitbuffer bounds,
+/// any remaining bits in @p out are set to zero.
 ///
 /// @param bitbuffer the buffer to read from
 /// @param row the row to extract bits from
