@@ -41,15 +41,12 @@ The sample is {82}a9383044b095527410a88 as received.
 */
 static int vion_c6500_decode(r_device *decoder, bitbuffer_t *bitbuffer)
 {
-    /* Find a row with exactly 82 bits */
-    int row = -1;
-    for (int i = 0; i < bitbuffer->num_rows; i++) {
-        if (bitbuffer->bits_per_row[i] == 82) {
-            row = i;
-            break;
-        }
+    /* Both copies need to match, up to the end of the checksum */
+    int row = bitbuffer_find_repeated_prefix(bitbuffer, 2, 77);
+    if (row < 0) {
+        return DECODE_ABORT_EARLY;
     }
-    if (row == -1) {
+    if (bitbuffer->bits_per_row[row] < 81 || bitbuffer->bits_per_row[row] > 82) {
         return DECODE_ABORT_LENGTH;
     }
 
