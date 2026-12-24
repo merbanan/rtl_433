@@ -218,6 +218,7 @@ unsigned bitbuffer_extract_bytes(bitbuffer_t const *bitbuffer, unsigned row,
     else {
         unsigned shift = 8 - (pos & 7);
         unsigned bytes = (len_avail + 7) >> 3;
+        unsigned last  = (pos + len_avail - 1) >> 3; // Last byte with requested bits
         uint8_t *p = out;
         uint16_t word;
         pos = pos >> 3; // Convert to bytes
@@ -226,7 +227,9 @@ unsigned bitbuffer_extract_bytes(bitbuffer_t const *bitbuffer, unsigned row,
 
         while (bytes--) {
             word <<= 8;
-            word |= bits[++pos];
+            if (++pos <= last) {
+                word |= bits[pos];
+            }
             *(p++) = word >> shift;
         }
     }
