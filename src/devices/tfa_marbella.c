@@ -44,7 +44,6 @@ L - lsfr, byte reflected reverse galois with 0x31 key and generator
 
 static int tfa_marbella_callback(r_device *decoder, bitbuffer_t *bitbuffer)
 {
-    unsigned bitpos = 0;
     uint8_t msg[11];
 
     uint8_t const preamble_pattern[] = {0xaa, 0x2d, 0xd4};
@@ -52,8 +51,9 @@ static int tfa_marbella_callback(r_device *decoder, bitbuffer_t *bitbuffer)
     unsigned start_pos = bitbuffer_search(bitbuffer, 0, 0,
             preamble_pattern, sizeof (preamble_pattern) * 8);
 
-    if (bitpos == bitbuffer->bits_per_row[0])
-        return DECODE_FAIL_SANITY;
+    if (start_pos + sizeof(msg) * 8 > bitbuffer->bits_per_row[0]) {
+        return DECODE_ABORT_LENGTH;
+    }
 
     bitbuffer_extract_bytes(bitbuffer, 0, start_pos, msg, sizeof(msg) * 8);
 
