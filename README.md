@@ -387,7 +387,7 @@ See [CONTRIBUTING.md](./docs/CONTRIBUTING.md).
     [290]  Orion Endpoint from Badger Meter, GIF2020OCECNA, water meter, hopping from 904.4 Mhz to 924.6Mhz (-s 1600k)
     [291]  Geevon TX19-1 outdoor sensor
     [292]  WallarGe CLTX001 Outdoor Temperature Sensor
-    [293]  Sainlogic SA8, Gevanti SA8 Weather Station
+    [293]  Sainlogic SA8/SA9, Gevanti SA8 Weather Station (OOK)
     [294]  ThermoPro TempSpike XR TP862b / TP863b Wireless Dual-Probe Meat Thermometer
     [295]  Airpuxem TPMS TYH11_EU6_ZQ
     [296]  Apator Metra E-ITN 30 heat cost allocator
@@ -431,7 +431,7 @@ See [CONTRIBUTING.md](./docs/CONTRIBUTING.md).
     [334]  RfxMeter, RFXPwr
     [335]  Martec MPLCD Ceiling Fan Remote
     [336]  NetAtmo temp/hum and wind sensors
-    [337]  Omni Multisensor
+    [337]  Custom Omni Multisensor
     [338]  Elster/Honeywell R2S/REXU power meter
     [339]  Florabest FB-TH-1 BBQ Thermometer
     [340]  Holman Industries iWeather WS5029 weather station (older PWM, OOK), BIOWIN 270208
@@ -496,6 +496,7 @@ See [CONTRIBUTING.md](./docs/CONTRIBUTING.md).
     [399]  Baylan water meter with UM-1 RF module (-f 868M -s 1M)
     [400]  Forever Young RTH11 temperature and humidity sensor
     [401]  Malibu Boats Surf Band remote
+    [402]  Sainlogic SA6 (FSK)
 
 * Disabled by default, use -R n or a conf file to enable
 
