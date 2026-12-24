@@ -606,6 +606,18 @@ mappings = {
         }
     },
 
+    "distance_mm": {
+        "device_type": "sensor",
+        "object_suffix": "D",
+        "config": {
+            "device_class": "distance",
+            "name": "Distance",
+            "unit_of_measurement": "mm",
+            "value_template": "{{ value|int }}",
+            "state_class": "measurement"
+        }
+    },
+
     "depth_cm": {
         "device_type": "sensor",
         "object_suffix": "D",
