@@ -502,6 +502,7 @@ See [CONTRIBUTING.md](./docs/CONTRIBUTING.md).
     [405]  Schrader FSK TPMS (Hyundai)
     [406]  First Alert / BRK OneLink Smoke/CO Detector
     [407]  Generic solar TPMS, external valve-cap sensors
+    [408]  ThermoMaven WTP Meat Thermometer Probe
 
 * Disabled by default, use -R n or a conf file to enable
 
