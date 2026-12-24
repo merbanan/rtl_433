@@ -500,6 +500,7 @@ See [CONTRIBUTING.md](./docs/CONTRIBUTING.md).
     [403]  Baldr HCS706 Pool Thermometer sensor
     [404]  Ecowitt LDS01 laser distance sensor
     [405]  Schrader FSK TPMS (Hyundai)
+    [406]  First Alert / BRK OneLink Smoke/CO Detector
 
 * Disabled by default, use -R n or a conf file to enable
 

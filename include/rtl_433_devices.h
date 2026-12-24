@@ -413,6 +413,7 @@
     DECL(baldr_hcs706) \
     DECL(ecowitt_lds01) \
     DECL(tpms_schrader_fsk) \
+    DECL(firstalert_onelink) \
     /* Add new decoders here. */
 
 #define DECL(name) extern r_device const name;
