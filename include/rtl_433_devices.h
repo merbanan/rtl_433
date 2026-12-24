@@ -421,6 +421,7 @@
     DECL(auriol_4ld6654) \
     DECL(nexus_ts808x) \
     DECL(hormann_bisecur) \
+    DECL(marantec) \
     /* Add new decoders here. */
 
 #define DECL(name) extern r_device const name;

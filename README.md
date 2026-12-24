@@ -508,6 +508,7 @@ See [CONTRIBUTING.md](./docs/CONTRIBUTING.md).
     [411]* Auriol 4-LD6654 temperature/humidity/rain sensor
     [412]  TS-808x, Brifit, Oria, VOCOO 6202 temperature/humidity sensor
     [413]  Hormann BiSecur garage door remotes
+    [414]  Marantec garage door remote
 
 * Disabled by default, use -R n or a conf file to enable
 
