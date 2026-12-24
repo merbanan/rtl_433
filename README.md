@@ -504,6 +504,7 @@ See [CONTRIBUTING.md](./docs/CONTRIBUTING.md).
     [407]  Generic solar TPMS, external valve-cap sensors
     [408]  ThermoMaven WTP Meat Thermometer Probe
     [409]  Davis Instruments Vantage Pro2 / Vue ISS
+    [410]  Davis Vantage Pro 1 ISS weather station (-f 916.45M)
 
 * Disabled by default, use -R n or a conf file to enable
 

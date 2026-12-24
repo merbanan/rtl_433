@@ -417,6 +417,7 @@
     DECL(tpms_valvecap_solar) \
     DECL(thermomaven_wtp) \
     DECL(davis_vantage) \
+    DECL(davis_vp1) \
     /* Add new decoders here. */
 
 #define DECL(name) extern r_device const name;
