@@ -174,15 +174,9 @@ static int lacrosse_tx22uit_decode(r_device *decoder, bitbuffer_t *bitbuffer)
         switch (qtype) {
         case 0:
             raw_temp = decode_3bcd(p);
-            if (raw_temp < 0) {
-                return DECODE_FAIL_SANITY;
-            }
             break;
         case 1:
             humidity = decode_3bcd(p);
-            if (humidity < 0) {
-                return DECODE_FAIL_SANITY;
-            }
             break;
         case 2:
             rain_mm = 0.5180f * decode_3nybble(p);
