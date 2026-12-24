@@ -721,6 +721,18 @@ mappings = {
         }
     },
 
+    "solar_radiation_W_m2": {
+        "device_type": "sensor",
+        "object_suffix": "solar_radiation",
+        "config": {
+            "device_class": "irradiance",
+            "name": "Solar Radiation",
+            "unit_of_measurement": "W/m²",
+            "value_template": "{{ value|int }}",
+            "state_class": "measurement"
+        }
+    },
+
     "storm_dist_km": {
         "device_type": "sensor",
         "object_suffix": "stdist",
