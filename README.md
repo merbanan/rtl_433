@@ -501,6 +501,7 @@ See [CONTRIBUTING.md](./docs/CONTRIBUTING.md).
     [404]  Ecowitt LDS01 laser distance sensor
     [405]  Schrader FSK TPMS (Hyundai)
     [406]  First Alert / BRK OneLink Smoke/CO Detector
+    [407]  Generic solar TPMS, external valve-cap sensors
 
 * Disabled by default, use -R n or a conf file to enable
 

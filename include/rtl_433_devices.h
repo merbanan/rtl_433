@@ -414,6 +414,7 @@
     DECL(ecowitt_lds01) \
     DECL(tpms_schrader_fsk) \
     DECL(firstalert_onelink) \
+    DECL(tpms_valvecap_solar) \
     /* Add new decoders here. */
 
 #define DECL(name) extern r_device const name;
