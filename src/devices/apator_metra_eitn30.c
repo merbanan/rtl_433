@@ -173,7 +173,7 @@ static int apator_metra_eitn30_decode(r_device *decoder, bitbuffer_t *bitbuffer)
 
     decoder_log_bitrow(decoder, 1, __func__, p, 8 * (len), "MSG Decoded");
 
-    uint32_t id      = (p[3] << 24 | p[2] << 16 | p[1] << 8 | p[0]) ^ 0x38000000;
+    uint32_t id      = (p[3] << 24 | p[2] << 16 | p[1] << 8 | p[0]) & 0x01ffffff;
 
     uint16_t current = p[11] << 8 | p[10];
     uint16_t last_yr = p[5]  << 8 | p[4];
