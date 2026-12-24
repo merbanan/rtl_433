@@ -160,8 +160,14 @@ static void R_API_CALLCONV data_output_log_reopen(data_output_t *output)
 
 static void R_API_CALLCONV data_output_log_free(data_output_t *output)
 {
+    data_output_log_t *log = (data_output_log_t *)output;
+
     if (!output) {
         return;
+    }
+
+    if (log->file && log->file != stdout && log->file != stderr) {
+        fclose(log->file);
     }
 
     free(output);

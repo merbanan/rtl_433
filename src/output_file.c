@@ -147,8 +147,14 @@ static void R_API_CALLCONV data_output_json_reopen(data_output_t *output)
 
 static void R_API_CALLCONV data_output_json_free(data_output_t *output)
 {
+    data_output_json_t *json = (data_output_json_t *)output;
+
     if (!output) {
         return;
+    }
+
+    if (json->file && json->file != stdout && json->file != stderr) {
+        fclose(json->file);
     }
 
     free(output);
@@ -452,6 +458,10 @@ static void R_API_CALLCONV data_output_kv_free(data_output_t *output)
         term_free(kv->term);
     }
 
+    if (kv->file && kv->file != stdout && kv->file != stderr) {
+        fclose(kv->file);
+    }
+
     free(output);
 }
 struct data_output *data_output_kv_create(int log_level, char const *path)
@@ -698,6 +708,10 @@ static void R_API_CALLCONV data_output_csv_free(data_output_t *output)
 
     if (!output) {
         return;
+    }
+
+    if (csv->file && csv->file != stdout && csv->file != stderr) {
+        fclose(csv->file);
     }
 
     free((void *)csv->fields);

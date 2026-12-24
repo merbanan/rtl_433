@@ -60,8 +60,14 @@ static void R_API_CALLCONV data_output_trigger_reopen(data_output_t *output)
 
 static void R_API_CALLCONV data_output_trigger_free(data_output_t *output)
 {
+    data_output_trigger_t *trigger = (data_output_trigger_t *)output;
+
     if (!output) {
         return;
+    }
+
+    if (trigger->file && trigger->file != stdout && trigger->file != stderr) {
+        fclose(trigger->file);
     }
 
     free(output);
