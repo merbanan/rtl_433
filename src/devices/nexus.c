@@ -205,6 +205,91 @@ static int nexus_sauna_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     return 1;
 }
 
+/**
+TS-808x family and VOCOO 6202 sensors.
+
+See also discussion #3431 about the TS-8082.
+
+- TS-8081 (1 channel) and TS-8082 (2 channels) refrigerator/freezer
+  thermometers, 36 bits, sent 3 times.
+  Also sold as Brifit (ASIN B0FMXX5LLG) and Oria (ASIN B0FGPXYNW1).
+- VOCOO 6202 thermometer/hygrometer, 40 bits, sent 9 times every 57 seconds.
+- TS-8083 (3 channels) has humidity, the message format is unconfirmed.
+
+Same modulation and layout as the Nexus sensors, but with another constant
+nibble, and one more at the end of the 40 bit message:
+
+    [id0] [id1] [flags] [temp0] [temp1] [temp2] [const] [humi0] [humi1] ([const2])
+
+- flags are 4 bits B T C C, same as Nexus, the test bit is unconfirmed
+- temp is 12 bit signed scaled by 10
+- const is always 0101 (0x5)
+- humidity is 8 bits, always 0 in the 36 bit message
+- const2 is always 1010 (0xA)
+
+Examples:
+
+- {36}da8f45500 is a TS-8082, id 218, battery OK, channel 1, -18.7 C
+- {40}1e80ce53ea is a VOCOO 6202, id 30, battery OK, channel 1, 20.6 C, 62 %
+
+There is no checksum, the constant nibbles, the length and 3 identical rows are required.
+*/
+static int nexus_ts808x_decode(r_device *decoder, bitbuffer_t *bitbuffer)
+{
+    int r = bitbuffer_find_repeated_row(bitbuffer, 3, 36);
+    if (r < 0) {
+        return DECODE_ABORT_EARLY;
+    }
+
+    uint8_t *b = bitbuffer->bb[r];
+
+    int is_th = bitbuffer->bits_per_row[r] == 40;
+    if (!is_th && bitbuffer->bits_per_row[r] != 36) {
+        return DECODE_ABORT_LENGTH;
+    }
+
+    if ((b[3] & 0xf0) != 0x50) {
+        return DECODE_ABORT_EARLY; // const not 0101
+    }
+
+    if (is_th && (b[4] & 0x0f) != 0x0a) {
+        return DECODE_ABORT_EARLY; // const2 not 1010
+    }
+
+    if ((b[1] & 0x30) == 0x30) {
+        return DECODE_ABORT_EARLY; // channel not 1-3
+    }
+
+    int humidity = ((b[3] & 0x0f) << 4) | (b[4] >> 4);
+    if (humidity > (is_th ? 100 : 0)) {
+        decoder_logf(decoder, 2, __func__, "implausible humidity: %d %%", humidity);
+        return DECODE_FAIL_SANITY;
+    }
+
+    int id       = b[0];
+    int battery  = b[1] & 0x80;
+    int testmode = b[1] & 0x40;
+    int channel  = ((b[1] & 0x30) >> 4) + 1;
+    int temp_raw = (int16_t)((b[1] << 12) | (b[2] << 4)); // sign-extend
+    float temp_c = (temp_raw >> 4) * 0.1f;
+
+    /* clang-format off */
+    data_t *data = data_make(
+            "model",         "",            DATA_COND,   is_th, DATA_STRING, "Vocoo-6202",
+            "model",         "",            DATA_COND,   !is_th, DATA_STRING, "TS-808x",
+            "id",            "House Code",  DATA_INT,    id,
+            "channel",       "Channel",     DATA_INT,    channel,
+            "battery_ok",    "Battery",     DATA_INT,    !!battery,
+            "temperature_C", "Temperature", DATA_FORMAT, "%.1f C", DATA_DOUBLE, temp_c,
+            "humidity",      "Humidity",    DATA_COND,   is_th, DATA_FORMAT, "%u %%", DATA_INT, humidity,
+            "test",          "Test?",       DATA_COND,   testmode, DATA_INT,    !!testmode,
+            NULL);
+    /* clang-format on */
+
+    decoder_output_data(decoder, data);
+    return 1;
+}
+
 static char const *const output_fields[] = {
         "model",
         "id",
@@ -248,4 +333,15 @@ r_device const nexus_sauna = {
         .decode_fn   = &nexus_sauna_decode,
         .priority    = 10, // Eliminate false positives by letting Rubicson-Temperature go earlier
         .fields      = sauna_output_fields,
+};
+
+r_device const nexus_ts808x = {
+        .name        = "TS-808x, Brifit, Oria, VOCOO 6202 temperature/humidity sensor",
+        .modulation  = OOK_PULSE_PPM,
+        .short_width = 1000,
+        .long_width  = 2000,
+        .gap_limit   = 3000,
+        .reset_limit = 5000,
+        .decode_fn   = &nexus_ts808x_decode,
+        .fields      = output_fields,
 };
