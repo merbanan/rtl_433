@@ -499,6 +499,7 @@ See [CONTRIBUTING.md](./docs/CONTRIBUTING.md).
     [402]  Vion C6500 wind sensor
     [403]  Baldr HCS706 Pool Thermometer sensor
     [404]  Ecowitt LDS01 laser distance sensor
+    [405]  Schrader FSK TPMS (Hyundai)
 
 * Disabled by default, use -R n or a conf file to enable
 
