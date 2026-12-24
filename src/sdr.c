@@ -1210,6 +1210,9 @@ int sdr_get_sample_size(sdr_dev_t *dev)
     if (!dev)
         return 0;
 
+    if (dev->sample_size == sizeof(float) * 2) {
+        return sizeof(int16_t) * 2; // CF32 is converted to CS16
+    }
     return dev->sample_size;
 }
 
