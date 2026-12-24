@@ -507,6 +507,7 @@ See [CONTRIBUTING.md](./docs/CONTRIBUTING.md).
     [410]  Davis Vantage Pro 1 ISS weather station (-f 916.45M)
     [411]* Auriol 4-LD6654 temperature/humidity/rain sensor
     [412]  TS-808x, Brifit, Oria, VOCOO 6202 temperature/humidity sensor
+    [413]  Hormann BiSecur garage door remotes
 
 * Disabled by default, use -R n or a conf file to enable
 
