@@ -38,6 +38,8 @@ Flex decoder:
     Sample   ee c2 5e db 8e 00 3d 15 84 ca 5f f8 78 fc 30 85 ef bd 53 f5
     Sample   ee c2 5e db 8e 00 3d 15 84 ca 1f fc 78 fc 30 64 8c bd 91 bc
 
+    The last bit of the first sample was received wrong, it should end with ed (unwhitened eb 35).
+
     UnWhiten 11 23 43 41 63 85 0e 31 6e b0 0d 0f 08 6e 67 cb a3 c0 eb 34
     UnWhiten 11 23 43 41 63 85 0e 31 6e b0 0d 0d 08 6e 67 00 d6 c0 d8 8f
     UnWhiten 11 23 43 41 63 85 0e 31 6e b0 8d 0b 08 6e 67 cf bf c0 a4 15
