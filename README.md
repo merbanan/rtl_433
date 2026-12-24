@@ -497,6 +497,7 @@ See [CONTRIBUTING.md](./docs/CONTRIBUTING.md).
     [400]  Forever Young RTH11 temperature and humidity sensor
     [401]  Malibu Boats Surf Band remote
     [402]  Vion C6500 wind sensor
+    [403]  Baldr HCS706 Pool Thermometer sensor
 
 * Disabled by default, use -R n or a conf file to enable
 
