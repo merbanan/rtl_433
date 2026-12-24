@@ -76,8 +76,19 @@ Quartet types:
 - 0: temperature, 3 nibbles BCD coded tenths of C plus 400 (e.g. 0x628 -> 22.8 C)
 - 1: humidity, 3 nibbles BCD coded percent (e.g. 0x033 -> 33 %RH)
 - 2: rain, 3 nibbles counter of contact closures (scale factor 0.518 mm)
-- 3: wind, first nibble direction (x 22.5 for degrees), next two nibbles speed in 0.1 km/h
-- 4: wind gust, 3 nibbles speed in 0.1 km/h
+- 3: wind, first nibble direction (x 22.5 for degrees), next two nibbles speed in 0.1 m/s
+- 4: wind gust, 3 nibbles speed in 0.1 m/s
+
+Flags:
+- 0xc0: part of the sensor ID
+- 0x20: acquisition phase
+- 0x10: error, e.g. no wind sensor
+- 0x08: low battery (from lacrosse_tx31u.c, not verified)
+- 0x07: number of quartets
+
+Without a wind sensor the error flag is set, wind speed is 0xfe and wind gust is 0x1fe.
+
+See also http://www.g-romahn.de/ws1600/Datepakete_raw.txt
 
 Test messages (Caz Yokoyama, acquisition phase):
 
@@ -116,8 +127,8 @@ static int lacrosse_tx22uit_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     uint8_t b[64], *p;
     uint32_t id;
     int flags, offset, size;
-    int raw_temp = -1, humidity = -1, raw_speed = -1, direction = -1;
-    float temp_c, rain_mm = -1.0f, speed_kmh, wind_gust_kmh = -1.0f;
+    int raw_temp = -1, humidity = -1, raw_speed = -1, raw_gust = -1, direction = -1;
+    float temp_c, rain_mm = -1.0f, speed_kmh, wind_gust_kmh;
 
     offset = bitbuffer_search(bitbuffer, 0, 0,
             preamble_pattern, sizeof(preamble_pattern) * 8);
@@ -186,13 +197,25 @@ static int lacrosse_tx22uit_decode(r_device *decoder, bitbuffer_t *bitbuffer)
             raw_speed = *(p + 1);
             break;
         case 4:
-            wind_gust_kmh = decode_3nybble(p) * 0.1f;
+            raw_gust = decode_3nybble(p);
             break;
         }
     }
 
-    temp_c = (raw_temp - 400) * 0.1f;
-    speed_kmh = raw_speed * 0.1f;
+    // The error flag might have other causes, only omit the no sensor values
+    if (flags & 0x10) {
+        if (raw_speed == 0xfe) {
+            raw_speed = -1;
+            direction = -1;
+        }
+        if (raw_gust == 0x1fe) {
+            raw_gust = -1;
+        }
+    }
+
+    temp_c        = (raw_temp - 400) * 0.1f;
+    speed_kmh     = raw_speed * 0.36f; // 0.1 m/s to km/h
+    wind_gust_kmh = raw_gust * 0.36f;
 
     int valid_temp = -40.0f < temp_c && temp_c <= 70.0f;
     int valid_hum  = 0 < humidity && humidity <= 100;
