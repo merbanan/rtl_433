@@ -29,6 +29,7 @@ Recovered frame (MSB first):
   a Smoke Bridge paired to the detector.
 - E: event flags, observed values: 00 inactive, 10 low battery, 20 button-test
   or silence, 40 carbon monoxide, 80 smoke.
+  Only one flag at a time was seen, also with smoke, CO and a low battery together.
 - L: configured location: 00 No Location, 0e Basement, 0f Child's Bedroom,
   10 Dining Room, 11 Family Room, 12 Guest Bedroom, 13 Hallway, 14 Kitchen,
   15 Living Room, 16 Master Bedroom, 17 Office, 18 Utility Room.
