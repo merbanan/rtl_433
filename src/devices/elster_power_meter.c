@@ -76,7 +76,8 @@ Type-2 is a completely different physical framing from type-1 above: not
 Manchester coded, whitened with a repeating 0xaa (not 0x55), a 16 bit
 length field (not 8 bit), and a data rate 4x faster than type-1's ~28us
 chips -- confirmed against real captures at 7 us/bit. Both types otherwise
-share the same CRC-16/X-25 algorithm and a similar address layout:
+share the same CRC-16/X-25 algorithm and a similar address layout. The sync
+word is f00ff0f0 f00ff00f f0f00ff0 0f0f0ff0, followed by:
 
     LEN:16h ?:8h SRC:32h DST:32h ?:8h DATA:8h* CHK:16h
 
@@ -290,37 +291,31 @@ static int elster_power_meter2_decode(r_device *decoder, bitbuffer_t *bitbuffer)
         return DECODE_ABORT_LENGTH;
     }
 
-    uint8_t const *row = bitbuffer->bb[0];
-    uint8_t buf[ELSTER2_MAX_LEN + 2];
-    int found_pos = -1;
-    int len       = 0;
+    // Second half of the sync word, the last 32 bits also occur in the preamble
+    uint8_t const sync[] = {0xf0, 0xf0, 0x0f, 0xf0, 0x0f, 0x0f, 0x0f, 0xf0};
 
-    for (int pos = 0; pos + (ELSTER2_MIN_LEN + 2) * 8 <= row_bits; ++pos) {
-        int len_hi = bitrow_get_byte(row, pos) ^ 0xaa;
-        int len_lo = bitrow_get_byte(row, pos + 8) ^ 0xaa;
-        int cand_len = (len_hi << 8) | len_lo;
-        if (cand_len < ELSTER2_MIN_LEN || cand_len > ELSTER2_MAX_LEN) {
-            continue;
-        }
-        if (pos + (cand_len + 2) * 8 > row_bits) {
-            continue;
-        }
-
-        for (int i = 0; i < cand_len + 2; ++i) {
-            buf[i] = bitrow_get_byte(row, pos + i * 8) ^ 0xaa;
-        }
-
-        // CRC covers the 16 bit LEN value itself (bytes[0:len]), not len+2
-        uint16_t chk      = crc16lsb(buf, cand_len, 0x8408, 0xffff) ^ 0xffff;
-        uint16_t chk_recv = buf[cand_len] | (buf[cand_len + 1] << 8);
-        if (chk == chk_recv) {
-            found_pos = pos;
-            len       = cand_len;
-            break;
-        }
+    unsigned pos = bitbuffer_search(bitbuffer, 0, 0, sync, sizeof(sync) * 8) + sizeof(sync) * 8;
+    if (pos + (ELSTER2_MIN_LEN + 2) * 8 > (unsigned)row_bits) {
+        return DECODE_ABORT_EARLY;
     }
 
-    if (found_pos < 0) {
+    uint8_t buf[ELSTER2_MAX_LEN + 2] = {0};
+    bitbuffer_extract_bytes(bitbuffer, 0, pos, buf, 16);
+
+    int len = ((buf[0] << 8) | buf[1]) ^ 0xaaaa;
+    if (len < ELSTER2_MIN_LEN || len > ELSTER2_MAX_LEN || pos + (len + 2) * 8 > (unsigned)row_bits) {
+        return DECODE_ABORT_LENGTH;
+    }
+
+    bitbuffer_extract_bytes(bitbuffer, 0, pos, buf, (len + 2) * 8);
+    for (int i = 0; i < len + 2; ++i) {
+        buf[i] ^= 0xaa;
+    }
+
+    // CRC covers the 16 bit LEN value itself (bytes[0:len]), not len+2
+    uint16_t chk      = crc16lsb(buf, len, 0x8408, 0xffff) ^ 0xffff;
+    uint16_t chk_recv = buf[len] | (buf[len + 1] << 8);
+    if (chk != chk_recv) {
         decoder_log(decoder, 2, __func__, "CRC fail");
         return DECODE_FAIL_MIC;
     }
