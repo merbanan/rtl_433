@@ -94,6 +94,11 @@ static int tpms_trw_decode(r_device *decoder, bitbuffer_t *bitbuffer, int type)
         return DECODE_FAIL_MIC;
     }
 
+    // An all-zero message passes the CRC
+    if (!b[1] && !b[2] && !b[3] && !b[4]) {
+        return DECODE_FAIL_SANITY;
+    }
+
     decoder_log_bitrow(decoder, 2, __func__, b, 88, "MSG");
 
     int mode               = b[0];
