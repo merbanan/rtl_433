@@ -38,6 +38,10 @@ Message layout type 1 (0x15 bytes of length), 4-bit nibble:
 - ?  xb: unknown
 - C 16b: CRC-16 with poly=0x8005 and init=0xFFFF over data after sync
 
+Newer meters send a longer type 1 message (0x19 bytes of length), which has the
+volume in litres at the end of the previous month as a 32 bit little-endian value
+at byte offset 22. It matches the volume minus the current month of type 2.
+
 Message type 2 uses the same length, type, meter ID and checksum fields.
 The payload is seven little-endian uint16 values in litres at byte offsets
 6, 8, 10, 12, 14, 16 and 18 (offset 0 is the length byte). These are monthly
@@ -140,6 +144,9 @@ static int flowis_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     }
     int volume = b[13] << 16 | b[12] << 8 | b[11];
 
+    int has_last_month = len >= 25;
+    uint32_t last_month = (uint32_t)b[25] << 24 | b[24] << 16 | b[23] << 8 | b[22];
+
     int fts_year = b[10] >> 2;
     int fts_mth  = ((b[9]>>6) | (b[10]&3)<<2);
     int fts_day  = (b[9]&0x3E) >> 1;
@@ -155,6 +162,7 @@ static int flowis_decode(r_device *decoder, bitbuffer_t *bitbuffer)
             "id",           "Meter id",     DATA_INT,    id,
             "msg_type",     "Message Type", DATA_INT,    type,
             "volume_m3",    "Volume",       DATA_FORMAT, "%.3f m3", DATA_DOUBLE, volume/1000.0,
+            "volume_last_month_m3", "Volume last month", DATA_COND, has_last_month, DATA_FORMAT, "%.3f m3", DATA_DOUBLE, last_month / 1000.0,
             "device_time",  "Device time",  DATA_STRING, fts_str,
             "alarm",        "Alarm",        DATA_INT,    b[15],
             "backflow",     "Backflow",     DATA_INT,    b[14],
@@ -171,6 +179,7 @@ static char const *const output_fields[] = {
         "id",
         "msg_type",
         "volume_m3",
+        "volume_last_month_m3",
         "device_time",
         "alarm",
         "backflow",
