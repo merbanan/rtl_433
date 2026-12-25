@@ -82,6 +82,11 @@ static int revolt_nc5462_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     int pf        = b[8];
     int energy    = b[10] | b[9] << 8;
 
+    // The meter is powered by the mains it measures, reduces false positives
+    if (voltage == 0 || frequency == 0) {
+        return DECODE_FAIL_SANITY;
+    }
+
     /* clang-format off */
     data_t *data = data_make(
             "model",            "",             DATA_STRING, "Revolt-NC5462",
