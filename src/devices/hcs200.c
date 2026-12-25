@@ -22,6 +22,20 @@ Microchip HCS200/HCS300 KeeLoq Code Hopping Encoder based remotes.
 Note that the button bits are (MSB/first sent to LSB) S3, S0, S1, S2.
 Hardware buttons might map to combinations of these bits.
 
+Some remotes send the hopping code unencrypted, B is the button bits (S2, S1, S0, S3):
+
+- HCS101: CCCC B 000, with a 16 bit counter
+- AN-Motors: CC CC B 404, with an 8 bit counter sent twice
+
+Some send a fixed hopping code in programming mode (all button bits set):
+
+- Aprimatic: 1A2B3C4D
+- DEA Mio: 00000000
+
+These are reported as subtype. An encrypted hopping code looks like HCS101 with a chance of
+1 in 65536 and then gives a wrong subtype and counter. Each message is a package of its own,
+so this can't be checked on a repeat.
+
 - Datasheet HCS200: http://ww1.microchip.com/downloads/en/devicedoc/40138c.pdf
 - Datasheet HCS300: http://ww1.microchip.com/downloads/en/devicedoc/21137g.pdf
 
@@ -74,6 +88,22 @@ static int hcs200_callback(r_device *decoder, bitbuffer_t *bitbuffer)
     int battery_low    = (b[8] & 0x80) == 0x80;
     int repeat         = (b[8] & 0x40) == 0x40;
 
+    // Unencrypted or fixed hopping codes
+    int plain           = ((encrypted >> 12) & 0xf) == (uint32_t)reverse8(btn) >> 4;
+    int counter         = -1;
+    char const *subtype = "";
+    if (learn && encrypted == 0x1a2b3c4d) {
+        subtype = "Aprimatic";
+    } else if (learn && encrypted == 0) {
+        subtype = "DEA-Mio";
+    } else if (plain && (encrypted & 0xfff) == 0) {
+        subtype = "HCS101";
+        counter = encrypted >> 16;
+    } else if (plain && (encrypted & 0xfff) == 0x404 && b[2] == b[3]) {
+        subtype = "AN-Motors";
+        counter = encrypted >> 24;
+    }
+
     char encrypted_str[9];
     snprintf(encrypted_str, sizeof(encrypted_str), "%08X", encrypted);
     char serial_str[9];
@@ -88,6 +118,8 @@ static int hcs200_callback(r_device *decoder, bitbuffer_t *bitbuffer)
             "learn",            "Learn mode",   DATA_INT,       learn,
             "repeat",           "Repeat",       DATA_INT,       repeat,
             "encrypted",        "",             DATA_STRING,    encrypted_str,
+            "subtype",          "Type",         DATA_COND, *subtype,     DATA_STRING, subtype,
+            "counter",          "Counter",      DATA_COND, counter >= 0, DATA_INT,    counter,
             NULL);
     /* clang-format on */
 
@@ -103,6 +135,8 @@ static char const *const output_fields[] = {
         "learn",
         "repeat",
         "encrypted",
+        "subtype",
+        "counter",
         NULL,
 };
 
