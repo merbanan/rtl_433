@@ -2,6 +2,7 @@
     CED7000 Shot Timer
 
     Copyright (C) 2023 Pierros Papadeas <pierros@papadeas.gr>
+    Modifications / additions (C) 2026 Martin Kellnberger
 
     This program is free software; you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -9,83 +10,77 @@
     (at your option) any later version.
 */
 
+#include "decoder.h"
+
 /**
 CED7000 Shot Timer, also CED8000.
 
-FSK_PCM with 1300 us short, 1300 us long, and 3500 us gap.
-Sync is a 0xaa4d5e, then payload.
+FSK_PCM with 1263 us short, 1263 us long, and 3500 us gap.
+Sync is a 0xaa4d5e, then the inverted Manchester coded payload.
 The data is repeated 3 times.
 
 Data layout:
 
-    II II CC FF FF FS SS SS UU UU U
+    II II CC FF FF FS SS SS XX YY E
 
 - I: RFID, 16 bit LSB, reversed in order, decimal representation per 4 bits, 4 digits
 - C: shot counter, 8 bit LSB, reversed in order, decimal representation per 4 bits, 2 digits
 - F: final time, 20 bit LSB, reversed in order, decimal representation per 4 bits, 5 digits with 2 decimal points assumed
 - S: split time, 20 bit LSB, reversed in order, decimal representation per 4 bits, 5 digits with 2 decimal points assumed
-- U: unknown 20 bits, possible checksum and ending sync word
+- X: XOR over the final time and the upper 3 split time digits
+- Y: XOR over the ID, the shot counter and the lower 2 split time digits
+- E: end nibble, always 0xf
 
 */
-
-#include "decoder.h"
-
-#define NUM_BITS_PREAMBLE (32)
-#define NUM_BITS_DATA (169)
-#define NUM_BITS_TOTAL (201)
-
 static int ced7000_decode(r_device *decoder, bitbuffer_t *bitbuffer)
 {
-    bitbuffer_t decoded = { 0 };
-    int ret = 0;
-    int bitpos = 0;
-    uint8_t *b;
+    uint8_t const sync_pattern[] = {0xaa, 0x4d, 0x5e};
 
-    /* Find row repeated at least twice */
-    int row = bitbuffer_find_repeated_row(bitbuffer, 2, 6*16+3*8);
-    if (row < 0) {
-        return DECODE_ABORT_EARLY;
+    int ret       = DECODE_ABORT_EARLY;
+    uint8_t *b    = NULL;
+    bitbuffer_t decoded;
+
+    // Fast shots cut off the transmission and repeats can end up in one row, so try every sync until a packet is valid
+    for (int row = 0; row < bitbuffer->num_rows && !b; ++row) {
+        unsigned bitpos = 0;
+        while ((bitpos = bitbuffer_search(bitbuffer, row, bitpos, sync_pattern, 24) + 24) + 168 <= bitbuffer->bits_per_row[row]) {
+            bitbuffer_clear(&decoded);
+            bitbuffer_manchester_decode(bitbuffer, row, bitpos, &decoded, 84);
+            if (decoded.bits_per_row[0] != 84) {
+                ret = DECODE_FAIL_SANITY;
+                continue;
+            }
+            bitbuffer_invert(&decoded);
+            reflect_nibbles(decoded.bb[0], 11);
+
+            uint8_t *d   = decoded.bb[0];
+            uint8_t chk1 = d[3] ^ d[4] ^ (d[5] & 0xf0) ^ (d[6] << 4) ^ (d[7] << 4) ^ (d[7] >> 4);
+            uint8_t chk2 = d[0] ^ d[1] ^ d[2] ^ (d[5] << 4) ^ (d[6] >> 4);
+            if (chk1 != d[8] || chk2 != d[9] || d[10] != 0xf0) {
+                ret = DECODE_FAIL_MIC;
+                continue;
+            }
+            b = d;
+            break;
+        }
+    }
+    if (!b) {
+        return ret;
     }
 
-    /* Search for 24 bit sync pattern */
-    uint8_t const sync_pattern[3] = {0xaa, 0x4d, 0x5e};
-    bitpos = bitbuffer_search(bitbuffer, row, bitpos, sync_pattern, 24) + 24;
-
-    if (bitpos >= bitbuffer->bits_per_row[row]) {
-        return DECODE_ABORT_EARLY;
-    }
-
-    bitbuffer_invert(bitbuffer);
-
-    /* Check and decode the Manchester bits */
-    ret = bitbuffer_manchester_decode(bitbuffer, row, bitpos, &decoded, NUM_BITS_DATA);
-    if (ret != NUM_BITS_TOTAL + 1) {
-        decoder_log(decoder, 2, __func__, "invalid Manchester data");
-        return DECODE_FAIL_MIC;
-    }
-
-    /* Get the decoded data fields */
-    /* IIIIIIII IIIIIIII CCCCCCCC FFFFFFFF FFFFFFFF FFFFSSSS
-       SSSSSSSS SSSSSSSS UUUUUUUU UUUUUUUU UUUUxxxx*/
-
-    b = decoded.bb[0];
-
-    /* Reverse the bit order per nibble */
-    reflect_nibbles(b, ret / 8);
-
-    /* Read the values */
-    int id = (b[1] & 0xF) * 1000 + (b[1] >> 4) * 100 + (b[0] & 0xF) * 10 + (b[0] >> 4);
-    int count = (b[2] & 0xF) * 10 + (b[2] >> 4);
-    float final = (b[5] >> 4) * 100 + (b[4] & 0xF) * 10 + (b[4] >> 4) + (b[3] & 0xF) * 0.1 + (b[3] >> 4) * 0.01f;
-    float split = (b[7] & 0xF) * 100 + (b[7] >> 4) * 10 + (b[6] & 0xF) + (b[6] >> 4) * 0.1 + (b[5] & 0xF) * 0.01f;
+    int id       = (b[1] & 0xf) * 1000 + (b[1] >> 4) * 100 + (b[0] & 0xf) * 10 + (b[0] >> 4);
+    int count    = (b[2] & 0xf) * 10 + (b[2] >> 4);
+    int final_cs = (b[5] >> 4) * 10000 + (b[4] & 0xf) * 1000 + (b[4] >> 4) * 100 + (b[3] & 0xf) * 10 + (b[3] >> 4);
+    int split_cs = (b[7] & 0xf) * 10000 + (b[7] >> 4) * 1000 + (b[6] & 0xf) * 100 + (b[6] >> 4) * 10 + (b[5] & 0xf);
 
     /* clang-format off */
     data_t *data = data_make(
             "model",    "Model",       DATA_STRING, "CED7000",
-            "id",       "ID",          DATA_FORMAT, "%04u",    DATA_INT, id,
+            "id",       "ID",          DATA_FORMAT, "%04d",   DATA_INT, id,
             "count",    "Shot Count",  DATA_INT,    count,
-            "final",    "Final Time",  DATA_FORMAT, "%.2f s", DATA_DOUBLE, final,
-            "split",    "Split Time",  DATA_FORMAT, "%.2f s", DATA_DOUBLE, split,
+            "final",    "Final Time",  DATA_FORMAT, "%.2f s", DATA_DOUBLE, final_cs * 0.01,
+            "split",    "Split Time",  DATA_FORMAT, "%.2f s", DATA_DOUBLE, split_cs * 0.01,
+            "mic",      "Integrity",   DATA_STRING, "CHECKSUM",
             NULL);
     /* clang-format on */
 
@@ -99,17 +94,18 @@ static char const *const output_fields[] = {
         "count",
         "final",
         "split",
+        "mic",
         NULL,
 };
 
 r_device const ced7000 = {
         .name        = "CED7000 Shot Timer",
         .modulation  = FSK_PULSE_PCM,
-        .short_width = 1300,
-        .long_width  = 1300,
+        .short_width = 1263,
+        .long_width  = 1263,
         .gap_limit   = 3500,
         .reset_limit = 9000,
         .decode_fn   = &ced7000_decode,
-        .disabled    = 1, // no fix id, no checksum
+        .disabled    = 1, // no fix id
         .fields      = output_fields,
 };
