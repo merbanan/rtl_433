@@ -328,6 +328,7 @@ add_library(r_433 STATIC
     devices/lacrosse_tx31u.c
     devices/lacrosse_tx34.c
     devices/lacrosse_tx35.c
+    devices/lacrosse_tx63.c
     devices/lacrosse_wr1.c
     devices/lacrosse_ws6868.c
     devices/lacrosse_ws7000.c

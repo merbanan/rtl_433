@@ -434,6 +434,7 @@
     DECL(tpms_zeepin) \
     DECL(telco_remote) \
     DECL(hcs362_pwm_slow) \
+    DECL(lacrosse_tx63) \
     /* Add new decoders here. */
 
 #define DECL(name) extern r_device const name;
