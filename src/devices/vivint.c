@@ -1,7 +1,8 @@
 /** @file
-    Vivint Door/Window Sensors (345 MHz).
+    Vivint security sensors (345 MHz).
 
     Copyright (C) 2026 Benjamin Larsson <banan@ludd.ltu.se>
+    Copyright (C) 2026 Stephen Farnsworth
 
     This program is free software; you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -15,367 +16,320 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define VIVINT_MSG_BIT_LEN 80
-#define VIVINT_MAX_SEEDS 8
-#define VIVINT_ENTRY_COUNTER 0x17
-
 /**
-Vivint Door/Window Sensors (345.0 MHz).
+Vivint security sensors (345.0 MHz).
 
-Tested with the Vivint V-DW21R-345 door/window sensor and Vivint V-DW11-345 Door Sensor.
+Tested with the V-DW21R-345 and V-DW11-345 door/window sensors, the V-PIR2-345
+motion, V-GB2-345 glass break and VS-FLD001-345 flood sensors. Only the power-on
+message of the VS-SKEY2-345 keyfob is decoded.
 
 OOK Manchester (zerobit), 0xFFFE preamble, 96 bit (12 byte) packet. Decoded
 payload (80 data bits, 10 bytes) after the preamble:
 
-    TT CC CC FF II II II II RR RR
+    Encrypted event 0x74, 0x79, 0x7a:  TT CC CC FF II II II II AR RR
+    Unencrypted event 0x71:            TT E? ?? FF II II II II ?R RR
+    Seed 0x73:                         TT SS SS 02 II II II II ?R RR
+    Power-on 0xd0:                     TT BB NN B? II II II II RR RR
 
-- T: 8 bit frame subtype: 0x7a = DW11 door/window, 0x79 = GB2 glass-break,
-     0x74 = PIR2 motion, 0x72/0x73/0x76 = other sensor families,
-     0xd0 = power-on/startup beacon
-- C: 16 bit counter, increments every transmission
-- F: 8 bit status byte. The low 2 bits are always zero; the rest (including
-     bit 7, open/closed for 0x7a) are XORed with a per-device keystream,
-     see below
+- T: 8 bit message type: 0x71 = unencrypted event, 0x72 = battery values,
+     0x73 = seed, 0x74 = motion, 0x76 = manufacturing, 0x77 = flood,
+     0x79 = glass break, 0x7a = door/window, 0xd0 = power-on
+- C: 16 bit counter, starts at 24 on power-on, increments with every new
+     message, and wraps to 0 after 0xfff7
+- F: 8 bit event flags, encrypted if bit 1 is clear, see below:
+     loop 1, tamper, loop 2, loop 3, battery low, heartbeat, unencrypted, 0
+- E: 4 bit event, same as the low nibble of T of the encrypted messages
+- N: 8 bit device type: 0x0a = V-PIR2, 0x0b = VS-SKEY2, 0x0c = VS-FLD001,
+     0x0f = V-DW21R, 0x14 = V-GB2/V-GB3, 0x18 = V-DW11/V-DW12
+- B: 12 bit battery value, low byte first. Falls with rising voltage, for a
+     V-DW21R the voltage is about 2880 / B
 - I: 32 bit device identifier
-- R: 16 bit CRC
+- S: 16 bit seed, from the firmware, not seen on air
+- A: 4 bit authentication, see below
+- R: CRC
+
+The V-DW21R contact is loop 1. The V-DW11 external contact is loop 1 and its
+reed switch loop 2. Motion of the V-PIR2 is loop 1.
 
 I is the sensor's printed TXID: split into a 12 bit and a 20 bit decimal
 number, e.g. 0x0137beda -> 19, 507610 -> "0019-0507610" (label
 "0019-050-7610"). Exposed as the `id` field. Same scheme as Honeywell/2GIG
 (issue #1261).
 
-Non-0xd0 subtypes use a packed 12-bit CRC:
+0x7X messages use a packed 12-bit CRC:
   - CRC-16 poly 0x8050 over b[0..7] + top_nibble(b[8])  (9 bytes)
   - check12 = crc16 >> 4; stored12 = (low_nibble(b[8]) << 8) | b[9]
   - valid when check12 == stored12
 
-0xd0 frames use standard CRC-16 poly 0x8050 over b[0..7].
+0xd0 messages use standard CRC-16 poly 0x8050 over b[0..7].
 
-Per-device keystream (F field, 0x7a frames only):
+Encryption: each sensor has a 16 bit seed that keys a Rabbit stream cipher
+(RFC 4503). The key is modified every 12 messages, which use one 48 byte
+keystream, 4 bytes each. The first byte is XORed into the flags, the high
+nibble of the third byte XOR 0x10 is sent as authentication.
 
-Each sensor has a 16 bit per-device seed, not transmitted over the air,
-that keys a Rabbit stream cipher core (RFC 4503) advancing every
-transmission (keyed off the 16 bit counter) to produce a keystream byte
-XORed into F; bit 7 of the decrypted byte is the door contact (1 = open).
-The auth nibble in byte 10 of the on-air frame is `(c3 ^ 0x10) & 0xf0`.
-
-The seed cannot be derived from a single frame or from this decoder alone;
-it must be obtained externally from several frames at known low counters
-(ideally right after a power-cycle). Once known, supply it at registration
-time to decrypt F:
+The seed is found by trying all values on the authentication nibbles of 6
+messages with different counters, or up to 8 if the result is not unique.
+Until then only the raw message is reported in `data`. A seed that no longer
+fits is dropped. Found seeds are logged with -vv, and can be supplied to
+decode events right from the start:
 
     rtl_433 -R 342:0019-0507610=05c9,0019-0507743=dda9
 
-Without a matching seed, `state`/`contact_open` are omitted and the raw
-payload is reported in `data` instead.
+`decode_status` is one of:
+- decoded: the event flags are valid
+- unencrypted: the message was not encrypted
+- collecting_seed: more messages are needed to find the seed
+- auth_failed: the message does not fit the seed
 
 See https://github.com/merbanan/rtl_433/issues/1504
 */
 
-/* Rabbit stream cipher core (RFC 4503). Inner state: eight 32-bit state
-   words X0..X7 at 0x232.. and eight 32-bit counter words C0..C7 at 0x252..,
-   modeled as a flat byte window. Custom to this protocol (not part of
-   RFC 4503): a 16-bit seed in place of Rabbit's 128-bit key/IV, and a
-   per-packet schedule keyed off the transmission counter. */
+#define VIVINT_MSG_BIT_LEN   80
+#define VIVINT_MAX_SENSORS   32
+#define VIVINT_MIN_SAMPLES   6
+#define VIVINT_MAX_SAMPLES   8
+#define VIVINT_MAX_AUTH_FAIL 4
+#define VIVINT_FIRST_COUNTER 24
+#define VIVINT_LAST_COUNTER  0xfff7
+
+#define VIVINT_FLAG_UNENCRYPTED 0x02
+
+/* Rabbit stream cipher (RFC 4503) state */
 typedef struct {
-    uint8_t m[0x300];
+    uint32_t x[8];
+    uint32_t c[8];
+    uint32_t carry;
 } vivint_rabbit_t;
 
-static uint16_t vivint_rabbit_r16(vivint_rabbit_t *g, unsigned a)
-{
-    return g->m[a] | ((uint16_t)g->m[a + 1] << 8);
-}
+/* Change of the seed-expanded key at a counter, the same for all seeds */
+typedef struct {
+    uint16_t add[7];
+    uint16_t xor7;
+} vivint_schedule_t;
 
-static void vivint_rabbit_w16(vivint_rabbit_t *g, unsigned a, uint16_t v)
-{
-    g->m[a]     = (uint8_t)v;
-    g->m[a + 1] = (uint8_t)(v >> 8);
-}
+typedef struct {
+    uint32_t id;
+    uint16_t seed;
+    int has_seed;
+    int configured;     // seed supplied by the user, never dropped
+    int auth_failed;    // messages in a row that did not fit the seed
+    unsigned last_used; // for replacing the least recently used sensor
+    unsigned num_samples;
+    uint16_t counters[VIVINT_MAX_SAMPLES];
+    uint8_t auth[VIVINT_MAX_SAMPLES];
+} vivint_sensor_t;
 
-static uint32_t vivint_rabbit_r32(vivint_rabbit_t *g, unsigned a)
-{
-    return (uint32_t)vivint_rabbit_r16(g, a) | ((uint32_t)vivint_rabbit_r16(g, a + 2) << 16);
-}
-
-static void vivint_rabbit_w32(vivint_rabbit_t *g, unsigned a, uint32_t v)
-{
-    vivint_rabbit_w16(g, a, (uint16_t)(v & 0xffff));
-    vivint_rabbit_w16(g, a + 2, (uint16_t)(v >> 16));
-}
+typedef struct {
+    unsigned count;
+    unsigned tick;
+    vivint_sensor_t sensors[VIVINT_MAX_SENSORS];
+} vivint_ctx_t;
 
 static uint32_t vivint_rotl32(uint32_t x, unsigned n)
 {
     return (x << n) | (x >> (32 - n));
 }
 
-/* RFC 4503 SS2.5 counter-update constants A0..A7. */
-static uint32_t const VIVINT_RABBIT_A[8] = {
-        0x4D34D34D, 0xD34D34D3, 0x34D34D34, 0x4D34D34D,
-        0xD34D34D3, 0x34D34D34, 0x4D34D34D, 0xD34D34D3,
-};
+/* Counter system (RFC 4503 SS2.5) and next-state function (SS2.6) */
+static void vivint_rabbit_next_state(vivint_rabbit_t *r)
+{
+    static uint32_t const a[8] = {
+            0x4D34D34D, 0xD34D34D3, 0x34D34D34, 0x4D34D34D,
+            0xD34D34D3, 0x34D34D34, 0x4D34D34D, 0xD34D34D3,
+    };
+    uint32_t g[8];
 
-/* Expands the 16-bit seed into the 8 words vivint_rabbit_key_setup()
-   interleaves into X and C. */
-static void vivint_expand(uint16_t seed, uint16_t out[8])
+    for (int j = 0; j < 8; ++j) {
+        uint64_t sum = (uint64_t)r->c[j] + a[j] + r->carry;
+        r->c[j]      = (uint32_t)sum;
+        r->carry     = (uint32_t)(sum >> 32);
+
+        uint32_t uv = r->x[j] + r->c[j];
+        uint64_t sq = (uint64_t)uv * uv;
+        g[j]        = (uint32_t)sq ^ (uint32_t)(sq >> 32);
+    }
+
+    for (int j = 0; j < 8; j += 2) {
+        r->x[j]     = g[j] + vivint_rotl32(g[(j + 7) % 8], 16) + vivint_rotl32(g[(j + 6) % 8], 16);
+        r->x[j + 1] = g[j + 1] + vivint_rotl32(g[j], 8) + g[(j + 7) % 8];
+    }
+}
+
+/* The sensor changes its key every 12 messages. The counter needs to be at most VIVINT_LAST_COUNTER. */
+static void vivint_key_schedule(vivint_schedule_t *ks, uint16_t counter)
+{
+    memset(ks, 0, sizeof(*ks));
+    // Counters below the first one are only used after a wrap
+    unsigned end = counter < VIVINT_FIRST_COUNTER ? VIVINT_LAST_COUNTER : counter;
+    for (unsigned i = VIVINT_FIRST_COUNTER; i <= end; i += 12) {
+        ks->add[i % 7] += (uint16_t)(i + i % 7);
+        ks->xor7 ^= i % 7;
+    }
+    if (counter < VIVINT_FIRST_COUNTER) {
+        for (unsigned i = 0; i <= counter; i += 12) {
+            ks->add[i % 7] += (uint16_t)(i + i % 7);
+            ks->xor7 ^= i % 7;
+        }
+    }
+}
+
+/* Generates the two keystream bytes used by a message: flags key and authentication */
+static void vivint_keystream(vivint_schedule_t const *ks, uint16_t seed, uint16_t counter, uint8_t *flags_key, uint8_t *auth)
 {
     uint16_t base = seed ^ 0x0008;
-    out[0]        = base;
-    out[1]        = (uint16_t)(base + 0x25);
-    out[2]        = (uint16_t)(base - 0x04);
-    out[3]        = (uint16_t)(base + 0x2c);
-    out[4]        = (uint16_t)(base - 0x09);
-    out[5]        = (uint16_t)(base - 0x1d);
-    out[6]        = base ^ 0x00f9;
-    out[7]        = base ^ 0x0022;
-}
+    uint16_t k[8] = {
+            base,
+            (uint16_t)(base + 0x25),
+            (uint16_t)(base - 0x04),
+            (uint16_t)(base + 0x2c),
+            (uint16_t)(base - 0x09),
+            (uint16_t)(base - 0x1d),
+            base ^ 0x00f9,
+            base ^ 0x0022,
+    };
+    for (int i = 0; i < 7; ++i) {
+        k[i] += ks->add[i];
+    }
+    k[7] ^= ks->xor7;
 
-/* Derives X0..X7 and C0..C7 (RFC 4503 SS2.2) from the 8 seed-expanded words,
-   analogous to RFC 4503 SS2.3 key setup but with this protocol's own
-   permutation, re-derived from the counter each call. */
-static void vivint_rabbit_key_setup(vivint_rabbit_t *g)
-{
-    uint16_t counter = vivint_rabbit_r16(g, 0x206);
-    unsigned m       = counter % 7;
-    vivint_rabbit_w16(g, 0x27a + m * 2, (uint16_t)(vivint_rabbit_r16(g, 0x27a + m * 2) + counter + m));
-    vivint_rabbit_w16(g, 0x288, vivint_rabbit_r16(g, 0x288) ^ (uint16_t)m);
-
-    uint16_t e[8];
-    for (int i = 0; i < 8; ++i)
-        e[i] = vivint_rabbit_r16(g, 0x27a + 2 * i);
-
-    uint16_t x_words[16];
-    uint16_t c_words[16];
-    for (int r = 0; r < 8; ++r) {
-        if (r % 2 == 0) {
-            x_words[2 * r]     = e[r];
-            x_words[2 * r + 1] = e[(r + 1) % 8];
-            c_words[2 * r]     = e[(r + 5) % 8];
-            c_words[2 * r + 1] = e[(r + 4) % 8];
-        }
-        else {
-            x_words[2 * r]     = e[(r + 4) % 8];
-            x_words[2 * r + 1] = e[(r + 5) % 8];
-            c_words[2 * r]     = e[(r + 1) % 8];
-            c_words[2 * r + 1] = e[r];
+    // Key setup (RFC 4503 SS2.3)
+    vivint_rabbit_t r = {{0}, {0}, 0};
+    for (int j = 0; j < 8; ++j) {
+        uint32_t k0 = ((uint32_t)k[(j + 1) % 8] << 16) | k[j];
+        uint32_t k4 = ((uint32_t)k[(j + 5) % 8] << 16) | k[(j + 4) % 8];
+        if (j % 2 == 0) {
+            r.x[j] = k0;
+            r.c[j] = vivint_rotl32(k4, 16);
+        } else {
+            r.x[j] = k4;
+            r.c[j] = vivint_rotl32(k0, 16);
         }
     }
-    for (int i = 0; i < 16; ++i) {
-        vivint_rabbit_w16(g, 0x232 + 2 * i, x_words[i]);
-        vivint_rabbit_w16(g, 0x252 + 2 * i, c_words[i]);
-    }
-}
-
-/* Counter update (RFC 4503 SS2.5) and next-state function (RFC 4503 SS2.6).
-   The g-function's 64-bit square is built from 16-bit-limb partial
-   products. */
-static void vivint_rabbit_next_state(vivint_rabbit_t *g)
-{
-    unsigned const scratch = 0x294;
-
-    for (int r8 = 0; r8 < 8; ++r8) {
-        uint16_t lo = vivint_rabbit_r16(g, 0x252 + r8 * 4);
-        uint16_t hi = vivint_rabbit_r16(g, 0x254 + r8 * 4);
-        vivint_rabbit_w16(g, scratch + r8 * 4, lo);
-        vivint_rabbit_w16(g, scratch + 2 + r8 * 4, hi);
-    }
-
-    uint32_t lcg = vivint_rabbit_r32(g, 0x272) + VIVINT_RABBIT_A[0];
-    vivint_rabbit_w32(g, 0x252, vivint_rabbit_r32(g, 0x252) + lcg);
-    for (int r8 = 1; r8 < 8; ++r8) {
-        uint32_t a      = vivint_rabbit_r32(g, 0x252 + r8 * 4);
-        uint32_t b      = vivint_rabbit_r32(g, 0x24e + r8 * 4);
-        uint32_t sub    = vivint_rabbit_r32(g, scratch - 4 + r8 * 4);
-        uint32_t borrow = (b < sub) ? 1 : 0;
-        vivint_rabbit_w32(g, 0x252 + r8 * 4, a + VIVINT_RABBIT_A[r8] + borrow);
-    }
-
-    uint32_t borrow = (vivint_rabbit_r32(g, 0x26e) < vivint_rabbit_r32(g, 0x2b0)) ? 1 : 0;
-    vivint_rabbit_w16(g, 0x272, (uint16_t)borrow);
-    vivint_rabbit_w16(g, 0x274, 0);
-
-    for (int r8 = 0; r8 < 8; ++r8) {
-        uint32_t x   = vivint_rabbit_r32(g, 0x232 + r8 * 4) + vivint_rabbit_r32(g, 0x252 + r8 * 4);
-        uint32_t lo  = x & 0xffff;
-        uint32_t hi  = x >> 16;
-        uint32_t xsq = x * x;
-        uint32_t acc = (lo * lo >> 16) >> 1;
-        acc          = acc + lo * hi;
-        acc >>= 15;
-        acc = acc + hi * hi;
-        acc ^= xsq;
-        vivint_rabbit_w32(g, scratch + r8 * 4, acc);
-    }
-
-    int r11        = 7;
-    int r10        = 6;
-    int r8s[4]     = {0, 2, 4, 6};
     for (int i = 0; i < 4; ++i) {
-        int r8      = r8s[i];
-        uint32_t t1 = vivint_rotl32(vivint_rabbit_r32(g, scratch + r11 * 4), 16);
-        uint32_t t2 = vivint_rotl32(vivint_rabbit_r32(g, scratch + r10 * 4), 16);
-        vivint_rabbit_w32(g, 0x232 + r8 * 4, t1 + vivint_rabbit_r32(g, scratch + r8 * 4) + t2);
-        r11 = (r11 + 1) % 8;
-        r10 = (r10 + 1) % 8;
-        uint32_t t3 = vivint_rotl32(vivint_rabbit_r32(g, scratch + r11 * 4), 8);
-        vivint_rabbit_w32(g, 0x236 + r8 * 4, t3 + vivint_rabbit_r32(g, scratch + 4 + r8 * 4) + vivint_rabbit_r32(g, scratch + r10 * 4));
-        r11 = (r11 + 1) % 8;
-        r10 = (r10 + 1) % 8;
+        vivint_rabbit_next_state(&r);
     }
+    for (int j = 0; j < 8; ++j) {
+        r.c[j] ^= r.x[(j + 4) % 8];
+    }
+
+    // Each 16 byte block is used by 4 messages, only extract the needed part (RFC 4503 SS2.7)
+    for (int i = 0; i <= counter % 12 / 4; ++i) {
+        vivint_rabbit_next_state(&r);
+    }
+    int j      = counter % 4 * 2;
+    *flags_key = (uint8_t)(r.x[j] ^ (r.x[(j + 5) % 8] >> 16));
+    *auth      = (uint8_t)((r.x[j] >> 16) ^ r.x[(j + 3) % 8]) >> 4 ^ 1;
 }
 
-/* RFC 4503 SS2.3 post-key-setup counter reinitialization: Cj ^= X(j+4 mod 8). */
-static void vivint_rabbit_counter_remix(vivint_rabbit_t *g)
+/* Tries all seeds on the collected samples, returns the number of seeds that fit */
+static int vivint_find_seed(vivint_sensor_t *s)
 {
-    for (int r10 = 0; r10 < 8; ++r10) {
-        int r11 = r10 * 4;
-        int r14 = ((r10 + 4) % 8) * 4;
-        vivint_rabbit_w16(g, 0x252 + r11, vivint_rabbit_r16(g, 0x252 + r11) ^ vivint_rabbit_r16(g, 0x232 + r14));
-        vivint_rabbit_w16(g, 0x254 + r11, vivint_rabbit_r16(g, 0x254 + r11) ^ vivint_rabbit_r16(g, 0x234 + r14));
+    vivint_schedule_t ks[VIVINT_MAX_SAMPLES];
+    for (unsigned i = 0; i < s->num_samples; ++i) {
+        vivint_key_schedule(&ks[i], s->counters[i]);
     }
-}
 
-/* Reduced extraction: RFC 4503 SS2.7 derives a full 128 bit block; this
-   protocol only needs the status keystream byte (c1) and the auth byte
-   (c3), selecting a different X-word combination per counter mod 4. */
-static void vivint_rabbit_extract(vivint_rabbit_t *g)
-{
-    unsigned k = vivint_rabbit_r16(g, 0x206) & 3;
-    uint16_t r14;
-    uint16_t r12;
-    uint16_t r13;
-    switch (k) {
-    case 0:
-        r14 = vivint_rabbit_r16(g, 0x23e);
-        r12 = vivint_rabbit_r16(g, 0x248) ^ vivint_rabbit_r16(g, 0x232);
-        r13 = vivint_rabbit_r16(g, 0x234);
-        break;
-    case 1:
-        r14 = vivint_rabbit_r16(g, 0x246);
-        r12 = vivint_rabbit_r16(g, 0x250) ^ vivint_rabbit_r16(g, 0x23a);
-        r13 = vivint_rabbit_r16(g, 0x23c);
-        break;
-    case 2:
-        r14 = vivint_rabbit_r16(g, 0x24e);
-        r12 = vivint_rabbit_r16(g, 0x238) ^ vivint_rabbit_r16(g, 0x242);
-        r13 = vivint_rabbit_r16(g, 0x244);
-        break;
-    default:
-        r14 = vivint_rabbit_r16(g, 0x236);
-        r12 = vivint_rabbit_r16(g, 0x240) ^ vivint_rabbit_r16(g, 0x24a);
-        r13 = vivint_rabbit_r16(g, 0x24c);
-        break;
-    }
-    r13 ^= r14;
-    g->m[0x2c1] = (uint8_t)r12;
-    g->m[0x2c2] = (uint8_t)(r12 >> 8);
-    g->m[0x2c3] = (uint8_t)r13;
-    g->m[0x2c4] = (uint8_t)(r13 >> 8);
-}
-
-/* Full reseed: key setup, 4 rounds of next-state, counter remix, one more
-   next-state, then extract. Run every 12th counter tick. */
-static void vivint_rabbit_reseed(vivint_rabbit_t *g)
-{
-    vivint_rabbit_w16(g, 0x272, 0);
-    vivint_rabbit_w16(g, 0x274, 0);
-    vivint_rabbit_key_setup(g);
-    for (int i = 0; i < 4; ++i)
-        vivint_rabbit_next_state(g);
-    vivint_rabbit_counter_remix(g);
-    vivint_rabbit_next_state(g);
-    vivint_rabbit_extract(g);
-}
-
-static void vivint_rabbit_begin(vivint_rabbit_t *g, uint16_t seed)
-{
-    uint16_t init[8];
-    memset(g->m, 0, sizeof(g->m));
-    vivint_expand(seed, init);
-    for (int i = 0; i < 8; ++i)
-        vivint_rabbit_w16(g, 0x27a + 2 * i, init[i]);
-}
-
-/* Advances one transmit; returns the new counter and status-key (c1) byte. */
-static uint16_t vivint_rabbit_tick(vivint_rabbit_t *g, uint16_t counter, uint8_t *c1_out)
-{
-    counter = (counter == 0xfff7) ? 0 : (uint16_t)(counter + 1);
-    vivint_rabbit_w16(g, 0x206, counter);
-    if (counter % 12 == 0) {
-        vivint_rabbit_reseed(g);
-    }
-    else if (counter % 4 == 0) {
-        vivint_rabbit_next_state(g);
-        vivint_rabbit_extract(g);
-    }
-    else {
-        vivint_rabbit_extract(g);
-    }
-    *c1_out = g->m[0x2c1];
-    return counter;
-}
-
-/* Per-device decode state: advanced incrementally as packets with
-   increasing counters arrive, re-synced from the entry counter on a
-   backward jump (sensor power-cycle). */
-typedef struct {
-    uint32_t id;
-    uint16_t seed;
-    vivint_rabbit_t gen;
-    uint16_t counter;
-    uint8_t last_c1;
-    int has_last_c1;
-} vivint_seed_t;
-
-typedef struct {
-    unsigned count;
-    vivint_seed_t seeds[VIVINT_MAX_SEEDS];
-} vivint_ctx_t;
-
-static void vivint_seed_reset(vivint_seed_t *s)
-{
-    vivint_rabbit_begin(&s->gen, s->seed);
-    s->counter     = VIVINT_ENTRY_COUNTER;
-    s->has_last_c1 = 0;
-}
-
-/* Returns the status-key byte at counter `target`, or -1 if unreachable
-   (more than one counter cycle away, or target is the entry counter
-   itself, which is never an observed on-air value). */
-static int vivint_seed_c1_at(vivint_seed_t *s, uint16_t target)
-{
-    if (s->has_last_c1 && target == s->counter) {
-        return s->last_c1;
-    }
-    if (target < s->counter) {
-        vivint_seed_reset(s);
-    }
-    unsigned steps = 0;
-    while (s->counter != target) {
-        uint8_t c1;
-        s->counter     = vivint_rabbit_tick(&s->gen, s->counter, &c1);
-        s->last_c1     = c1;
-        s->has_last_c1 = 1;
-        if (s->counter == target) {
-            return c1;
+    int matches = 0;
+    for (unsigned seed = 0; seed <= 0xffff; ++seed) {
+        unsigned i;
+        for (i = 0; i < s->num_samples; ++i) {
+            uint8_t flags_key, auth;
+            vivint_keystream(&ks[i], (uint16_t)seed, s->counters[i], &flags_key, &auth);
+            if (auth != s->auth[i]) {
+                break;
+            }
         }
-        if (++steps > 0x10000) {
-            return -1;
+        if (i == s->num_samples) {
+            s->seed = (uint16_t)seed;
+            matches++;
         }
     }
-    return -1;
+    return matches;
 }
 
-static vivint_seed_t *vivint_ctx_find(vivint_ctx_t *ctx, uint32_t id)
+/* Finds the sensor, or adds it in place of the least recently used one, NULL if all have a configured seed */
+static vivint_sensor_t *vivint_get_sensor(vivint_ctx_t *ctx, uint32_t id)
 {
-    if (!ctx) {
-        return NULL;
-    }
+    vivint_sensor_t *s = NULL;
     for (unsigned i = 0; i < ctx->count; ++i) {
-        if (ctx->seeds[i].id == id) {
-            return &ctx->seeds[i];
+        vivint_sensor_t *p = &ctx->sensors[i];
+        if (p->id == id) {
+            p->last_used = ++ctx->tick;
+            return p;
+        }
+        if (!p->configured && (!s || p->last_used < s->last_used)) {
+            s = p;
         }
     }
-    return NULL;
+    if (ctx->count < VIVINT_MAX_SENSORS) {
+        s = &ctx->sensors[ctx->count++];
+    }
+    if (s) {
+        memset(s, 0, sizeof(*s));
+        s->id        = id;
+        s->last_used = ++ctx->tick;
+    }
+    return s;
+}
+
+/* Collects a message for the seed search, runs the search if there are enough */
+static void vivint_collect(r_device *decoder, vivint_sensor_t *s, char const *id_str, uint16_t counter, uint8_t auth)
+{
+    for (unsigned i = 0; i < s->num_samples; ++i) {
+        if (s->counters[i] == counter) {
+            return; // repeated message
+        }
+    }
+    s->counters[s->num_samples] = counter;
+    s->auth[s->num_samples]     = auth;
+    s->num_samples++;
+    if (s->num_samples < VIVINT_MIN_SAMPLES) {
+        return;
+    }
+
+    int matches = vivint_find_seed(s);
+    decoder_logf(decoder, 1, __func__, "%s: %d possible seeds with %u messages", id_str, matches, s->num_samples);
+    if (matches == 1) {
+        s->has_seed    = 1;
+        s->auth_failed = 0;
+        decoder_logf(decoder, 1, __func__, "Found seed: %s=%04x", id_str, s->seed);
+    }
+    // Start over if the messages do not fit together
+    if (matches <= 1 || s->num_samples == VIVINT_MAX_SAMPLES) {
+        s->num_samples = 0;
+    }
+}
+
+/* Decrypts the flags, returns the decode status */
+static char const *vivint_decrypt(r_device *decoder, uint32_t id, char const *id_str, uint16_t counter, uint8_t auth, int *flags)
+{
+    vivint_sensor_t *s = vivint_get_sensor(decoder_user_data(decoder), id);
+    if (!s) {
+        return "collecting_seed";
+    }
+
+    if (!s->has_seed) {
+        vivint_collect(decoder, s, id_str, counter, auth);
+    }
+    if (!s->has_seed) {
+        return "collecting_seed";
+    }
+
+    vivint_schedule_t ks;
+    uint8_t flags_key, expected;
+    vivint_key_schedule(&ks, counter);
+    vivint_keystream(&ks, s->seed, counter, &flags_key, &expected);
+    if (auth != expected) {
+        decoder_log(decoder, 2, __func__, "Authentication failed");
+        if (++s->auth_failed >= VIVINT_MAX_AUTH_FAIL && !s->configured) {
+            s->has_seed = 0;
+        }
+        return "auth_failed";
+    }
+    s->auth_failed = 0;
+    *flags         = (*flags ^ flags_key) & 0xfc; // the low 2 bits are not encrypted
+    return "decoded";
 }
 
 extern r_device const vivint;
@@ -398,9 +352,7 @@ static r_device *vivint_create(char const *args)
         return NULL;
     }
 
-    vivint_ctx_t *ctx = (vivint_ctx_t *)decoder_user_data(dev);
-    ctx->count        = 0;
-
+    vivint_ctx_t *ctx = decoder_user_data(dev);
     if (!args || !*args) {
         return dev;
     }
@@ -416,12 +368,13 @@ static r_device *vivint_create(char const *args)
         unsigned p1;
         unsigned p2;
         unsigned seed;
-        if (ctx->count < VIVINT_MAX_SEEDS
-                && sscanf(tok, "%u-%u=%x", &p1, &p2, &seed) == 3) {
-            vivint_seed_t *s = &ctx->seeds[ctx->count++];
-            s->id            = ((p1 & 0xfff) << 20) | (p2 & 0xfffff);
-            s->seed          = (uint16_t)seed;
-            vivint_seed_reset(s);
+        if (sscanf(tok, "%u-%u=%x", &p1, &p2, &seed) == 3) {
+            vivint_sensor_t *s = vivint_get_sensor(ctx, ((p1 & 0xfff) << 20) | (p2 & 0xfffff));
+            if (s) {
+                s->seed       = (uint16_t)seed;
+                s->has_seed   = 1;
+                s->configured = 1;
+            }
         }
         tok = vivint_strtok(NULL, ",", &saveptr);
     }
@@ -432,111 +385,146 @@ static r_device *vivint_create(char const *args)
 
 static int vivint_decode(r_device *decoder, bitbuffer_t *bitbuffer)
 {
-    uint8_t const preamble_pattern[2] = {0xff, 0xe0}; /* 12 bits of 0xFFFE */
+    uint8_t const preamble_pattern[2] = {0xff, 0xe0}; // 12 bits of 0xFFFE
 
     if (bitbuffer->num_rows != 1) {
         return DECODE_ABORT_EARLY;
     }
-    int row = 0;
-
-    decoder_log_bitrow(decoder, 2, __func__, bitbuffer->bb[row], bitbuffer->bits_per_row[row], "MSG");
 
     bitbuffer_invert(bitbuffer);
 
-    int pos = bitbuffer_search(bitbuffer, row, 0, preamble_pattern, 12) + 12;
-    int len = bitbuffer->bits_per_row[row] - pos;
+    int pos = bitbuffer_search(bitbuffer, 0, 0, preamble_pattern, 12) + 12;
+    int len = bitbuffer->bits_per_row[0] - pos;
     if (len < VIVINT_MSG_BIT_LEN) {
         decoder_logf(decoder, 2, __func__, "Too short (%d bits after preamble)", len);
         return DECODE_ABORT_LENGTH;
     }
 
-    uint8_t b[VIVINT_MSG_BIT_LEN / 8 + 1];
-    bitbuffer_extract_bytes(bitbuffer, row, pos, b, VIVINT_MSG_BIT_LEN);
+    uint8_t b[VIVINT_MSG_BIT_LEN / 8];
+    bitbuffer_extract_bytes(bitbuffer, 0, pos, b, VIVINT_MSG_BIT_LEN);
     decoder_log_bitrow(decoder, 2, __func__, b, VIVINT_MSG_BIT_LEN, "MSG (inverted, aligned)");
 
-    int event_type  = b[0];
-    int counter     = (b[1] << 8) | b[2];
-    int flags       = b[3];
-    unsigned id     = ((unsigned)b[4] << 24) | ((unsigned)b[5] << 16) | ((unsigned)b[6] << 8) | b[7];
-    int crc         = (b[8] << 8) | b[9];
+    int msg_type   = b[0];
+    int is_poweron = msg_type == 0xd0;
+    if (!is_poweron && (msg_type & 0xf0) != 0x70) {
+        decoder_logf(decoder, 2, __func__, "Unknown message type %02x", msg_type);
+        return DECODE_ABORT_EARLY;
+    }
 
+    uint32_t id = ((uint32_t)b[4] << 24) | (b[5] << 16) | (b[6] << 8) | b[7];
     if (id == 0 || id == 0xffffffff) {
-        decoder_logf(decoder, 2, __func__, "Id sanity check failed (%08x)", id);
         return DECODE_FAIL_SANITY;
     }
 
-    int crc_valid = 0;
-    if (event_type == 0xd0) {
-        if (crc == crc16(b, 8, 0x8050, 0)) crc_valid = 1;
+    int crc_valid;
+    if (is_poweron) {
+        crc_valid = crc16(b, 10, 0x8050, 0) == 0;
+    } else {
+        uint8_t c[9];
+        memcpy(c, b, sizeof(c));
+        c[8] &= 0xf0;
+        crc_valid = crc16(c, 9, 0x8050, 0) >> 4 == (((b[8] & 0x0f) << 8) | b[9]);
     }
-    else {
-        uint8_t b8_full = b[8];
-        b[8] &= 0xF0;
-        int crc_full = crc16(b, 9, 0x8050, 0);
-        b[8]         = b8_full;
-        int check12  = crc_full >> 4;
-        int stored12 = ((b8_full & 0x0F) << 8) | b[9];
-        if (check12 == stored12) crc_valid = 1;
-    }
-
     if (!crc_valid) {
-        decoder_logf(decoder, 2, __func__, "CRC check failed");
+        decoder_log(decoder, 2, __func__, "CRC check failed");
         return DECODE_FAIL_MIC;
     }
 
     char id_str[13];
-    snprintf(id_str, sizeof(id_str), "%04u-%07u", (id >> 20) & 0xfff, id & 0xfffff);
+    snprintf(id_str, sizeof(id_str), "%04u-%07u", id >> 20, id & 0xfffff);
 
-    int has_contact  = 0;
+    // Unencrypted events have the event in the next byte
+    int event_type        = msg_type == 0x71 ? b[1] >> 4 : msg_type & 0x0f;
+    int is_event          = 0;
+    char const *event_str = NULL;
+    if (is_poweron) {
+        event_str = "power_on";
+    } else if (event_type == 0x2) {
+        event_str = "battery";
+    } else if (event_type == 0x3) {
+        event_str = "seed";
+    } else if (event_type == 0x4) {
+        event_str = "motion";
+        is_event  = 1;
+    } else if (event_type == 0x6) {
+        event_str = "manufacturing";
+    } else if (event_type == 0x7) {
+        event_str = "flood_heat_freeze";
+        is_event  = 1;
+    } else if (event_type == 0x9) {
+        event_str = "glass_break";
+        is_event  = 1;
+    } else if (event_type == 0xa) {
+        event_str = "door_window";
+        is_event  = 1;
+    } else {
+        decoder_logf(decoder, 2, __func__, "Unknown event %x", event_type);
+        return DECODE_FAIL_SANITY;
+    }
 
-    int contact_bit     = 0;    // External contact open/closed state
-    int tamper_bit      = 0;    // Case open tamper
-    int reed_bit        = 0;    // Primary use case for DW11
-    int alarm_bit       = 0;    // Unknown meaning for DW11, copied from honeywell.c
-    int battery_low_bit = 0;    // Tested
-    int heartbeat_bit   = 0;    // Unknown meaning for DW11, copied from honeywell.c
+    // Fixed values of these messages, from the firmware
+    if (event_type == 0x3 && b[3] != 0x02) {
+        return DECODE_FAIL_SANITY;
+    }
+    if (event_type == 0x6 && (!(b[3] & VIVINT_FLAG_UNENCRYPTED) || (b[1] & 0xfe) != 0x34 || b[2] != 0xca)) {
+        return DECODE_FAIL_SANITY;
+    }
 
-    if (event_type == 0x7a) {
-        vivint_seed_t *s = vivint_ctx_find((vivint_ctx_t *)decoder_user_data(decoder), id);
-        if (s) {
-            int c1 = vivint_seed_c1_at(s, (uint16_t)counter);
-            if (c1 >= 0) {
-                has_contact  = 1;
-                /* Extract DW11 event bits (CTRABHUU layout):
-                   C=contact(7), T=tamper(6), R=reed(5), A=alarm(4),
-                   B=battery_low(3), H=heartbeat(2), U,U=unused(1,0) */
-                contact_bit     = (flags ^ c1) & 0x80 ? 1 : 0;
-                tamper_bit      = (flags ^ c1) & 0x40 ? 1 : 0;
-                reed_bit        = (flags ^ c1) & 0x20 ? 1 : 0;
-                alarm_bit       = (flags ^ c1) & 0x10 ? 1 : 0;
-                battery_low_bit = (flags ^ c1) & 0x08 ? 1 : 0;
-                heartbeat_bit   = (flags ^ c1) & 0x04 ? 1 : 0;
-            }
+    int flags          = b[3];
+    int counter        = (b[1] << 8) | b[2];
+    int is_encrypted   = is_event && msg_type != 0x71 && !(flags & VIVINT_FLAG_UNENCRYPTED);
+    int has_flags      = is_event && msg_type == 0x71;
+    char const *status = "unencrypted";
+    if (is_encrypted) {
+        if (counter > VIVINT_LAST_COUNTER) {
+            return DECODE_FAIL_SANITY;
+        }
+        status    = vivint_decrypt(decoder, id, id_str, (uint16_t)counter, b[8] >> 4, &flags);
+        has_flags = !strcmp(status, "decoded");
+    }
+
+    int device_type    = b[2];
+    int battery_raw    = ((b[3] & 0xf0) << 4) | b[1];
+    char const *device = NULL;
+    if (is_poweron) {
+        if (device_type == 0x0a) {
+            device = "V-PIR2";
+        } else if (device_type == 0x0b) {
+            device = "VS-SKEY2";
+        } else if (device_type == 0x0c) {
+            device = "VS-FLD001";
+        } else if (device_type == 0x0f) {
+            device = "V-DW21R";
+        } else if (device_type == 0x14) {
+            device = "V-GB2/V-GB3";
+        } else if (device_type == 0x18) {
+            device = "V-DW11/V-DW12";
         }
     }
 
-    char payload[21];
-    if (!has_contact) {
-        for (int i = 0; i < 10; ++i)
-            snprintf(&payload[i * 2], 3, "%02x", b[i]);
-    }
+    char payload[VIVINT_MSG_BIT_LEN / 4 + 1];
+    bitrow_snprint(b, VIVINT_MSG_BIT_LEN, payload, sizeof(payload));
 
     /* clang-format off */
     data_t *data = data_make(
-            "model",        "",              DATA_STRING, "Vivint-Security",
-            "id",           "",              DATA_STRING, id_str,
-            "counter",      "",              DATA_FORMAT, "%04x", DATA_INT, counter,
-            "flags",        "",              DATA_FORMAT, "%02x", DATA_INT, flags,
-            "event_type",   "",              DATA_FORMAT, "%02x", DATA_INT, event_type,
-            "state",        "",              DATA_COND, has_contact,  DATA_STRING, contact_bit ? "open" : "closed",
-            "contact_open", "",              DATA_COND, has_contact,  DATA_INT,     contact_bit,
-            "tamper",       "",              DATA_COND, has_contact,  DATA_INT,     tamper_bit,
-            "reed",         "",              DATA_COND, has_contact,  DATA_INT,     reed_bit,
-            "alarm",        "",              DATA_COND, has_contact,  DATA_INT,     alarm_bit,
-            "battery_low",  "Battery",       DATA_COND, has_contact,  DATA_INT,     battery_low_bit,
-            "heartbeat",    "",              DATA_COND, has_contact,  DATA_INT,     heartbeat_bit,
-            "data",         "",              DATA_COND, !has_contact, DATA_STRING, payload,
-            "mic",          "Integrity",     DATA_STRING, "CRC",
+            "model",         "",              DATA_STRING, "Vivint-Security",
+            "id",            "",              DATA_STRING, id_str,
+            "event",         "Event",         DATA_STRING, event_str,
+            "event_type",    "",              DATA_FORMAT, "%02x", DATA_INT, msg_type,
+            "device",        "Device",        DATA_COND, device != NULL, DATA_STRING, device ? device : "",
+            "device_type",   "Device Type",   DATA_COND, is_poweron,   DATA_FORMAT, "%02x", DATA_INT, device_type,
+            "battery_raw",   "Battery Raw",   DATA_COND, is_poweron,   DATA_INT,    battery_raw,
+            "counter",       "",              DATA_COND, is_encrypted, DATA_FORMAT, "%04x", DATA_INT, counter,
+            "decode_status", "Decode Status", DATA_COND, is_event,     DATA_STRING, status,
+            "flags",         "",              DATA_COND, has_flags,    DATA_FORMAT, "%02x", DATA_INT, flags,
+            "loop1",         "Loop 1",        DATA_COND, has_flags,    DATA_INT,    (flags >> 7) & 1,
+            "tamper",        "Tamper",        DATA_COND, has_flags,    DATA_INT,    (flags >> 6) & 1,
+            "loop2",         "Loop 2",        DATA_COND, has_flags,    DATA_INT,    (flags >> 5) & 1,
+            "loop3",         "Loop 3",        DATA_COND, has_flags,    DATA_INT,    (flags >> 4) & 1,
+            "battery_ok",    "Battery",       DATA_COND, has_flags,    DATA_INT,    !((flags >> 3) & 1),
+            "heartbeat",     "Heartbeat",     DATA_COND, has_flags,    DATA_INT,    (flags >> 2) & 1,
+            "data",          "",              DATA_COND, !has_flags,   DATA_STRING, payload,
+            "mic",           "Integrity",     DATA_STRING, "CRC",
             NULL);
     /* clang-format on */
 
@@ -547,15 +535,19 @@ static int vivint_decode(r_device *decoder, bitbuffer_t *bitbuffer)
 static char const *const output_fields[] = {
         "model",
         "id",
-        "counter",
-        "flags",
+        "event",
         "event_type",
-        "state",
-        "contact_open",
+        "device",
+        "device_type",
+        "battery_raw",
+        "counter",
+        "decode_status",
+        "flags",
+        "loop1",
         "tamper",
-        "reed",
-        "alarm",
-        "battery_low",
+        "loop2",
+        "loop3",
+        "battery_ok",
         "heartbeat",
         "data",
         "mic",
@@ -563,9 +555,9 @@ static char const *const output_fields[] = {
 };
 
 r_device const vivint = {
-        .name        = "Vivint Door/Window Sensor, V-DW21R-345/V-DW11-345",
+        .name        = "Vivint security sensors, V-DW21R/V-DW11 door/window, V-PIR2 motion, V-GB2 glass break, VS-FLD001 flood (-f 345M)",
         .modulation  = OOK_PULSE_MANCHESTER_ZEROBIT,
-        .short_width = 150,
+        .short_width = 139,
         .long_width  = 0,
         .reset_limit = 300,
         .decode_fn   = &vivint_decode,
