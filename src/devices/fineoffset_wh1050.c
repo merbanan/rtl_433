@@ -195,14 +195,11 @@ static int fineoffset_wh1050_decode(r_device *decoder, bitbuffer_t *bitbuffer, u
 }
 
 /**
-Fineoffset or TFA OOK/FSK protocol.
+Fine Offset WH1050 OOK protocol.
 @sa fineoffset_wh1050_decode()
 */
 static int fineoffset_wh1050_callback(r_device *decoder, bitbuffer_t *bitbuffer)
 {
-    unsigned bitpos = 0;
-    int events      = 0;
-
     if (bitbuffer->num_rows != 1) {
         return DECODE_ABORT_EARLY;
     }
@@ -216,26 +213,43 @@ static int fineoffset_wh1050_callback(r_device *decoder, bitbuffer_t *bitbuffer)
        79 bit message.
 
        In both cases, we extract the 72 bits after the preamble.
+    */
+    unsigned bits = bitbuffer->bits_per_row[0];
+    if (bits == 79 && bitbuffer->bb[0][0] == 0xfe) {
+        return fineoffset_wh1050_decode(decoder, bitbuffer, 7, TYPE_OOK);
+    }
+    if (bits == 80 && bitbuffer->bb[0][0] == 0xff) {
+        return fineoffset_wh1050_decode(decoder, bitbuffer, 8, TYPE_OOK);
+    }
+    return DECODE_ABORT_LENGTH;
+}
 
-       For FSK version TFA 30.3151 the preamble is aaaaaa2dd4 and message payload is 6 times repeats (gap, preamble, message, gap, ... ) in one row and 754 bits.
+/**
+TFA 30.3151 FSK protocol.
+@sa fineoffset_wh1050_decode()
+*/
+static int tfa_303151_callback(r_device *decoder, bitbuffer_t *bitbuffer)
+{
+    unsigned bitpos = 0;
+    int events      = 0;
+
+    if (bitbuffer->num_rows != 1) {
+        return DECODE_ABORT_EARLY;
+    }
+
+    /* The preamble is aaaaaa2dd4 and the message is sent 6 or 7 times (gap, preamble, message, gap, ... )
+       in one row of about 754 or 876 bits.
        gap is 11 bits long, preamble need to be searched into a while loop to get the repeated message
     */
-
     unsigned bits = bitbuffer->bits_per_row[0];
-    uint8_t preamble_byte = bitbuffer->bb[0][0]; // for OOK
-    uint8_t const preamble_fsk[] = {0xAA, 0x2D, 0xD4}; // part of preamble and sync word for FSK
-    if (bits == 79 && preamble_byte == 0xfe) {
-        fineoffset_wh1050_decode(decoder, bitbuffer, 7, TYPE_OOK);
-    } else if (bits == 80 && preamble_byte == 0xff) {
-        fineoffset_wh1050_decode(decoder, bitbuffer, 8, TYPE_OOK);
-    } else if (bits > 112 && bits < 1000) {
-        while ((bitpos = bitbuffer_search(bitbuffer, 0, bitpos, preamble_fsk, sizeof(preamble_fsk) * 8)) + 72 <=
-                bitbuffer->bits_per_row[0]) {
-            events += fineoffset_wh1050_decode(decoder, bitbuffer, bitpos + sizeof(preamble_fsk) * 8, TYPE_FSK);
-            bitpos += 123;
-        }
-    } else {
+    if (bits <= 112 || bits >= 1000) {
         return DECODE_ABORT_LENGTH;
+    }
+
+    uint8_t const preamble[] = {0xAA, 0x2D, 0xD4}; // part of preamble and sync word
+    while ((bitpos = bitbuffer_search(bitbuffer, 0, bitpos, preamble, 24) + 24) + 72 <= bits) {
+        events += fineoffset_wh1050_decode(decoder, bitbuffer, bitpos, TYPE_FSK);
+        bitpos += 72;
     }
     return events;
 }
@@ -271,7 +285,7 @@ r_device const tfa_303151 = {
         .short_width = 60,
         .long_width  = 60,
         .reset_limit = 2500,
-        .decode_fn   = &fineoffset_wh1050_callback,
+        .decode_fn   = &tfa_303151_callback,
         .priority    = 10, // Eliminate false positives by letting Fineoffset/Ecowitt WH55 go earlier
         .fields      = output_fields,
 };
