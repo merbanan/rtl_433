@@ -428,6 +428,7 @@
     DECL(ditec_gol4) \
     DECL(jarolift) \
     DECL(fineoffset_wn35) \
+    DECL(tfa_303252) \
     /* Add new decoders here. */
 
 #define DECL(name) extern r_device const name;
