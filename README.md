@@ -514,6 +514,7 @@ See [CONTRIBUTING.md](./docs/CONTRIBUTING.md).
     [417]* Phoenix V2 gate remotes
     [418]* Ditec GOL4 gate remotes
     [419]* Jarolift shutter remotes
+    [420]  Fine Offset Electronics WN35 Leaf Wetness sensor
 
 * Disabled by default, use -R n or a conf file to enable
 
