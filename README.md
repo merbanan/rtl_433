@@ -520,6 +520,7 @@ See [CONTRIBUTING.md](./docs/CONTRIBUTING.md).
     [423]  Careud U901-T, M3-B-WI TPMS
     [424]  Zeepin C240 TPMS
     [425]  Telco TELEVR-LIGHTGS awning remote
+    [426]  Microchip HCS362 KeeLoq PWM, 400 us (Airkey AK3TX4)
 
 * Disabled by default, use -R n or a conf file to enable
 

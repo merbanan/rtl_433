@@ -68,6 +68,11 @@ The preamble is 12 short pulses (0xfff), followed by the 69 data bits, PWM coded
 
     rtl_433 -R 0 -X 'n=HCS362,m=OOK_PWM,s=200,l=400,g=550,r=900'
 
+The Airkey AK3TX4 has twice the pulse width and a preamble of 16 short pulses,
+see https://github.com/merbanan/rtl_433_tests/pull/461
+
+    rtl_433 -R 0 -X 'n=HCS362,m=OOK_PWM,s=400,l=800,g=1500,r=9000'
+
 MC mode:
 
 The preamble is 12 short pulses, followed by a long sync gap, then a hardcoded
@@ -127,19 +132,22 @@ static int hcs362_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     }
     else {
         // Reject codes of wrong length
-        if (bitbuffer->bits_per_row[0] != 12 || bitbuffer->bits_per_row[1] != 69) {
+        // The Airkey sends one pulse as a row and then 16 short pulses
+        int row = bitbuffer->bits_per_row[0] == 1;
+        if ((bitbuffer->bits_per_row[row] != 12 && bitbuffer->bits_per_row[row] != 16)
+                || bitbuffer->bits_per_row[row + 1] != 69) {
             return DECODE_ABORT_LENGTH;
         }
 
         // Reject codes with an incorrect preamble (expected 0xfff)
-        b = bitbuffer->bb[0];
+        b = bitbuffer->bb[row];
         if (b[0] != 0xff || (b[1] & 0xf0) != 0xf0) {
             decoder_log(decoder, 2, __func__, "Preamble not found");
             return DECODE_ABORT_EARLY;
         }
 
-        // Second row is data
-        b = bitbuffer->bb[1];
+        // The next row is data
+        b = bitbuffer->bb[row + 1];
     }
 
     // No need to decode/extract values for simple test
@@ -204,6 +212,18 @@ r_device const hcs362_pwm = {
         .gap_limit   = 550,
         .reset_limit = 900,
         .tolerance   = 50,
+        .decode_fn   = &hcs362_decode,
+        .fields      = output_fields,
+};
+
+r_device const hcs362_pwm_slow = {
+        .name        = "Microchip HCS362 KeeLoq PWM, 400 us (Airkey AK3TX4)",
+        .modulation  = OOK_PULSE_PWM,
+        .short_width = 400, // 1x TE
+        .long_width  = 800, // 2x TE
+        .gap_limit   = 1500,
+        .reset_limit = 9000,
+        .tolerance   = 100,
         .decode_fn   = &hcs362_decode,
         .fields      = output_fields,
 };
