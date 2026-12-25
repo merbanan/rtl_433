@@ -422,6 +422,8 @@
     DECL(nexus_ts808x) \
     DECL(hormann_bisecur) \
     DECL(marantec) \
+    DECL(came_twee) \
+    DECL(came_atomo) \
     /* Add new decoders here. */
 
 #define DECL(name) extern r_device const name;

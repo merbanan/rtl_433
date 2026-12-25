@@ -509,6 +509,8 @@ See [CONTRIBUTING.md](./docs/CONTRIBUTING.md).
     [412]  TS-808x, Brifit, Oria, VOCOO 6202 temperature/humidity sensor
     [413]  Hormann BiSecur garage door remotes
     [414]  Marantec garage door remote
+    [415]* CAME TWEE gate remotes
+    [416]* CAME Atomo gate remotes
 
 * Disabled by default, use -R n or a conf file to enable
 
