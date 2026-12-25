@@ -517,6 +517,7 @@ See [CONTRIBUTING.md](./docs/CONTRIBUTING.md).
     [420]  Fine Offset Electronics WN35 Leaf Wetness sensor
     [421]  TFA Dostmann 30.3252.01/47.3006.01 V2 Rain Gauge and Thermometer
     [422]  Heatmiser PRT-W thermostat (-f 869M)
+    [423]  Careud U901-T, M3-B-WI TPMS
 
 * Disabled by default, use -R n or a conf file to enable
 

@@ -430,6 +430,7 @@
     DECL(fineoffset_wn35) \
     DECL(tfa_303252) \
     DECL(heatmiser_prtw) \
+    DECL(tpms_careud) \
     /* Add new decoders here. */
 
 #define DECL(name) extern r_device const name;
