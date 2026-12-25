@@ -58,6 +58,11 @@ add_test(flex_decoder_missing_values bash -c
     "for key in n name m modulation match preamble decode_uart symbol_zero symbol_one symbol_sync; do \
         ../src/rtl_433 -X n=name,m=OOK_PWM,s=100,l=200,r=1000,$key 2>&1 | grep -q 'Bad flex spec' || exit 1; \
     done")
+# An Elero frame of the maximum length with 11 destinations.
+add_test(elero_max_destinations bash -c
+    "../src/rtl_433 -R 372 -F json \
+        -y '{351}a723a723b5ccb115d108446dbc59801a4d0ac6b8bed87f96f2315930fe81bb737e6f943060a727bf25d88620' \
+        | grep -q 1112131415161718191A1B")
 add_test(flex_decoder bash -c
     "touch empty_file.cu8 && \
     ../src/rtl_433 \
