@@ -112,6 +112,11 @@ static int rojaflex_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     bitbuffer_extract_bytes(bitbuffer, row, start_pos + sizeof(message_preamble) * 8, msg, dataframe_bitcount);
     decoder_log_bitrow(decoder, 2, __func__, msg, dataframe_bitcount, "frame data");
 
+    // The size is always 8, other devices use the same sync word
+    if (msg[LENGTH_OFFSET] != 0x08) {
+        return DECODE_FAIL_SANITY;
+    }
+
     // Check CRC if available
     if (dataframe_bitcount == DATAFRAME_BITCOUNT_INCL_CRC) {
         uint16_t crc_message = (msg[MESSAGE_CRC_OFFSET] << 8 | msg[MESSAGE_CRC_OFFSET + 1]);
