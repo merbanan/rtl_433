@@ -1,7 +1,8 @@
 /** @file
-    GEO mimim+ energy monitor.
+    GEO minim+ and Solo III energy monitors.
 
     Copyright (C) 2022 Lawrence Rust, lvr at softsystem dot co dot uk
+    Copyright (C) 2026 Adam Stanbridge, adam at bitfields dot co dot uk (Solo III)
 
     This program is free software; you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -10,12 +11,13 @@
 */
 
 /** @fn int minim_decode(r_device *decoder, bitbuffer_t *bitbuffer)
-GEO mimim+ energy monitor.
+GEO minim+ and Solo III energy monitors.
 
 @warning This decoder depends on `mktime()` formatting.
 
 @sa geo_minim_ct_sensor_decode()
 @sa geo_minim_display_decode()
+@sa geo_solo3_decode()
 
 The GEO minim+ energy monitor comprises a sensor unit and a display unit.
 https://assets.geotogether.com/sites/4/20170719152420/Minim-Data-sheet.pdf
@@ -24,6 +26,10 @@ The sensor unit is supplied with a detachable current transformer that is
 clipped around the live wire feeding the monitored device. The sensor unit
 is powered by 3x AA batteries that provide for ~2 years of operation. It
 transmits a short (5mS) data packet every ~3 seconds.
+
+The GEO Solo III solar energy monitor comprises a radio unit in the solar
+generation meter, a display unit, and a network hub.
+https://assets.geotogether.com/sites/4/20170719152416/SOL3-A-USG-001_3.pdf
 
 Frequency 868.29 MHz, bit period 25 microseconds (40kbps), modulation FSK_PCM
 
@@ -51,8 +57,11 @@ message type, session ID from pairing. Seen so far:
     fb 06 81 05 // GEO minim+ current sensor
     ea 01 35 2a // GEO minim+ display
     da c1 35 2a // GEO minim+ display
+    a1 00 7b 05 // GEO Solo III current sensor
+    a1 00 7b 1d // GEO Solo III energy totals
 
-Then a byte of packet length 0x05 or 0x2a follows.
+Then a byte of packet length 0x05, 0x2a or 0x1d follows.
+The Solo III also sends packets of length 0x04, 0x0a and 0x0b, contents unknown.
 
 The following Flex decoder will capture the raw data:
 
@@ -257,9 +266,80 @@ static int geo_minim_display_decode(r_device *decoder, bitbuffer_t *bitbuffer, u
     return 1; // Message successfully decoded
 }
 
+/**
+GEO Solo III power and energy totals.
+
+Packet layout:
+
+- 24 bit preamble of alternating 0s and 1s
+- 2 sync bytes: 0x7b 0xb9
+- 3 byte header: contents unknown so far
+- 1 byte packet length: 0x1d (=29)
+- 29 data bytes
+- CRC16
+
+Example:
+
+    ID     LEN ?      UP   GP   UE       GE       IE       EE       TIME     ?    CRC
+    A1007B 1D  484050 0359 00DA 05F6297A 023F586C 0494BB4E 00DDEA3F 6AF99ECC 1FBD 7D12
+
+Data format string:
+
+    ID:24h LEN:8d 24x UP:16d GP:16d UE:32d GE:32d IE:32d EE:32d TIME:32d 16x CRC:16h
+
+All values are big endian.
+
+- UP: Usage power (W)
+- GP: Generation power (W)
+- UE: Usage lifetime energy (Wh), the same as import + generation - export
+- GE: Generation lifetime energy (Wh)
+- IE: Import lifetime energy (Wh)
+- EE: Export lifetime energy (Wh)
+- TIME: Clock, seconds since 1/1/1970
+*/
+static int geo_solo3_decode(r_device *decoder, uint8_t const buf[])
+{
+    char id[7];
+    snprintf(id, sizeof(id), "%02X%02X%02X", buf[0], buf[1], buf[2]);
+
+    int usage_w        = (buf[7] << 8) | buf[8];
+    int generation_w   = (buf[9] << 8) | buf[10];
+    uint32_t usage_wh  = ((uint32_t)buf[11] << 24) | (buf[12] << 16) | (buf[13] << 8) | buf[14];
+    uint32_t gen_wh    = ((uint32_t)buf[15] << 24) | (buf[16] << 16) | (buf[17] << 8) | buf[18];
+    uint32_t import_wh = ((uint32_t)buf[19] << 24) | (buf[20] << 16) | (buf[21] << 8) | buf[22];
+    uint32_t export_wh = ((uint32_t)buf[23] << 24) | (buf[24] << 16) | (buf[25] << 8) | buf[26];
+    time_t clock_s     = ((uint32_t)buf[27] << 24) | (buf[28] << 16) | (buf[29] << 8) | buf[30];
+
+    char clock_str[24] = {0};
+    struct tm *tm      = gmtime(&clock_s);
+    if (tm) {
+        strftime(clock_str, sizeof(clock_str), "%Y-%m-%d %H:%M:%S", tm);
+    }
+
+    /* clang-format off */
+    data_t *data = data_make(
+            "model",                 "",                  DATA_STRING, "GEO-SoloIII",
+            "id",                    "",                  DATA_STRING, id,
+            "power_W",               "Usage Power",       DATA_FORMAT, "%u W", DATA_INT, usage_w,
+            "power_generation_W",    "Generation Power",  DATA_FORMAT, "%u W", DATA_INT, generation_w,
+            "energy_kWh",            "Usage Energy",      DATA_FORMAT, "%.3f kWh", DATA_DOUBLE, usage_wh * 0.001,
+            "energy_generation_kWh", "Generation Energy", DATA_FORMAT, "%.3f kWh", DATA_DOUBLE, gen_wh * 0.001,
+            "energy_import_kWh",     "Import Energy",     DATA_FORMAT, "%.3f kWh", DATA_DOUBLE, import_wh * 0.001,
+            "energy_export_kWh",     "Export Energy",     DATA_FORMAT, "%.3f kWh", DATA_DOUBLE, export_wh * 0.001,
+            "clock",                 "Clock",             DATA_STRING, clock_str,
+            "mic",                   "Integrity",         DATA_STRING, "CRC",
+            NULL);
+    /* clang-format on */
+
+    decoder_output_data(decoder, data);
+
+    return 1; // Message successfully decoded
+}
+
 // packet type magic numbers
 #define MLEN_DISPLAY 0x2a
 #define MLEN_CT 0x05
+#define MLEN_SOLO3 0x1d
 
 static int minim_decode(r_device *decoder, bitbuffer_t *bitbuffer)
 {
@@ -297,7 +377,7 @@ static int minim_decode(r_device *decoder, bitbuffer_t *bitbuffer)
 
     // Determine frame type based on packet length
     int data_length = buf[3];
-    if (data_length != MLEN_DISPLAY && data_length != MLEN_CT) {
+    if (data_length != MLEN_DISPLAY && data_length != MLEN_CT && data_length != MLEN_SOLO3) {
         decoder_logf(decoder, 1, __func__,
                 "Unknown header %02x%02x%02x%02x",
                 buf[0], buf[1], buf[2], buf[3]);
@@ -339,6 +419,9 @@ static int minim_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     if (data_length == MLEN_CT) {
         return geo_minim_ct_sensor_decode(decoder, bitbuffer, buf, bytes);
     }
+    if (data_length == MLEN_SOLO3) {
+        return geo_solo3_decode(decoder, buf);
+    }
 
     return DECODE_FAIL_SANITY;
 }
@@ -351,7 +434,11 @@ static char const *const output_fields[] = {
         "flags4",
         "uptime_s",
         "power_W",
+        "power_generation_W",
         "energy_kWh",
+        "energy_generation_kWh",
+        "energy_import_kWh",
+        "energy_export_kWh",
         "clock",
         "flags5",
         "flags15",
@@ -360,7 +447,7 @@ static char const *const output_fields[] = {
 };
 
 r_device const geo_minim = {
-        .name           = "GEO minim+ energy monitor",
+        .name           = "GEO minim+ and Solo III energy monitors",
         .modulation     = FSK_PULSE_PCM,
         .short_width    = 24,
         .long_width     = 24,

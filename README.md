@@ -318,7 +318,7 @@ See [CONTRIBUTING.md](./docs/CONTRIBUTING.md).
     [221]  Fine Offset Electronics WN34S/L/D, WN38 and Froggit DP150/D35 temperature sensor
     [222]  Rubicson Pool Thermometer 48942
     [223]  Badger ORION water meter, 100kbps (-f 916.45M -s 1200k)
-    [224]  GEO minim+ energy monitor
+    [224]  GEO minim+ and Solo III energy monitors
     [225]  TyreGuard 400 TPMS
     [226]  Kia TPMS (-s 1000k)
     [227]  SRSmith Pool Light Remote Control SRS-2C-TX (-f 915M)
