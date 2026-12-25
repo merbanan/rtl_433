@@ -126,7 +126,7 @@ static void usage(int exit_code)
             "       e.g. for SoapySDR -t \"antenna=A,bandwidth=4.5M,rfnotch_ctrl=false\"\n"
             "       for RTL-SDR use \"direct_samp[=1]\", \"offset_tune[=1]\", \"digital_agc[=1]\", \"biastee[=1]\"\n"
             "  [-f <frequency>] Receive frequency(s) (default: %d Hz)\n"
-            "  [-H <seconds>] Hop interval for polling of multiple frequencies (default: %d seconds)\n"
+            "  [-H <seconds>] Hop interval, only used with multiple frequencies (default: %d seconds)\n"
             "  [-p <ppm_error>] Correct rtl-sdr tuner frequency offset error (default: 0)\n"
             "  [-s <sample rate>] Set sample rate (default: %d Hz)\n"
             "  [-D quit | restart | pause | manual] Input device run mode options (default: quit).\n"
@@ -139,8 +139,8 @@ static void usage(int exit_code)
             "  [-Y level=<dB level>] Manual detection level used to determine pulses (-1.0 to -30.0) (0=auto).\n"
             "  [-Y minlevel=<dB level>] Manual minimum detection level used to determine pulses (-1.0 to -99.0).\n"
             "  [-Y minsnr=<dB level>] Minimum SNR to determine pulses (1.0 to 99.0).\n"
-            "  [-Y autolevel] Set minlevel automatically based on average estimated noise.\n"
-            "  [-Y squelch] Skip frames below estimated noise level to reduce cpu load.\n"
+            "  [-Y autolevel] Set minlevel automatically based on average estimated noise (default: off).\n"
+            "  [-Y squelch] Skip frames below estimated noise level to reduce cpu load (default: off).\n"
             "  [-Y ampest | magest] Choose amplitude or magnitude level estimator.\n"
             "  [-Y filter=<value>] Manual FM low-pass filter cutoff to separate simultaneous transmissions: us (1-9999, e.g. 20), Hz (10000+), or ratio of sample rate (0.0-1.0).\n",
             DEFAULT_FREQUENCY, DEFAULT_HOP_TIME, DEFAULT_SAMPLE_RATE);
@@ -161,9 +161,9 @@ static void usage(int exit_code)
             "       Specify host/port for syslog with e.g. -F syslog:127.0.0.1:1514\n"
             "  [-M time[:<options>] | protocol | level | noise[:<secs>] | stats | bits | help] Add various meta data to each output.\n"
             "  [-K FILE | PATH | <tag> | <key>=<tag>] Add an expanded token or fixed tag to every output line.\n"
-            "  [-C native | si | customary] Convert units in decoded output.\n"
+            "  [-C native | si | customary] Convert units in decoded output (default: native).\n"
             "  [-n <value>] Specify number of samples to take (each sample is an I/Q pair)\n"
-            "  [-T <seconds>] Specify number of seconds to run, also 12:34 or 1h23m45s\n"
+            "  [-T <seconds>] Specify number of seconds to run, also 12:34 or 1h23m45s (default: run until stopped)\n"
             "  [-E hop | quit] Hop/Quit after outputting successful event(s)\n"
             "  [-h] Output this usage help and exit\n"
             "       Use -d, -g, -R, -X, -F, -M, -r, -w, or -W without argument for more help\n\n");

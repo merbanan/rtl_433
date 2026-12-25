@@ -58,7 +58,7 @@ See [CONTRIBUTING.md](./docs/CONTRIBUTING.md).
        e.g. for SoapySDR -t "antenna=A,bandwidth=4.5M,rfnotch_ctrl=false"
        for RTL-SDR use "direct_samp[=1]", "offset_tune[=1]", "digital_agc[=1]", "biastee[=1]"
   [-f <frequency>] Receive frequency(s) (default: 433920000 Hz)
-  [-H <seconds>] Hop interval for polling of multiple frequencies (default: 600 seconds)
+  [-H <seconds>] Hop interval, only used with multiple frequencies (default: 600 seconds)
   [-p <ppm_error>] Correct rtl-sdr tuner frequency offset error (default: 0)
   [-s <sample rate>] Set sample rate (default: 250000 Hz)
   [-D quit | restart | pause | manual] Input device run mode options (default: quit).
@@ -71,8 +71,8 @@ See [CONTRIBUTING.md](./docs/CONTRIBUTING.md).
   [-Y level=<dB level>] Manual detection level used to determine pulses (-1.0 to -30.0) (0=auto).
   [-Y minlevel=<dB level>] Manual minimum detection level used to determine pulses (-1.0 to -99.0).
   [-Y minsnr=<dB level>] Minimum SNR to determine pulses (1.0 to 99.0).
-  [-Y autolevel] Set minlevel automatically based on average estimated noise.
-  [-Y squelch] Skip frames below estimated noise level to reduce cpu load.
+  [-Y autolevel] Set minlevel automatically based on average estimated noise (default: off).
+  [-Y squelch] Skip frames below estimated noise level to reduce cpu load (default: off).
   [-Y ampest | magest] Choose amplitude or magnitude level estimator.
   [-Y filter=<value>] Manual FM low-pass filter cutoff to separate simultaneous transmissions: us (1-9999, e.g. 20), Hz (10000+), or ratio of sample rate (0.0-1.0).
 		= Analyze/Debug options =
@@ -91,9 +91,9 @@ See [CONTRIBUTING.md](./docs/CONTRIBUTING.md).
        Specify host/port for syslog with e.g. -F syslog:127.0.0.1:1514
   [-M time[:<options>] | protocol | level | noise[:<secs>] | stats | bits | help] Add various meta data to each output.
   [-K FILE | PATH | <tag> | <key>=<tag>] Add an expanded token or fixed tag to every output line.
-  [-C native | si | customary] Convert units in decoded output.
+  [-C native | si | customary] Convert units in decoded output (default: native).
   [-n <value>] Specify number of samples to take (each sample is an I/Q pair)
-  [-T <seconds>] Specify number of seconds to run, also 12:34 or 1h23m45s
+  [-T <seconds>] Specify number of seconds to run, also 12:34 or 1h23m45s (default: run until stopped)
   [-E hop | quit] Hop/Quit after outputting successful event(s)
   [-h] Output this usage help and exit
        Use -d, -g, -R, -X, -F, -M, -r, -w, or -W without argument for more help
