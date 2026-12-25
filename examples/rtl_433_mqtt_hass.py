@@ -219,7 +219,7 @@ mappings = {
             "device_class": "voltage",
             "name": "Battery mV",
             "unit_of_measurement": "mV",
-            "value_template": "{{ float(value) }}",
+            "value_template": "{{ value|float|round(2) }}",
             "state_class": "measurement",
             "entity_category": "diagnostic"
         }
@@ -232,7 +232,7 @@ mappings = {
             "device_class": "voltage",
             "name": "Supercap V",
             "unit_of_measurement": "V",
-            "value_template": "{{ float(value) }}",
+            "value_template": "{{ value|float|round(2) }}",
             "state_class": "measurement",
             "entity_category": "diagnostic"
         }
@@ -245,7 +245,7 @@ mappings = {
             "device_class": "humidity",
             "name": "Humidity",
             "unit_of_measurement": "%",
-            "value_template": "{{ value|float }}",
+            "value_template": "{{ value|float|round(2) }}",
             "state_class": "measurement"
         }
     },
@@ -256,7 +256,7 @@ mappings = {
             "device_class": "humidity",
             "name": "Humidity 1",
             "unit_of_measurement": "%",
-            "value_template": "{{ value|float }}",
+            "value_template": "{{ value|float|round(2) }}",
             "state_class": "measurement"
         }
     },
@@ -267,7 +267,7 @@ mappings = {
             "device_class": "humidity",
             "name": "Humidity 2",
             "unit_of_measurement": "%",
-            "value_template": "{{ value|float }}",
+            "value_template": "{{ value|float|round(2) }}",
             "state_class": "measurement"
         }
     },
@@ -279,7 +279,7 @@ mappings = {
             "device_class": "moisture",
             "name": "Moisture",
             "unit_of_measurement": "%",
-            "value_template": "{{ value|float }}",
+            "value_template": "{{ value|float|round(2) }}",
             "state_class": "measurement"
         }
     },
@@ -291,7 +291,7 @@ mappings = {
             "device_class": "conductivity",
             "name": "Conductivity",
             "unit_of_measurement": "μS/cm",
-            "value_template": "{{ value|float }}",
+            "value_template": "{{ value|float|round(2) }}",
             "state_class": "measurement"
         }
     },
@@ -327,7 +327,7 @@ mappings = {
             "device_class": "pressure",
             "name": "Pressure",
             "unit_of_measurement": "hPa",
-            "value_template": "{{ value|float }}",
+            "value_template": "{{ value|float|round(2) }}",
             "state_class": "measurement"
         }
     },
@@ -339,7 +339,7 @@ mappings = {
             "device_class": "pressure",
             "name": "Pressure",
             "unit_of_measurement": "kPa",
-            "value_template": "{{ value|float }}",
+            "value_template": "{{ value|float|round(2) }}",
             "state_class": "measurement"
         }
     },
@@ -351,7 +351,7 @@ mappings = {
             "device_class": "wind_speed",
             "name": "Wind Speed",
             "unit_of_measurement": "km/h",
-            "value_template": "{{ value|float }}",
+            "value_template": "{{ value|float|round(2) }}",
             "state_class": "measurement"
         }
     },
@@ -363,7 +363,7 @@ mappings = {
             "device_class": "wind_speed",
             "name": "Wind Speed",
             "unit_of_measurement": "km/h",
-            "value_template": "{{ value|float }}",
+            "value_template": "{{ value|float|round(2) }}",
             "state_class": "measurement"
         }
     },
@@ -375,7 +375,7 @@ mappings = {
             "device_class": "wind_speed",
             "name": "Wind Speed",
             "unit_of_measurement": "mph",
-            "value_template": "{{ value|float }}",
+            "value_template": "{{ value|float|round(2) }}",
             "state_class": "measurement"
         }
     },
@@ -399,7 +399,7 @@ mappings = {
             "device_class": "wind_speed",
             "name": "Wind Speed",
             "unit_of_measurement": "km/h",
-            "value_template": "{{ float(value|float) * 3.6 }}",
+            "value_template": "{{ (float(value|float) * 3.6) | round(2) }}",
             "state_class": "measurement"
         }
     },
@@ -411,7 +411,7 @@ mappings = {
             "device_class": "wind_speed",
             "name": "Gust Speed",
             "unit_of_measurement": "km/h",
-            "value_template": "{{ value|float }}",
+            "value_template": "{{ value|float|round(2) }}",
             "state_class": "measurement"
         }
     },
@@ -423,7 +423,7 @@ mappings = {
             "device_class": "wind_speed",
             "name": "Wind max speed",
             "unit_of_measurement": "km/h",
-            "value_template": "{{ value|float }}",
+            "value_template": "{{ value|float|round(2) }}",
             "state_class": "measurement"
         }
     },
@@ -447,7 +447,7 @@ mappings = {
             "device_class": "wind_speed",
             "name": "Gust Speed",
             "unit_of_measurement": "km/h",
-            "value_template": "{{ float(value|float) * 3.6 }}",
+            "value_template": "{{ (float(value|float) * 3.6) | round(2) }}",
             "state_class": "measurement"
         }
     },
@@ -458,7 +458,7 @@ mappings = {
         "config": {
             "name": "Wind Direction",
             "unit_of_measurement": "°",
-            "value_template": "{{ value|float }}",
+            "value_template": "{{ value|float|round(2) }}",
             "state_class": "measurement"
         }
     },
@@ -482,7 +482,7 @@ mappings = {
             "device_class": "precipitation_intensity",
             "name": "Rain Rate",
             "unit_of_measurement": "mm/h",
-            "value_template": "{{ value|float }}",
+            "value_template": "{{ value|float|round(2) }}",
             "state_class": "measurement"
         }
     },
@@ -660,7 +660,7 @@ mappings = {
         "config": {
             "name": "Depth",
             "unit_of_measurement": "cm",
-            "value_template": "{{ value|float }}",
+            "value_template": "{{ value|float|round(2) }}",
             "state_class": "measurement"
         }
     },
@@ -672,7 +672,7 @@ mappings = {
             "device_class": "power",
             "name": "Power",
             "unit_of_measurement": "W",
-            "value_template": "{{ value|float }}",
+            "value_template": "{{ value|float|round(2) }}",
             "state_class": "measurement"
         }
     },
@@ -684,7 +684,7 @@ mappings = {
             "device_class": "energy",
             "name": "Energy",
             "unit_of_measurement": "kWh",
-            "value_template": "{{ value|float }}",
+            "value_template": "{{ value|float|round(2) }}",
             "state_class": "total_increasing"
         }
     },
@@ -696,7 +696,7 @@ mappings = {
             "device_class": "current",
             "name": "Current",
             "unit_of_measurement": "A",
-            "value_template": "{{ value|float }}",
+            "value_template": "{{ value|float|round(2) }}",
             "state_class": "measurement"
         }
     },
@@ -708,7 +708,7 @@ mappings = {
             "device_class": "voltage",
             "name": "Voltage",
             "unit_of_measurement": "V",
-            "value_template": "{{ value|float }}",
+            "value_template": "{{ value|float|round(2) }}",
             "state_class": "measurement"
         }
     },
@@ -902,7 +902,7 @@ mappings = {
             "device_class": "pm25",
             "name": "PM 2.5 Concentration",
             "unit_of_measurement": "µg/m³",
-            "value_template": "{{ value|float }}",
+            "value_template": "{{ value|float|round(2) }}",
             "state_class": "measurement"
         }
     },
@@ -915,7 +915,7 @@ mappings = {
             "device_class": "pm10",
             "name": "PM 10 Concentration",
             "unit_of_measurement": "µg/m³",
-            "value_template": "{{ value|float }}",
+            "value_template": "{{ value|float|round(2) }}",
             "state_class": "measurement"
         }
     },
@@ -928,7 +928,7 @@ mappings = {
             "device_class": "pm10",
             "name": "Estimated PM 10 Concentration",
             "unit_of_measurement": "µg/m³",
-            "value_template": "{{ value|float }}",
+            "value_template": "{{ value|float|round(2) }}",
             "state_class": "measurement"
         }
     },
