@@ -129,6 +129,18 @@ if [ "$ready" != 1 ]; then
 fi
 echo "Decode observed and HTTP server ready on $BASE"
 
+# --- get_stats lists the active decoder, get_stats summary only the totals ---
+stats=$(curl -s --max-time 10 "$BASE/cmd?cmd=get_stats")
+summary=$(curl -s --max-time 10 "$BASE/cmd?cmd=get_stats&arg=summary")
+case "$stats" in
+    *"$DEVICE_NAME"*) echo "ok: get_stats" ;;
+    *) echo "NOT OK: get_stats: $stats" >&2; exit 1 ;;
+esac
+case "$summary" in
+    *'"stats":[]'*) echo "ok: get_stats summary" ;;
+    *) echo "NOT OK: get_stats summary: $summary" >&2; exit 1 ;;
+esac
+
 # --- the actual assertion: the decode is retrievable over the WS API ---
 echo "--- ws read-back ---"
 if python3 "$SCRIPT_DIR/ws-probe.py" "$HOST" "$HTTPPORT" 10 "$EXPECT_MODEL"; then

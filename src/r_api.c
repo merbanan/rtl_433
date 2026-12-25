@@ -1004,7 +1004,7 @@ void data_acquired_handler(r_device *r_dev, data_t *data)
     data_free(data);
 }
 
-// level 0: do not report (don't call this), 1: report successful devices, 2: report active devices, 3: report all
+// level 0: report only totals, 1: report successful devices, 2: report active devices, 3: report all
 data_t *create_report_data(r_cfg_t *cfg, int level)
 {
     list_t *r_devs = &cfg->demod->r_devs;
