@@ -20,7 +20,8 @@ The packet starts with 576 uS start pulse.
 - 1 is defined as a 880 uS gap followed by a 450 uS pulse.
 
 Transmissions consist of the start bit followed by bursts of 20 bits,
-repeated up to 11 times; 4 identical repeats are required to decode.
+repeated about 11 times. The gap between the repeats is longer than 10 ms,
+so each repeat is received as a message of its own.
 
 As written, the PPM code always interprets a narrow gap as a 1 and a
 long gap as a 0, however the actual data over the air is inverted,
@@ -52,8 +53,8 @@ COMMAND is one of the following:
     value: 0x01-0x07. On my remote, the speeds are shown as 8 - value.
 
 - 4 (0x04)
-    value: 0x00-0xc3. The value is the intensity percentage.
-           0x00 is off, 0xc3 is 99% (full).
+    value: 0x00-0x63. The value is the intensity percentage.
+           0x00 is off, 0x63 is 99% (full).
 
 - 5 (0x05)
     value: 0x00 is 'off', 0x01 is on.
@@ -87,23 +88,24 @@ static int regency_fan_decode(r_device *decoder, bitbuffer_t *bitbuffer)
             /* 15 */ "invalid",
     };
 
-    bitbuffer_invert(bitbuffer);
-
-    // Require 4 identical repeats instead of decoding every row, to
-    // reject coincidental collisions with unrelated devices.
-    int row = bitbuffer_find_repeated_row(bitbuffer, 4, 21);
-    if (row < 0) {
+    if (bitbuffer->num_rows != 1) {
         return DECODE_ABORT_EARLY;
     }
-    if (bitbuffer->bits_per_row[row] != 21) {
-        decoder_logf(decoder, 2, __func__, "Expected 21 bits, got %d.", bitbuffer->bits_per_row[row]);
+    if (bitbuffer->bits_per_row[0] != 21) {
         return DECODE_ABORT_LENGTH;
+    }
+
+    bitbuffer_invert(bitbuffer);
+
+    // The start bit is always 0
+    if (bitbuffer->bb[0][0] & 0x80) {
+        return DECODE_ABORT_EARLY;
     }
 
     // Row is 1 start bit + 20 data bits; bitbuffer_extract_bytes' own
     // end-of-length masking zero-pads the last 4 bits for reflect_bytes().
     uint8_t bytes[3];
-    bitbuffer_extract_bytes(bitbuffer, row, 1, bytes, 20);
+    bitbuffer_extract_bytes(bitbuffer, 0, 1, bytes, 20);
     reflect_bytes(bytes, 3);
 
     // Calculate nibble sum and compare
@@ -121,7 +123,11 @@ static int regency_fan_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     char value_string[64] = {0};
 
     switch (command) {
-    case 1: // 1 is the command to STOP
+    case 1: // stop, only 0xc0 is documented
+        if (value != 0xc0) {
+            decoder_logf(decoder, 2, __func__, "Implausible stop value: %d", value);
+            return DECODE_FAIL_SANITY;
+        }
         snprintf(value_string, sizeof(value_string), "stop");
         break;
 
@@ -133,8 +139,8 @@ static int regency_fan_decode(r_device *decoder, bitbuffer_t *bitbuffer)
         snprintf(value_string, sizeof(value_string), "speed %d", value);
         break;
 
-    case 4: // light intensity, documented range 0x00-0xc3 (99% full)
-        if (value > 0xc3) {
+    case 4: // light intensity, documented range 0x00-0x63 (99% full)
+        if (value > 0x63) {
             decoder_logf(decoder, 2, __func__, "Implausible light intensity value: %d", value);
             return DECODE_FAIL_SANITY;
         }
