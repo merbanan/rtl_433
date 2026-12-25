@@ -140,7 +140,7 @@ static int elero_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     int counter  = frame[1];
     uint32_t src = (uint32_t)frame[7] << 16 | (uint32_t)frame[8] << 8 | frame[9];
 
-    char channel_str[11];
+    char channel_str[2 * 11 + 1]; // a 40 byte frame has room for up to 11 destinations
     char *p = channel_str;
     for (unsigned i = 0; i < ndst; ++i) {
         p += sprintf(p, "%02X", frame[17 + i]);
