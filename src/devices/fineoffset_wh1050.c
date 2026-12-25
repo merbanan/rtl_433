@@ -114,7 +114,7 @@ static int fineoffset_wh1050_decode(r_device *decoder, bitbuffer_t *bitbuffer, u
     bitbuffer_extract_bytes(bitbuffer, 0, bitpos, br, 9 * 8);
 
     if (crc8(br, 9, 0x31, 0x00)) {
-        return 0; // DECODE_FAIL_MIC;
+        return DECODE_FAIL_MIC;
     }
 
     // GETTING MESSAGE TYPE
@@ -187,7 +187,7 @@ static int fineoffset_wh1050_decode(r_device *decoder, bitbuffer_t *bitbuffer, u
     }
     else {
         decoder_logf(decoder, 1, __func__, "Unknown msg type %x", msg_type);
-        return 0; // DECODE_FAIL_MIC;
+        return DECODE_FAIL_SANITY;
     }
 
     decoder_output_data(decoder, data);
@@ -230,16 +230,14 @@ TFA 30.3151 FSK protocol.
 */
 static int tfa_303151_callback(r_device *decoder, bitbuffer_t *bitbuffer)
 {
-    unsigned bitpos = 0;
-    int events      = 0;
-
     if (bitbuffer->num_rows != 1) {
         return DECODE_ABORT_EARLY;
     }
 
     /* The preamble is aaaaaa2dd4 and the message is sent 6 or 7 times (gap, preamble, message, gap, ... )
        in one row of about 754 or 876 bits.
-       gap is 11 bits long, preamble need to be searched into a while loop to get the repeated message
+       The CRC alone also accepts damaged messages of other sensors with the same sync word,
+       so loop over the repeats until two in a row are the same.
     */
     unsigned bits = bitbuffer->bits_per_row[0];
     if (bits <= 112 || bits >= 1000) {
@@ -247,11 +245,18 @@ static int tfa_303151_callback(r_device *decoder, bitbuffer_t *bitbuffer)
     }
 
     uint8_t const preamble[] = {0xAA, 0x2D, 0xD4}; // part of preamble and sync word
-    while ((bitpos = bitbuffer_search(bitbuffer, 0, bitpos, preamble, 24) + 24) + 72 <= bits) {
-        events += fineoffset_wh1050_decode(decoder, bitbuffer, bitpos, TYPE_FSK);
-        bitpos += 72;
+    unsigned bitpos = bitbuffer_search(bitbuffer, 0, 0, preamble, 24) + 24;
+    unsigned next;
+    while ((next = bitbuffer_search(bitbuffer, 0, bitpos, preamble, 24) + 24) + 72 <= bits) {
+        uint8_t b[2][9];
+        bitbuffer_extract_bytes(bitbuffer, 0, bitpos, b[0], 72);
+        bitbuffer_extract_bytes(bitbuffer, 0, next, b[1], 72);
+        if (!memcmp(b[0], b[1], 9)) {
+            return fineoffset_wh1050_decode(decoder, bitbuffer, bitpos, TYPE_FSK);
+        }
+        bitpos = next;
     }
-    return events;
+    return DECODE_ABORT_EARLY;
 }
 
 static char const *const output_fields[] = {
