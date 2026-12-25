@@ -394,7 +394,7 @@ See [CONTRIBUTING.md](./docs/CONTRIBUTING.md).
     [297]  ThermoPro TP211B/TP212B Thermometer
     [298]  TRW TPMS OOK OEM and Clone models
     [299]  TRW TPMS FSK OEM and Clone models
-    [300]  Govee Water Leak Detector H5059
+    [300]  Govee Water Leak Detector H5059 (-f 912.3M)
     [301]  Astrostart 2000 Car Remote (-f 372.4M)
     [302]  Compustar 1WG3R Car Remote
     [303]  Chrysler Car Remote (-f 315.1M -s 920k)

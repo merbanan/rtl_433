@@ -356,7 +356,7 @@ static char const *const output_fields[] = {
 
 /* Device registration and demod timing profile. */
 r_device const govee_h5059 = {
-        .name        = "Govee Water Leak Detector H5059",
+        .name        = "Govee Water Leak Detector H5059 (-f 912.3M)",
         .modulation  = FSK_PULSE_PCM,
         .short_width = 100,
         .long_width  = 100,
