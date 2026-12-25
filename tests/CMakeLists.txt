@@ -89,10 +89,10 @@ set_tests_properties(flex_decoder_w_full_getter_map PROPERTIES
 add_test(flex_decoder_w_oversized_getter_map
     ../src/rtl_433
     -F json
-    -X "n=name,m=OOK_PWM,s=100,l=200,r=1000,get=@0:{8}:code:[0:v0 1:v1 2:v2 3:v3 4:v4 5:v5 6:v6 7:v7 8:v8 9:v9 10:v10 11:v11 12:v12 13:v13 14:v14 15:v15 16:v16]"
+    -X "n=name,m=OOK_PWM,s=100,l=200,r=1000,get=@0:{8}:code:[0:v0 1:v1 2:v2 3:v3 4:v4 5:v5 6:v6 7:v7 8:v8 9:v9 10:v10 11:v11 12:v12 13:v13 14:v14 15:v15 16:v16 17:v17 18:v18 19:v19 20:v20 21:v21 22:v22 23:v23 24:v24 25:v25 26:v26 27:v27 28:v28 29:v29 30:v30 31:v31 32:v32]"
     -y {8}ff)
 set_tests_properties(flex_decoder_w_oversized_getter_map PROPERTIES
-    PASS_REGULAR_EXPRESSION "map has more than 16 entries")
+    PASS_REGULAR_EXPRESSION "map has more than 32 entries")
 
 # OpenSSL-generated LoRaWAN 1.0.x uplink containing an ELSYS ERS CO2 payload.
 add_test(elsys_ers_lorawan

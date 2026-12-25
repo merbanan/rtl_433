@@ -73,7 +73,7 @@ struct flex_map {
     char val[FLEX_GET_STR_LEN];
 };
 
-#define GETTER_MAP_SLOTS 16
+#define GETTER_MAP_SLOTS 32
 
 struct flex_get {
     unsigned bit_offset;
