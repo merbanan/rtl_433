@@ -292,6 +292,7 @@ add_library(r_433 STATIC
     devices/hcs200.c
     devices/hcs361.c
     devices/hcs362.c
+    devices/heatmiser_prtw.c
     devices/hideki.c
     devices/hollarm.c
     devices/holman_ws5029.c

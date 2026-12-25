@@ -429,6 +429,7 @@
     DECL(jarolift) \
     DECL(fineoffset_wn35) \
     DECL(tfa_303252) \
+    DECL(heatmiser_prtw) \
     /* Add new decoders here. */
 
 #define DECL(name) extern r_device const name;
