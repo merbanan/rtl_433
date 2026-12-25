@@ -331,7 +331,8 @@ static int fineoffset_WH24_callback(r_device *decoder, bitbuffer_t *bitbuffer)
 
     // Classification heuristics
     if (bitbuffer->bits_per_row[0] - bit_offset - 17 * 8 < 8) {
-        if (bit_offset < 61) {
+        // WH24 has up to 57 bits until the end of the sync word, a WH65 with a cut off postamble 60 or more
+        if (bit_offset < 59) {
             type = MODEL_WH24; // nominal 3 bits postamble
         }
         else {
