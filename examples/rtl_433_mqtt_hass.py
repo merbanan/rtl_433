@@ -595,6 +595,17 @@ mappings = {
         }
     },
 
+    "opened": {
+        "device_type": "binary_sensor",
+        "object_suffix": "opening",
+        "config": {
+            "device_class": "opening",
+            "force_update": "true",
+            "payload_on": "1",
+            "payload_off": "0"
+        }
+    },
+
     "closed": {
         "device_type": "binary_sensor",
         "object_suffix": "opening",

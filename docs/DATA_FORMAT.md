@@ -72,6 +72,9 @@ Examples:
 * **setpoint_C** (**setpoint_F**) (double) (Optional)
   * Thermal set point of a thermostat device in degrees Celsius (Fahrenheit).
 
+* **contact_open** (integer) (Optional)
+  * State of a door or window contact, 1 for open and 0 for closed. New decoders should use this instead of e.g. `closed`, `opened` or `state`.
+
 * **humidity** (double) (Optional)
   * Humidity from a hygrometer sensor in % relative humidity
 
