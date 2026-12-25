@@ -147,6 +147,13 @@ static int lacrosse_r1_decode(r_device *decoder, bitbuffer_t *bitbuffer)
         rev = 9; // LTV-W1/W2
     }
     else if (chk == 0 && b[10] != 0) {
+        // The LTV-WSDTH01 has the same length and CRC, but valid values for humidity and wind direction here
+        int humidity  = ((b[5] & 0x0f) << 8) | b[6];
+        int direction = ((b[8] & 0x0f) << 8) | b[9];
+        if (humidity <= 100 && direction <= 360) {
+            decoder_log(decoder, 1, __func__, "LTV-WSDTH01 message");
+            return DECODE_FAIL_SANITY;
+        }
         rev = 3; // LTV-R3 and TFA 30.3802.02
     }
     else {
