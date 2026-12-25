@@ -17,12 +17,12 @@
 NetAtmo outdoor temperature/humidity sensor and ultrasonic anemometer.
 
 There are several different message types with different message lengths.
-All signals are transmitted with a preamble (multiple) 0xa, followed by the syncword 0xe712,
+All signals are transmitted with a preamble (multiple) 0xa, followed by a 16 bit syncword,
 followed by the data length byte and the data segment, and finished by a two byte CRC.
 CRC16 calculation over all bytes after syncword should result in 0, if there were no bit errors
 
-- Data rate: 97.600 kbit/s
-- Sync word: 0xe712, e.g. using match=aae712 to eliminate false syncs
+- Data rate: 97.600 kbit/s to 100 kbit/s
+- Sync word: differs between installations, 0xe712, 0x8e4b and 0x8c6e are known, see issue #3649
 
 ## Message Formats (after sync word):
 
@@ -107,18 +107,13 @@ Every 6 seconds, example:
 
 To get all raw messages from all NetAtmo sensors:
 
-    rtl_433 -f 868.95M -s 300k  -R - -X 'n=netatmoTHW,m=FSK_PCM,s=8.5,l=8.5,r=800,preamble=aaaae712,match=e712' -M level
-
-e.g. use "match=e71219" to get only the TH data message
+    rtl_433 -f 868.95M -s 1024k -R 0 -X 'n=netatmoTHW,m=FSK_PCM,s=8.5,l=8.5,r=800,preamble=aaaa' -M level
 
 */
 
 static int netatmo_thw_decode(r_device *decoder, bitbuffer_t *bitbuffer)
 {
-    uint8_t const preamble[] = {
-            0xaa, 0xaa,             // preamble
-            0xe7, 0x12,             // sync word
-    };
+    uint8_t const preamble[] = {0xaa, 0xaa};
 
     if (bitbuffer->num_rows != 1) {
         return DECODE_ABORT_EARLY;
@@ -128,33 +123,45 @@ static int netatmo_thw_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     // Validate message and reject it as fast as possible : check for preamble
     unsigned start_pos = bitbuffer_search(bitbuffer, row, 0, preamble, sizeof(preamble) * 8);
 
-    if (start_pos == bitbuffer->bits_per_row[row]) {
-        return DECODE_ABORT_EARLY; // no preamble detected
+    // Skip to the first bit pair that is not preamble
+    unsigned const row_bits = bitbuffer->bits_per_row[row];
+    while (start_pos + 2 <= row_bits
+            && bitrow_get_bit(bitbuffer->bb[row], start_pos)
+            && !bitrow_get_bit(bitbuffer->bb[row], start_pos + 1)) {
+        start_pos += 2;
+    }
+    if (start_pos + 2 > row_bits) {
+        return DECODE_ABORT_EARLY; // no preamble or no data after it
     }
 
-    uint8_t len;
-    bitbuffer_extract_bytes(bitbuffer, row, start_pos + sizeof(preamble) * 8, &len, 8);
-
-    if (start_pos + sizeof(preamble) * 8 + (len + 2) * 8 > bitbuffer->bits_per_row[row]) {
-        return DECODE_ABORT_LENGTH; // truncated message
-    }
-
+    // The sync word is not known, and the first bits of it can look like the preamble
     uint8_t frame[256 + 2 + 1] = {0}; // uint8_t max bytes + 2 bytes crc + 1 length byte
-    frame[0] = len;
+    int ret = DECODE_ABORT_LENGTH;
+    for (unsigned back = 0; back <= 4; back += 2) {
+        unsigned const len_pos = start_pos - back + 16;
+        if (len_pos + 9 * 8 > row_bits) {
+            continue; // shorter than the shortest message
+        }
 
-    // Get frame (len don't include the length byte and the crc16 bytes)
-    bitbuffer_extract_bytes(bitbuffer, row,
-            start_pos + (sizeof(preamble) + 1) * 8,
-            &frame[1], (len + 2) * 8);
+        uint8_t len;
+        bitbuffer_extract_bytes(bitbuffer, row, len_pos, &len, 8);
+        if (len < 6 || len_pos + (1 + len + 2) * 8 > row_bits) {
+            continue; // invalid length or truncated message
+        }
 
-    decoder_log_bitrow(decoder, 2, __func__, frame, (len + 1) * 8, "frame data");
+        // Get frame (len don't include the length byte and the crc16 bytes)
+        bitbuffer_extract_bytes(bitbuffer, row, len_pos, frame, (1 + len + 2) * 8);
+        decoder_log_bitrow(decoder, 2, __func__, frame, (1 + len + 2) * 8, "frame data");
 
-    uint16_t crc = crc16(frame, len + 1, 0x8005, 0xffff);
-
-    if ((frame[len + 1] << 8 | frame[len + 2]) != crc) {
-        decoder_logf(decoder, 1, __func__, "CRC invalid %04x != %04x",
-                frame[len + 1] << 8 | frame[len + 2], crc);
-        return DECODE_FAIL_MIC;
+        if (crc16(frame, 1 + len + 2, 0x8005, 0xffff) == 0) {
+            ret = 1;
+            break;
+        }
+        decoder_log(decoder, 1, __func__, "CRC invalid");
+        ret = DECODE_FAIL_MIC;
+    }
+    if (ret <= 0) {
+        return ret;
     }
     uint8_t *b = frame;
 
