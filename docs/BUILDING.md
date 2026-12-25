@@ -13,6 +13,10 @@ The libraries and header files for RTL-SDR and/or SoapySDR should be installed b
 
 Some distributions offer nightly builds.
 
+The Linux amd64 binaries on the GitHub release page are built on Ubuntu 24.04 and
+need its library versions. If a library like `librtlsdr.so.2` is not found on your
+distribution, build rtl_433 from source.
+
 ### openSUSE
 
 openSUSE users of at least Leap 42.3 or Tumbleweed can add the repository with daily builds:
