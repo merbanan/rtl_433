@@ -431,6 +431,7 @@
     DECL(tfa_303252) \
     DECL(heatmiser_prtw) \
     DECL(tpms_careud) \
+    DECL(tpms_zeepin) \
     /* Add new decoders here. */
 
 #define DECL(name) extern r_device const name;
