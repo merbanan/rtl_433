@@ -31,6 +31,7 @@ struct pulse_detect {
     int use_mag_est;          ///< Whether the envelope data is an amplitude or magnitude.
     int ook_fixed_high_level; ///< Manual detection level override, 0 = auto.
     int ook_min_high_level;   ///< Minimum estimate of high level (-12 dB: 1000 amp, 4000 mag).
+    int min_pulse_samples;    ///< Minimum width of a pulse or gap in samples.
     int ook_high_low_ratio;   ///< Default ratio between high and low (noise) level (9 dB: x8 amp, 11 dB: x3.6 mag).
 
     enum {
@@ -67,6 +68,7 @@ pulse_detect_t *pulse_detect_create(void)
     }
 
     pulse_detect_set_levels(pulse_detect, 0, 0.0f, -12.1442f, 9.0f, 0);
+    pulse_detect_set_min_pulse(pulse_detect, PD_MIN_PULSE_SAMPLES);
 
     return pulse_detect;
 }
@@ -112,6 +114,11 @@ void pulse_detect_set_levels(pulse_detect_t *pulse_detect, int use_mag_est, floa
     //        fixed_high_level, pulse_detect->ook_fixed_high_level,
     //        min_high_level, pulse_detect->ook_min_high_level,
     //        high_low_ratio, pulse_detect->ook_high_low_ratio);
+}
+
+void pulse_detect_set_min_pulse(pulse_detect_t *pulse_detect, int min_pulse_samples)
+{
+    pulse_detect->min_pulse_samples = min_pulse_samples;
 }
 
 /// convert amplitude (16384 FS) to attenuation in (integer) dB, offset by 3.
@@ -264,7 +271,7 @@ int pulse_detect_package(pulse_detect_t *pulse_detect, int16_t const *envelope_d
             break;
         case PD_OOK_STATE_PULSE:
             // Check for spurious short pulses
-            if (s->pulse_length < PD_MIN_PULSE_SAMPLES) {
+            if (s->pulse_length < s->min_pulse_samples) {
                 if (pulses->num_pulses <= 1) {
                     // if this was the first pulse go back to idle
                     s->ook_state = PD_OOK_STATE_IDLE;
@@ -369,7 +376,7 @@ int pulse_detect_package(pulse_detect_t *pulse_detect, int16_t const *envelope_d
                 // End of pulse detected?
                 if (am_n < (ook_threshold - ook_hysteresis)) {    // Gap?
                     // Check for spurious short pulses
-                    if (s->pulse_length < PD_MIN_PULSE_SAMPLES) {
+                    if (s->pulse_length < s->min_pulse_samples) {
                         if (pulses->num_pulses <= 1) {
                             // if this was the first pulse go back to idle
                             s->ook_state = PD_OOK_STATE_IDLE;
@@ -407,7 +414,7 @@ int pulse_detect_package(pulse_detect_t *pulse_detect, int16_t const *envelope_d
                     s->ook_state = PD_OOK_STATE_PULSE;
                 }
                 // Or this gap is for real?
-                else if (s->pulse_length >= PD_MIN_PULSE_SAMPLES) {
+                else if (s->pulse_length >= s->min_pulse_samples) {
                     s->ook_state = PD_OOK_STATE_GAP;
                     pulses->ook_low_estimate  = s->ook_low_estimate;
                     pulses->ook_high_estimate = s->ook_high_estimate;

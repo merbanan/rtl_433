@@ -18,6 +18,7 @@
 #include "compat_time.h"
 #include "lora.h"
 #include "lora_fm.h"
+#include "psk_demod.h"
 
 struct dm_state {
     float auto_level;
@@ -52,6 +53,12 @@ struct dm_state {
     filter_state_t lowpass_filter_state;
     demodfm_state_t demod_FM_state;
     int enable_FM_demod;
+    psk_demod_t *psk_demod; // only allocated if there are PSK decoders
+    pulse_detect_t *psk_pulse_detect;
+    pulse_data_t psk_pulse_data;
+    unsigned psk_hold;   // samples left to run the PSK demodulation after a signal
+    float psk_rssi_db;   // envelope peak of the last buffer with a signal
+    int16_t psk_buf[MAXIMAL_BUF_LENGTH]; // PSK demodulated signal
     samp_grab_t *samp_grab;
     am_analyze_t *am_analyze;
     int analyze_pulses;

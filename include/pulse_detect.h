@@ -72,6 +72,9 @@ void pulse_detect_retry_fsk(pulse_detect_t *pulse_detect);
 /// @param verbosity Debug output verbosity, 0=None, 1=Levels, 2=Histograms
 void pulse_detect_set_levels(pulse_detect_t *pulse_detect, int use_mag_est, float fixed_high_level, float min_high_level, float high_low_ratio, int verbosity);
 
+/// Set the minimum pulse and gap width in samples, default is 10.
+void pulse_detect_set_min_pulse(pulse_detect_t *pulse_detect, int min_pulse_samples);
+
 /// Detect an OOK envelope and expose carrier spans for downstream demodulation.
 ///
 /// Call repeatedly with the same buffer until PULSE_DETECT_END is returned.

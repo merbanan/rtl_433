@@ -30,9 +30,10 @@
 #include "r_util.h"
 #include "am_analyze.h"
 #include "logger.h"
+#include "c_util.h" // for MAX()
 #include "fatal.h"
 
-static void calc_rssi_snr(struct dm_state const *demod, pulse_data_t *pulse_data)
+static void calc_rssi_snr(struct dm_state const *demod, pulse_data_t *pulse_data, int use_mag_est)
 {
     float ook_high_estimate      = pulse_data->ook_high_estimate > 0 ? pulse_data->ook_high_estimate : 1;
     float ook_low_estimate       = pulse_data->ook_low_estimate > 0 ? pulse_data->ook_low_estimate : 1;
@@ -46,7 +47,7 @@ static void calc_rssi_snr(struct dm_state const *demod, pulse_data_t *pulse_data
     pulse_data->centerfreq_hz    = demod->center_frequency;
     pulse_data->depth_bits       = demod->sample_size * 4;
     // NOTE: for (CU8) amplitude is 10x (because it's squares)
-    if (demod->sample_size == 2 && !demod->use_mag_est) {                    // amplitude (CU8)
+    if (demod->sample_size == 2 && !use_mag_est) {                           // amplitude (CU8)
         pulse_data->range_db = 42.1442f;                                     // 10*log10f(16384.0f) == 20*log10f(128.0f)
         pulse_data->rssi_db  = 10.0f * log10f(ook_high_estimate) - 42.1442f; // 10*log10f(16384.0f)
         pulse_data->noise_db = 10.0f * log10f(ook_low_estimate) - 42.1442f;  // 10*log10f(16384.0f)
@@ -99,6 +100,11 @@ void reset_sdr_flow(r_cfg_t *cfg)
     demod->lora_fm_segment       = 0;
 
     pulse_detect_reset(demod->pulse_detect);
+    demod->psk_hold = demod->samp_rate / 4;
+    if (demod->psk_demod) {
+        pulse_detect_reset(demod->psk_pulse_detect);
+        psk_demod_reset(demod->psk_demod);
+    }
     for (unsigned i = 0; i < FSK_PULSE_DETECTOR_COUNT; ++i) {
         pulse_detect_fsk_init(&demod->pulse_detect_fsk[i]);
     }
@@ -362,7 +368,7 @@ static int process_ook_package(r_cfg_t *cfg, unsigned n_samples)
     struct dm_state *demod = cfg->demod;
     char time_str[LOCAL_TIME_BUFLEN];
 
-    calc_rssi_snr(demod, &demod->pulse_data);
+    calc_rssi_snr(demod, &demod->pulse_data, demod->use_mag_est);
     if (demod->analyze_pulses) {
         fprintf(stderr, "Detected OOK package\t%s\n", time_pos_str(cfg, demod->pulse_data.start_ago, time_str));
     }
@@ -406,6 +412,63 @@ static int process_ook_package(r_cfg_t *cfg, unsigned n_samples)
         demod->frame_quality = p_quality > demod->frame_quality ? p_quality : demod->frame_quality;
     }
     return p_events;
+}
+
+/// Demodulate, detect and decode PSK packages.
+static int process_psk_packages(struct dm_state *demod, uint8_t const *iq_buf, unsigned n_samples)
+{
+    int events = 0;
+    // the magnitude of the unfiltered signal, higher than the output level
+    float const level     = demod->level_limit < 0.0f ? demod->level_limit : demod->min_level_auto + PSK_LEVEL_OFFSET;
+    float const min_level = DB_TO_MAG(level);
+
+    // skip quiet buffers, but run long enough to complete a package
+    if (n_samples) {
+        int const is_amp   = demod->sample_size == 2 && !demod->use_mag_est;
+        int const am_level = is_amp ? 0.5f * min_level * min_level / 16384.0f : 0.7f * min_level;
+        int peak           = 0;
+        for (unsigned i = 0; i < n_samples; ++i) {
+            peak = MAX(peak, demod->am_buf[i]);
+        }
+        if (peak >= am_level) {
+            demod->psk_hold    = demod->samp_rate / 4 + n_samples;
+            demod->psk_rssi_db = is_amp ? AMP_TO_DB(peak) : MAG_TO_DB(peak);
+        }
+        if (demod->psk_hold < n_samples) {
+            return 0;
+        }
+        demod->psk_hold -= n_samples;
+    }
+
+    if (n_samples) {
+        unsigned const width = psk_demod_bpsk(demod->psk_demod, iq_buf, demod->sample_size,
+                demod->psk_buf, n_samples, demod->samp_rate, min_level);
+        pulse_detect_set_min_pulse(demod->psk_pulse_detect, width / 2 + 1);
+    }
+
+    int event;
+    do {
+        pulse_detect_span_t span;
+        event = pulse_detect_package(demod->psk_pulse_detect, demod->psk_buf, demod->buf.fm,
+                n_samples, demod->samp_rate, demod->input_pos, &demod->psk_pulse_data, &span);
+        if (event == PULSE_DETECT_OOK) {
+            calc_rssi_snr(demod, &demod->psk_pulse_data, 1);
+            // the output level of the demodulator is lower than the signal
+            demod->psk_pulse_data.rssi_db = demod->psk_rssi_db;
+            demod->psk_pulse_data.snr_db  = demod->psk_rssi_db - demod->psk_pulse_data.noise_db;
+            // data_acquired_handler() uses the meta data from pulse_data
+            demod->lora_spreading_factor     = 0;
+            demod->fsk_pulse_data.fsk_f2_est = 0;
+            pulse_data_t const ook_pulse_data = demod->pulse_data;
+            demod->pulse_data                 = demod->psk_pulse_data;
+            int const p_events                = run_psk_demods(&demod->r_devs, &demod->pulse_data);
+            demod->pulse_data                 = ook_pulse_data;
+            demod->total_frames_events += p_events > 0;
+            demod->frames_events += p_events > 0;
+            events += p_events;
+        }
+    } while (event != PULSE_DETECT_END);
+    return events;
 }
 
 /**
@@ -508,6 +571,9 @@ int push_sdr_flow(r_cfg_t *cfg, unsigned char *iq_buf, uint32_t len)
             print_logf(LOG_WARNING, "Auto Level", "Estimated noise level is %.1f dB, adjusting minimum detection level to %.1f dB",
                     demod->noise_level, demod->min_level_auto);
             pulse_detect_set_levels(demod->pulse_detect, demod->use_mag_est, demod->level_limit, demod->min_level_auto, demod->min_snr, demod->detect_verbosity);
+            if (demod->psk_demod) {
+                pulse_detect_set_levels(demod->psk_pulse_detect, 1, demod->level_limit, demod->min_level_auto + PSK_LEVEL_OFFSET, demod->min_snr, LOG_WARNING);
+            }
         }
     } else {
         demod->noise_level = (demod->noise_level * 31 + avg_db) / 32; // slow rise over 32 frames
@@ -597,6 +663,9 @@ int push_sdr_flow(r_cfg_t *cfg, unsigned char *iq_buf, uint32_t len)
             d_events += dispatch_lora_packets(demod, packets, packet_count, n_samples);
         }
     }
+    if (demod->psk_demod && iq_input && process_frame) {
+        d_events += process_psk_packages(demod, iq_buf, n_samples);
+    }
     if (demod->r_devs.len || demod->analyze_pulses || demod->dumper.len || demod->samp_grab) {
         // Detect a package and loop through demodulators with pulse data
         int package_type = PULSE_DATA_OOK;  // Just to get us started
@@ -644,7 +713,7 @@ int push_sdr_flow(r_cfg_t *cfg, unsigned char *iq_buf, uint32_t len)
                                 fsk_detector_name(d), demod->fsk_pulse_data_all[d].num_pulses);
                     }
                     demod->fsk_pulse_data = demod->fsk_pulse_data_all[d];
-                    calc_rssi_snr(demod, &demod->fsk_pulse_data);
+                    calc_rssi_snr(demod, &demod->fsk_pulse_data, demod->use_mag_est);
                     p_events += run_fsk_demods(&demod->r_devs, &demod->fsk_pulse_data);
                 }
                 // A burst on a later pulse of the envelope package must decode, in any mode.

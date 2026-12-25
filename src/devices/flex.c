@@ -417,10 +417,12 @@ static void help(void)
             "\tFSK_PCM :         FSK Pulse Code Modulation\n"
             "\tFSK_PWM :         FSK Pulse Width Modulation\n"
             "\tFSK_MC_ZEROBIT :  Manchester Code with fixed leading zero bit\n"
+            "\tPSK_DBPSK :       Differential Binary Phase Shift Keying, same phase = 1\n"
             "<short>, <long>, <sync> are nominal modulation timings in us,\n"
             "<reset>, <gap>, <tolerance> are maximum modulation timings in us:\n"
             "PCM/RZ  short: Nominal width of pulse [us]\n"
             "         long: Nominal width of bit period [us]\n"
+            "DBPSK   short, long: Nominal width of bit period [us]\n"
             "PPM     short: Nominal width of '0' gap [us]\n"
             "         long: Nominal width of '1' gap [us]\n"
             "PWM     short: Nominal width of '1' pulse [us]\n"
@@ -528,6 +530,8 @@ static unsigned parse_modulation(char const *str)
         return FSK_PULSE_PWM;
     else if (!strcasecmp(str, "FSK_MC_ZEROBIT"))
         return FSK_PULSE_MANCHESTER_ZEROBIT;
+    else if (!strcasecmp(str, "PSK_DBPSK"))
+        return PSK_PULSE_DBPSK;
     else {
         fprintf(stderr, "Bad flex spec, unknown modulation!\n");
         usage();

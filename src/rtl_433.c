@@ -1595,6 +1595,8 @@ int main(int argc, char **argv) {
         register_all_protocols(cfg, 0); // register all defaults
     }
 
+    init_psk_demod(cfg);
+
     // check if we need FM demod
     for (void **iter = demod->r_devs.elems; iter && *iter; ++iter) {
         r_device *r_dev = *iter;
@@ -1717,6 +1719,7 @@ int main(int argc, char **argv) {
                     list_push(&single_dev, r_dev);
                     if (!pulse_data.fsk_f2_est) {
                         r += run_ook_demods(&single_dev, &pulse_data);
+                        r += run_psk_demods(&single_dev, &pulse_data);
                     }
                     else {
                         r += run_fsk_demods(&single_dev, &pulse_data);
@@ -1732,6 +1735,7 @@ int main(int argc, char **argv) {
                 rfraw_parse(&pulse_data, line);
                 if (!pulse_data.fsk_f2_est) {
                     r += run_ook_demods(&demod->r_devs, &pulse_data);
+                    r += run_psk_demods(&demod->r_devs, &pulse_data);
                 }
                 else
                     r += run_fsk_demods(&demod->r_devs, &pulse_data);
@@ -1760,6 +1764,7 @@ int main(int argc, char **argv) {
             rfraw_parse(&pulse_data, cfg->test_data);
             if (!pulse_data.fsk_f2_est) {
                 r += run_ook_demods(&demod->r_devs, &pulse_data);
+                r += run_psk_demods(&demod->r_devs, &pulse_data);
             }
             else {
                 r += run_fsk_demods(&demod->r_devs, &pulse_data);
@@ -1868,6 +1873,7 @@ int main(int argc, char **argv) {
                     }
                     else {
                         int p_events = run_ook_demods(&demod->r_devs, &demod->pulse_data);
+                        p_events += run_psk_demods(&demod->r_devs, &demod->pulse_data);
                         if (cfg->verbosity >= LOG_DEBUG) {
                             pulse_data_print(&demod->pulse_data);
                         }

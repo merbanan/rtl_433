@@ -237,6 +237,10 @@ void r_free_cfg(r_cfg_t *cfg)
 
     pulse_detect_free(cfg->demod->pulse_detect);
     cfg->demod->pulse_detect = NULL;
+    psk_demod_free(cfg->demod->psk_demod);
+    cfg->demod->psk_demod = NULL;
+    pulse_detect_free(cfg->demod->psk_pulse_detect);
+    cfg->demod->psk_pulse_detect = NULL;
 
     lora_fft_demod_free(cfg->demod->lora_fft_demod);
     cfg->demod->lora_fft_demod = NULL;
@@ -533,7 +537,8 @@ int run_ook_demods(list_t *r_devs, pulse_data_t *pulse_data)
             case OOK_PULSE_RZI:
                 p_events += pulse_slicer_rzi(pulse_data, r_dev);
                 break;
-            // FSK decoders
+            // PSK and FSK decoders
+            case PSK_PULSE_DBPSK:
             case FSK_PULSE_PCM:
             case FSK_PULSE_PWM:
             case FSK_PULSE_MANCHESTER_ZEROBIT:
@@ -542,6 +547,45 @@ int run_ook_demods(list_t *r_devs, pulse_data_t *pulse_data)
             default:
                 fprintf(stderr, "Unknown modulation %u in protocol!\n", r_dev->modulation);
             }
+        }
+    }
+
+    return p_events;
+}
+
+void init_psk_demod(r_cfg_t *cfg)
+{
+    struct dm_state *demod = cfg->demod;
+
+    // the shortest bit sets the filter
+    float bit_width = 0.0f;
+    for (void **iter = demod->r_devs.elems; iter && *iter; ++iter) {
+        r_device const *r_dev = *iter;
+        if (r_dev->modulation == PSK_PULSE_DBPSK
+                && (bit_width <= 0.0f || r_dev->long_width < bit_width)) {
+            bit_width = r_dev->long_width;
+        }
+    }
+    if (bit_width <= 0.0f) {
+        return;
+    }
+
+    demod->psk_demod        = psk_demod_create(bit_width);
+    demod->psk_pulse_detect = pulse_detect_create();
+    if (!demod->psk_demod || !demod->psk_pulse_detect) {
+        FATAL_CALLOC("init_psk_demod()");
+    }
+    pulse_detect_set_levels(demod->psk_pulse_detect, 1, demod->level_limit, demod->min_level + PSK_LEVEL_OFFSET, demod->min_snr, LOG_WARNING);
+}
+
+int run_psk_demods(list_t *r_devs, pulse_data_t *pulse_data)
+{
+    int p_events = 0;
+
+    for (void **iter = r_devs->elems; iter && *iter; ++iter) {
+        r_device *r_dev = *iter;
+        if (r_dev->modulation == PSK_PULSE_DBPSK) {
+            p_events += pulse_slicer_dbpsk(pulse_data, r_dev);
         }
     }
 
@@ -579,6 +623,7 @@ int run_fsk_demods(list_t *r_devs, pulse_data_t *fsk_pulse_data)
             case OOK_PULSE_PWM_OSV1:
             case OOK_PULSE_NRZS:
             case OOK_PULSE_RZI:
+            case PSK_PULSE_DBPSK:
                 break;
             case FSK_PULSE_PCM:
                 p_events += pulse_slicer_pcm(fsk_pulse_data, r_dev);

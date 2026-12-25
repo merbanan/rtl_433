@@ -121,6 +121,7 @@ add_library(r_433 STATIC
     output_rtltcp.c
     output_trigger.c
     output_udp.c
+    psk_demod.c
     pulse_analyzer.c
     pulse_data.c
     pulse_detect.c

@@ -172,6 +172,16 @@ int pulse_slicer_osv1(pulse_data_t const *pulses, r_device *device);
 /// @return number of events processed
 int pulse_slicer_rzi(pulse_data_t const *pulses, r_device *device);
 
+/// Slice differential BPSK, pulses and gaps are the two phases. A phase change is a 0 bit,
+/// a bit period without a change is a 1 bit.
+///
+/// The bit clock follows the edges, this works with few samples per bit.
+///
+/// @param pulses The pulse data, see psk_demod_bpsk()
+/// @param device long_width is the bit period, gap_limit and reset_limit are the maximum gaps
+/// @return number of events processed
+int pulse_slicer_dbpsk(struct pulse_data const *pulses, struct r_device *device);
+
 /// Simulate demodulation using a given signal code string.
 ///
 /// The (optionally "0x" prefixed) hex code is processed into a bitbuffer_t.

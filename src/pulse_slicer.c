@@ -926,6 +926,54 @@ int pulse_slicer_rzi(pulse_data_t const *pulses, r_device *device)
     return events;
 }
 
+int pulse_slicer_dbpsk(pulse_data_t const *pulses, r_device *device)
+{
+    float const samples_per_us = pulses->sample_rate / 1.0e6f;
+    float const s_long         = device->long_width * samples_per_us;
+    float const s_reset        = device->reset_limit * samples_per_us;
+    float const s_gap          = device->gap_limit > 0.0f ? device->gap_limit * samples_per_us : s_reset;
+
+    if (s_long < 2.0f) {
+        print_logf(LOG_WARNING, __func__, "sample rate too low for protocol %u \"%s\"", device->protocol_num, device->name);
+        return 0;
+    }
+
+    int const max_gap = (int)(s_gap / s_long) + 1; // no overflow at the end of message
+    int events        = 0;
+    bitbuffer_t bits  = {0};
+    float phase       = 0.0f; // distance of the last edge to the bit clock
+
+    for (unsigned n = 0; n < pulses->num_pulses; ++n) {
+        for (int is_pulse = 1; is_pulse >= 0; --is_pulse) {
+            int const width = is_pulse ? pulses->pulse[n] : pulses->gap[n];
+            int const count = (int)fmaxf((width + phase) / s_long + 0.5f, 0.0f);
+            // follow the edges to correct small errors of the bit width
+            phase = (width + phase - count * s_long) * 0.7f;
+
+            // a phase change and then bits with the same phase
+            if (count > 0) {
+                bitbuffer_add_bit(&bits, 0);
+            }
+            for (int i = 1; i < (is_pulse ? count : MIN(count, max_gap)); ++i) {
+                bitbuffer_add_bit(&bits, 1);
+            }
+        }
+
+        if (n == pulses->num_pulses - 1 || pulses->gap[n] > s_reset) {
+            if (bits.bits_per_row[0] > 0 || bits.num_rows > 1) {
+                events += account_event(device, &bits, __func__);
+            }
+            phase = 0.0f;
+        }
+        else if (pulses->gap[n] > s_gap) {
+            bitbuffer_add_row(&bits);
+            phase = 0.0f;
+        }
+    }
+
+    return events;
+}
+
 int pulse_slicer_string(const char *code, r_device *device)
 {
     int events = 0;

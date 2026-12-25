@@ -49,6 +49,11 @@ char const **determine_csv_fields(struct r_cfg *cfg, char const *const *well_kno
 
 int run_ook_demods(struct list *r_devs, struct pulse_data *pulse_data);
 
+/// Enable the PSK demodulation if there are PSK decoders.
+void init_psk_demod(struct r_cfg *cfg);
+
+int run_psk_demods(struct list *r_devs, struct pulse_data *pulse_data);
+
 int run_fsk_demods(struct list *r_devs, struct pulse_data *fsk_pulse_data);
 
 int get_lora_params(struct list *r_devs, unsigned *spreading_factor,

@@ -228,6 +228,7 @@ where:
 - `FSK_PCM` :         FSK Pulse Code Modulation
 - `FSK_PWM` :         FSK Pulse Width Modulation
 - `FSK_MC_ZEROBIT` :  Manchester Code with fixed leading zero bit
+- `PSK_DBPSK` :       Differential Binary Phase Shift Keying, same phase = 1
 
 `<short>`, `<long>`, `<sync>` are nominal modulation timings in us,
 `<reset>`, `<gap>`, `<tolerance>` are maximum modulation timings in us:
