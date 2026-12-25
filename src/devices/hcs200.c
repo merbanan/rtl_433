@@ -127,6 +127,65 @@ static int hcs200_callback(r_device *decoder, bitbuffer_t *bitbuffer)
     return 1;
 }
 
+/**
+Jarolift shutter remotes.
+
+KeeLoq based with the timing of the HCS200, but a different frame: a 1500 us pulse and 8 short
+pulses as warm-up, a 3.8 ms gap, then 72 bits, LSB first.
+
+|  0-31 | Encrypted Portion
+| 32-59 | Serial Number
+| 60-63 | Button (1 learn, 2 down, 4 stop, 8 up)
+| 64-71 | Group
+
+There is no integrity check, so the decoder is disabled by default.
+
+Protocol from the Flipper Zero firmware, `lib/subghz/protocols/jarolift.c`.
+*/
+static int jarolift_decode(r_device *decoder, bitbuffer_t *bitbuffer)
+{
+    // The last two rows are the warm-up and the data
+    int row = bitbuffer->num_rows - 1;
+    if (row < 1 || bitbuffer->bits_per_row[row] != 72 || bitbuffer->bits_per_row[row - 1] != 8) {
+        return DECODE_ABORT_LENGTH;
+    }
+    if (bitbuffer->bb[row - 1][0] != 0xff) {
+        return DECODE_ABORT_EARLY;
+    }
+
+    uint8_t b[9];
+    bitbuffer_extract_bytes(bitbuffer, row, 0, b, 72);
+    reflect_bytes(b, 9);
+
+    uint32_t encrypted = ((uint32_t)b[3] << 24) | (b[2] << 16) | (b[1] << 8) | b[0];
+    int serial         = ((b[7] & 0x0f) << 24) | (b[6] << 16) | (b[5] << 8) | b[4];
+    int button         = b[7] >> 4;
+    int group          = b[8];
+
+    // Reject all one data (only short pulses)
+    if (encrypted == 0xffffffff && serial == 0xfffffff) {
+        return DECODE_FAIL_SANITY;
+    }
+
+    char encrypted_str[9];
+    snprintf(encrypted_str, sizeof(encrypted_str), "%08X", encrypted);
+    char serial_str[9];
+    snprintf(serial_str, sizeof(serial_str), "%07X", serial);
+
+    /* clang-format off */
+    data_t *data = data_make(
+            "model",            "",             DATA_STRING,    "Jarolift-Remote",
+            "id",               "",             DATA_STRING,    serial_str,
+            "button",           "Button",       DATA_INT,       button,
+            "group",            "Group",        DATA_INT,       group,
+            "encrypted",        "",             DATA_STRING,    encrypted_str,
+            NULL);
+    /* clang-format on */
+
+    decoder_output_data(decoder, data);
+    return 1;
+}
+
 static char const *const output_fields[] = {
         "model",
         "id",
@@ -162,4 +221,26 @@ r_device const hcs200_fsk = {
         .tolerance   = 199,
         .decode_fn   = &hcs200_callback,
         .fields      = output_fields,
+};
+
+static char const *const jarolift_output_fields[] = {
+        "model",
+        "id",
+        "button",
+        "group",
+        "encrypted",
+        NULL,
+};
+
+r_device const jarolift = {
+        .name        = "Jarolift shutter remotes",
+        .modulation  = OOK_PULSE_PWM,
+        .short_width = 400,
+        .long_width  = 800,
+        .gap_limit   = 1500,
+        .reset_limit = 9000,
+        .tolerance   = 199,
+        .decode_fn   = &jarolift_decode,
+        .disabled    = 1, // no integrity check
+        .fields      = jarolift_output_fields,
 };

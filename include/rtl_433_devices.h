@@ -426,6 +426,7 @@
     DECL(came_atomo) \
     DECL(phoenix_v2) \
     DECL(ditec_gol4) \
+    DECL(jarolift) \
     /* Add new decoders here. */
 
 #define DECL(name) extern r_device const name;
