@@ -878,7 +878,10 @@ int pulse_slicer_rzi(pulse_data_t const *pulses, r_device *device)
     int s_short = device->short_width * samples_per_us;
     int s_long  = device->long_width * samples_per_us;
     int s_reset = device->reset_limit * samples_per_us;
-    int s_base  = s_long - s_short; // tail-high of a 0-bit's own period
+
+    // bit period and tail-high of a 0-bit's own period, not rounded to samples
+    float f_long = device->long_width * samples_per_us;
+    float f_base = f_long - device->short_width * samples_per_us;
 
     // check for rounding to zero
     if ((device->short_width > 0 && s_short <= 0)
@@ -896,9 +899,7 @@ int pulse_slicer_rzi(pulse_data_t const *pulses, r_device *device)
         // The high run since the last dip (or since the start of the
         // message, at_start) counts consecutive 1-bits.
         int high = pulses->pulse[n];
-        int ones = at_start
-                ? (high + s_long / 2) / s_long
-                : (high - s_base + s_long / 2) / s_long;
+        int ones = (int)((at_start ? high : high - f_base) / f_long + 0.5f);
         at_start = 0;
         if (ones < 0) {
             ones = 0;
