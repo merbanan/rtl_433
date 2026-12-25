@@ -27,6 +27,10 @@ Inputs are selected with the `-d` option:
 
 ### RTL-SDR
 
+All variants of librtlsdr work with rtl_433. Some newer dongles, like the RTL-SDR Blog V4, need a recent version:
+release 2.0 or newer of the [Osmocom rtl-sdr](https://gitea.osmocom.org/sdr/rtl-sdr) or the
+[RTL-SDR Blog driver](https://github.com/rtlsdrblog/rtl-sdr-blog). An older version might find the dongle but receive nothing.
+
 For RTL-SDR use the `-d` option as:
 
 ```
@@ -510,6 +514,14 @@ E.g. a UDP text payload of
 <165>1 2019-08-29T06:38:19Z raspi.fritz.box rtl_433 - - - {"time":"2019-08-29 08:38:19","model":"Nexus-TH","id":42,"channel":2,"battery_ok":1,"temperature_C":20.5,"humidity":83}
 ```
 See also [RFC 5424 - The Syslog Protocol](https://tools.ietf.org/html/rfc5424#page-8)
+
+### HTTP output
+
+Use `-F http` to add a HTTP server with a web UI, an API, and streams of the decoded events.
+The web UI is then at http://localhost:8433/
+
+The server listens on all network interfaces and can also change settings like the frequency and gain. There is no password.
+Limit it to the local computer with `-F http://127.0.0.1:8433`
 
 ### NULL output
 
