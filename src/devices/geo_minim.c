@@ -297,8 +297,10 @@ All values are big endian.
 - EE: Export lifetime energy (Wh)
 - TIME: Clock, seconds since 1/1/1970
 */
-static int geo_solo3_decode(r_device *decoder, uint8_t const buf[])
+static int geo_solo3_decode(r_device *decoder, bitbuffer_t *bitbuffer, uint8_t const buf[])
 {
+    (void)bitbuffer;
+
     char id[7];
     snprintf(id, sizeof(id), "%02X%02X%02X", buf[0], buf[1], buf[2]);
 
@@ -420,7 +422,7 @@ static int minim_decode(r_device *decoder, bitbuffer_t *bitbuffer)
         return geo_minim_ct_sensor_decode(decoder, bitbuffer, buf, bytes);
     }
     if (data_length == MLEN_SOLO3) {
-        return geo_solo3_decode(decoder, buf);
+        return geo_solo3_decode(decoder, bitbuffer, buf);
     }
 
     return DECODE_FAIL_SANITY;
