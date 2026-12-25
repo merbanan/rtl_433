@@ -512,6 +512,7 @@ See [CONTRIBUTING.md](./docs/CONTRIBUTING.md).
     [415]* CAME TWEE gate remotes
     [416]* CAME Atomo gate remotes
     [417]* Phoenix V2 gate remotes
+    [418]* Ditec GOL4 gate remotes
 
 * Disabled by default, use -R n or a conf file to enable
 
