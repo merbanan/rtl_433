@@ -56,7 +56,7 @@ typedef struct {
     int16_t minn;
     int16_t midd;
     int skip_samples;
-    int restarted;        ///< Detection restarted on the second envelope pulse after a lead-in
+    int restarted;        ///< Detection restarted on a later envelope pulse, not as a retry
     unsigned first_pulse; ///< Index of the envelope pulse detection started on
 
     int16_t median_samples[3]; ///< Median filter history
@@ -135,6 +135,7 @@ void pulse_detect_fsk_minmax_wrap_up(pulse_detect_fsk_t *s, pulse_data_t *fsk_pu
 /// pulse_detect_fsk_finalize(). A ready package left unaccepted is unchanged.
 /// PULSE_DETECT_START resets the detector and pulse data,
 /// PULSE_DETECT_RESTART and PULSE_DETECT_RETRY do the same starting at the new envelope pulse.
+/// After PULSE_DETECT_RESTART only a long burst after a clear gap is accepted as FSK.
 /// The caller ages fsk_pulses->start_ago once per input buffer.
 ///
 /// @param s Internal state
