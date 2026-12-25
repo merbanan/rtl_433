@@ -424,6 +424,7 @@
     DECL(marantec) \
     DECL(came_twee) \
     DECL(came_atomo) \
+    DECL(phoenix_v2) \
     /* Add new decoders here. */
 
 #define DECL(name) extern r_device const name;
