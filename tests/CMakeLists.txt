@@ -14,6 +14,13 @@ if(UNIX)
 endif()
 add_test(pulse-detect-test pulse-detect-test)
 
+add_executable(psk-demod-test psk-demod-test.c)
+target_link_libraries(psk-demod-test r_433)
+if(UNIX)
+    target_link_libraries(psk-demod-test m)
+endif()
+add_test(psk-demod-test psk-demod-test)
+
 add_executable(fft-test fft-test.c ../src/fft.c)
 add_test(fft-test fft-test)
 
@@ -93,6 +100,25 @@ add_test(flex_decoder_w_oversized_getter_map
     -y {8}ff)
 set_tests_properties(flex_decoder_w_oversized_getter_map PROPERTIES
     PASS_REGULAR_EXPRESSION "map has more than 32 entries")
+
+# LaCrosse TX63U-IT message with bit stuffing, from a recording.
+add_test(lacrosse_tx63
+    ../src/rtl_433
+    -R 427
+    -F json
+    -y {275}003fffffff0000000000000001f8f00c0100018071f278fc0000007ffeffffffffffe)
+set_tests_properties(lacrosse_tx63 PROPERTIES
+    PASS_REGULAR_EXPRESSION "LaCrosse-TX63UIT.*wind_avg_m_s. : 0.200.*wind_max_m_s. : 0.600.*wind_dir_deg. : 0.000.*CRC")
+# The same message with a wrong bit is only shown by the flex decoder.
+add_test(lacrosse_tx63_bad_crc
+    ../src/rtl_433
+    -R 427
+    -X n=raw,m=PSK_DBPSK,s=27.78,l=27.78,r=1200
+    -F json
+    -y {275}003fffffff0000000000000001f8f00c0100018071f27cfc0000007ffeffffffffffe)
+set_tests_properties(lacrosse_tx63_bad_crc PROPERTIES
+    PASS_REGULAR_EXPRESSION "model. : .raw"
+    FAIL_REGULAR_EXPRESSION "LaCrosse-TX63UIT")
 
 # OpenSSL-generated LoRaWAN 1.0.x uplink containing an ELSYS ERS CO2 payload.
 add_test(elsys_ers_lorawan
