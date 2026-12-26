@@ -71,7 +71,7 @@ static void gpsd_client_event(struct mg_connection *nc, int ev, void *ev_data)
         else {
             // Error, print only once
             if (ctx && ctx->prev_status != connect_status) {
-                fprintf(stderr, "GPSd connect error: %s\n", strerror(connect_status));
+                fprintf(stderr, "GPSd connect error: %s\n", connect_status < 0 ? "Host name not found" : strerror(connect_status));
             }
         }
         if (ctx) {
