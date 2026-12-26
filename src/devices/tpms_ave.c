@@ -125,8 +125,8 @@ static int tpms_ave_callback(r_device *decoder, bitbuffer_t *bitbuffer)
     for (row = 0; row < bitbuffer->num_rows; ++row) {
         bitpos = 0;
         // Find a preamble with enough bits after it that it could be a complete packet
-        while ((bitpos = bitbuffer_search(bitbuffer, 0, bitpos, preamble_pattern, 32)) + 132 <=
-                bitbuffer->bits_per_row[0]) {
+        while ((bitpos = bitbuffer_search(bitbuffer, row, bitpos, preamble_pattern, 32)) + 132 <=
+                bitbuffer->bits_per_row[row]) {
             ret = tpms_ave_decode(decoder, bitbuffer, row, bitpos + 32);
             if (ret > 0) {
                 events += ret;
