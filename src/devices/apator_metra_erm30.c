@@ -60,14 +60,15 @@ Nibble substitution table:
 E-RM 30 Payload fields:
 
            0  1  2  3  4  5  6  7  8  9 10 11 12 13 14 15 16 17 18
-          II II II II VV VV VV VR RR RR RR ?? ?? ?? ?? DD DD ?? ??
+          II II II II VV VV VV VR RR RR RR PV PV PR PR DD DD ?? ??
 
 - I  32b: little-endian, id, visible on the radio module (not the one on the actual analog meter).
   Bits 27-29 are flags, not part of the serial; the printed id is
   `(raw & 0x07ffffff) | 0x10000000`
 - V  27b: little-endian, volume in liters (or scale 1000 in m3), VOL = (little-endian of the 32b & 0x3fffffff) >> 3
 - R  26b: little-endian, reverse flow volume in liters (or scale 1000 in m3)
-- ?  32b: unknown
+- PV 16b: little-endian, previous billing period volume in 128 L (0.128 m3) units
+- PR 16b: little-endian, previous billing period reverse volume in 128 L (0.128 m3) units
 - D  16b: little-endian, date, bit distribution : Year (offset 2000) {7} Month {4} Day {5}
 - ?  16b: unknown
 
@@ -165,6 +166,10 @@ static int apator_metra_erm30_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     double   volume  = vol_raw / 1000.0;
     uint32_t rev_raw = p[10] << 18 | p[9] << 10 | p[8] << 2 | p[7] >> 6;
     double   reverse = rev_raw / 1000.0;
+    uint32_t prev_vol_raw = (p[12] << 8 | p[11]) << 7;
+    double   prev_volume  = prev_vol_raw / 1000.0;
+    uint32_t prev_rev_raw = (p[14] << 8 | p[13]) << 7;
+    double   prev_reverse = prev_rev_raw / 1000.0;
     uint16_t date    = p[16] << 8 | p[15];
     uint8_t  day     = date & 0x1f;
     uint8_t  month   = (date >> 5) & 0x0f;
@@ -180,6 +185,8 @@ static int apator_metra_erm30_decode(r_device *decoder, bitbuffer_t *bitbuffer)
         "len",             "Frame length",             DATA_INT,    len,
         "volume_m3",       "Volume",                   DATA_FORMAT, "%.3f m3", DATA_DOUBLE, volume,
         "reverse_volume_m3", "Reverse volume",         DATA_FORMAT, "%.3f m3", DATA_DOUBLE, reverse,
+        "prev_period_vol_m3", "Prev period volume",    DATA_FORMAT, "%.3f m3", DATA_DOUBLE, prev_volume,
+        "prev_period_rev_m3", "Prev period reverse volume", DATA_FORMAT, "%.3f m3", DATA_DOUBLE, prev_reverse,
         "date",            "Date",                     DATA_STRING, date_str,
         "mic",             "Integrity",                DATA_STRING, "CRC",
         NULL);
@@ -195,6 +202,8 @@ static char const *const output_fields[] = {
     "len",
     "volume_m3",
     "reverse_volume_m3",
+    "prev_period_vol_m3",
+    "prev_period_rev_m3",
     "date",
     "mic",
     NULL,
