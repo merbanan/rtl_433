@@ -487,9 +487,46 @@ char const **determine_csv_fields(r_cfg_t *cfg, char const *const *well_known, i
     return (char const **)field_list.elems;
 }
 
-int run_ook_demods(list_t *r_devs, pulse_data_t *pulse_data)
+/// Merge gaps shorter than a quarter of the shortest width of a decoder, at most 40 us,
+/// i.e. dropouts at high sample rates that the pulse detector skips at 250 kHz (10 samples).
+/// Returns the pulse data if there are no such gaps, otherwise the merged copy in tmp.
+static pulse_data_t const *merge_short_gaps(pulse_data_t const *pulses, r_device const *r_dev, pulse_data_t *tmp)
+{
+    float width = r_dev->short_width;
+    if (r_dev->long_width > 0.0f && (width <= 0.0f || r_dev->long_width < width)) {
+        width = r_dev->long_width;
+    }
+    int const min_gap = MIN(width / 4, 40.0f) * pulses->sample_rate / 1.0e6f;
+
+    // the last gap ends the package and is never merged
+    unsigned n = 0;
+    while (n + 1 < pulses->num_pulses && pulses->gap[n] >= min_gap) {
+        n++;
+    }
+    if (n + 1 >= pulses->num_pulses) {
+        return pulses;
+    }
+
+    *tmp = *pulses;
+    unsigned out = n;
+    for (unsigned i = n + 1; i < pulses->num_pulses; ++i) {
+        if (tmp->gap[out] < min_gap) {
+            tmp->pulse[out] += tmp->gap[out] + pulses->pulse[i];
+        }
+        else {
+            out++;
+            tmp->pulse[out] = pulses->pulse[i];
+        }
+        tmp->gap[out] = pulses->gap[i];
+    }
+    tmp->num_pulses = out + 1;
+    return tmp;
+}
+
+int run_ook_demods(list_t *r_devs, pulse_data_t *pulse_data_in)
 {
     int p_events = 0;
+    static pulse_data_t merged;
 
     unsigned next_priority = 0; // next smallest on each loop through decoders
     // run all decoders of each priority, stop if an event is produced
@@ -504,6 +541,11 @@ int run_ook_demods(list_t *r_devs, pulse_data_t *pulse_data)
             // Run only current priority
             if (r_dev->priority != priority)
                 continue;
+
+            pulse_data_t const *pulse_data = pulse_data_in;
+            if (r_dev->modulation < PSK_PULSE_DBPSK) {
+                pulse_data = merge_short_gaps(pulse_data_in, r_dev, &merged);
+            }
 
             switch (r_dev->modulation) {
             case OOK_PULSE_PCM:
