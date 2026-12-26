@@ -274,7 +274,7 @@ static char const *const output_fields[] = {
         "id",
         "sequence",
         "battery_ok",
-        "pulses_per_kwh",
+        "pulses_per_kWh",
         "cumulative_kWh",
         "effect",
         "pulses",
