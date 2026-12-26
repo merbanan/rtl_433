@@ -421,7 +421,7 @@ Use the `-F` option to add outputs, use `-M`, `-K`, and `-C` to configure meta-d
   [-F kv | json | csv | mqtt | influx | syslog | trigger | rtl_tcp | http | null | help] Produce decoded output in given format.
        Append output to file with :<filename> (e.g. -F csv:log.csv), defaults to stdout.
        Specify host/port for syslog with e.g. -F syslog:127.0.0.1:1514
-  [-M time[:<options>] | protocol | level | stats | bits | help] Add various meta data to each output.
+  [-M time[:<options>] | protocol | level | stats | norepeat[:<secs>] | bits | help] Add various meta data to each output.
   [-K FILE | PATH | <tag>] Add an expanded token or fixed tag to every output line.
   [-C native | si | customary] Convert units in decoded output.
 ```
@@ -531,7 +531,7 @@ Without any `-F` option the default is KV output. Use `-F null` to remove that d
 ### Meta information
 
 ```
-  [-M time[:<options>]|protocol|level|noise[:<secs>]|stats|bits]
+  [-M time[:<options>]|protocol|level|noise[:<secs>]|stats|norepeat[:<secs>]|bits]
     Add various metadata to every output line.
 ```
 - Use `time` to add current date and time meta data (preset for live inputs).
@@ -550,6 +550,9 @@ Without any `-F` option the default is KV output. Use `-F null` to remove that d
 - Use `noise[:secs]` to report estimated noise level at intervals (default: 10 seconds).
 - Use `stats[:[<level>][:<interval>]]` to report statistics (default: 600 seconds).
   level 0: no report, 1: report successful devices, 2: report active devices, 3: report all
+- Use `norepeat[:<secs>]` to drop repeats of the same message within this time (default: 2 seconds).
+  Many sensors and remotes send each message a few times. Only exact copies from the same decoder are dropped,
+  the time starts with the first message. This also drops repeated button presses within this time.
 - Use `bits` to add bit representation to code outputs (for debug).
 
 ```
