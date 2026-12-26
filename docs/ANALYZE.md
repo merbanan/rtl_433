@@ -62,7 +62,7 @@ You need to give the sample rate if it's not 250k, look at the file name, e.g. u
 
 For advanced analysis you can also try out SigRok's Pulseview with `rtl_433 -W out.sr SAMPLE.cu8`.
 
-Be sure to also try with higher sensitivity: `-Y autolevel -Y magest -M noise -M level`
+Be sure to also try with higher sensitivity: `-Y autominlevel -Y magest -M noise -M level`
 
 Try different sample rates, for 433M try `-s 1024k`, for 868M try `-s 250k` or  `-s 2048k`.
 
