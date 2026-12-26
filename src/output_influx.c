@@ -66,7 +66,7 @@ static void influx_client_event(struct mg_connection *nc, int ev, void *ev_data)
             // Error, print only once
             if (ctx) {
                 if (ctx->prev_status != connect_status)
-                    print_logf(LOG_WARNING, "InfluxDB", "InfluxDB connect error: %s", strerror(connect_status));
+                    print_logf(LOG_WARNING, "InfluxDB", "InfluxDB connect error: %s", connect_status < 0 ? "Host name not found" : strerror(connect_status));
                 ctx->conn = NULL;
             }
         }

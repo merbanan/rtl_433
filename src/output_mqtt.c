@@ -196,7 +196,7 @@ static void mqtt_client_event(struct mg_connection *nc, int ev, void *ev_data)
         else {
             // Error, print only once
             if (ctx && ctx->prev_status != connect_status) {
-                print_logf(LOG_WARNING, "MQTT", "MQTT connect error: %s", strerror(connect_status));
+                print_logf(LOG_WARNING, "MQTT", "MQTT connect error: %s", connect_status < 0 ? "Host name not found" : strerror(connect_status));
             }
         }
         if (ctx) {

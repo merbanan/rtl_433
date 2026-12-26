@@ -12179,6 +12179,44 @@ int mg_resolve_from_hosts_file(const char *name, union socket_address *usa) {
   return -1;
 }
 
+/*
+ * rtl_433: ask the system resolver if the DNS server does not know the name,
+ * it also handles mDNS, search domains, and other sources of host names.
+ * This blocks, but only for names that could not be used at all otherwise.
+ */
+static int mg_resolve_system(struct mg_resolve_async_request *req) {
+#if defined(_WIN32) || defined(__unix__) || defined(__APPLE__)
+  struct addrinfo hints, *res = NULL;
+  struct mg_dns_message *msg;
+  int ok = 0;
+
+  if (req->query != MG_DNS_A_RECORD) return 0;
+  memset(&hints, 0, sizeof(hints));
+  hints.ai_family = AF_INET;
+  hints.ai_socktype = SOCK_STREAM;
+  if (getaddrinfo(req->name, NULL, &hints, &res) != 0 || res == NULL) return 0;
+
+  msg = (struct mg_dns_message *) MG_CALLOC(1, sizeof(*msg));
+  if (msg != NULL) {
+    struct sockaddr_in addr;
+    memcpy(&addr, res->ai_addr, sizeof(addr));
+    msg->pkt.p = (const char *) &addr.sin_addr;
+    msg->pkt.len = 4;
+    msg->num_answers = 1;
+    msg->answers[0].rtype = MG_DNS_A_RECORD;
+    msg->answers[0].rdata = msg->pkt;
+    req->callback(msg, req->data, MG_RESOLVE_OK);
+    MG_FREE(msg);
+    ok = 1;
+  }
+  freeaddrinfo(res);
+  return ok;
+#else
+  (void) req;
+  return 0;
+#endif
+}
+
 static void mg_resolve_async_eh(struct mg_connection *nc, int ev,
                                 void *data MG_UD_ARG(void *user_data)) {
   time_t now = (time_t) mg_time();
@@ -12247,7 +12285,9 @@ static void mg_resolve_async_eh(struct mg_connection *nc, int ev,
 #ifdef MG_LOG_DNS_FAILURES
         LOG(LL_ERROR, ("Failed to resolve '%s', server %s", req->name, addr));
 #endif
-        req->callback(NULL, req->data, req->err);
+        if (req->err == MG_RESOLVE_OK || !mg_resolve_system(req)) {
+          req->callback(NULL, req->data, req->err);
+        }
         nc->user_data = NULL;
         MG_FREE(req);
       }
