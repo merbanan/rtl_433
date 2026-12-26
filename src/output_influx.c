@@ -181,7 +181,7 @@ static void influx_client_send(influx_client_t *ctx)
 #endif
     }
     if ((ctx->conn = mg_connect_http_opt(ctx->mgr, influx_client_event, opts, ctx->url, ctx->extra_headers, buf->buf)) == NULL) {
-        print_logf(LOG_WARNING, "InfluxDB", "Connect to InfluxDB (%s) failed (%s)", ctx->url, error_string);
+        print_logf(LOG_WARNING, "InfluxDB", "Connect to InfluxDB failed (%s)", error_string);
     }
     else {
         ctx->databufidxfill ^= 1;
