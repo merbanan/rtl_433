@@ -687,3 +687,5 @@
 {80}f96144ffdbcf5ad2ff7a
 # Security+ 2.0 (Merlin+2.0, 433MHz), the 310 MHz recording at the slower timing
 {130}aaaaaaaa55aa9aa9596a959a66969a9000{130}aaaaaaaa559a696695a65aa99659669000
+# King Height 5107WIFI weather station
+{138}0faffcc0f58f2ac8ffffff5ffeffffbd428{138}0faefcc0f58f2ac8ffffff5ffeffff3ec18

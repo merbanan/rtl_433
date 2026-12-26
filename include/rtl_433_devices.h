@@ -437,6 +437,7 @@
     DECL(lacrosse_tx63) \
     DECL(tfa_weatherhub) \
     DECL(secplus_v2_433) \
+    DECL(kingheight_5107) \
     /* Add new decoders here. */
 
 #define DECL(name) extern r_device const name;
