@@ -170,6 +170,14 @@ Specify an InfluxDB 1.x server with e.g.
 
 It is recommended to additionally use the option `-M time:unix:usec:utc` for correct timestamps in InfluxDB.
 
+By default the measurement name is the model of the sensor. Use the parameter `metric` to change that.
+E.g. to write all data to a single measurement, the model is then added as a tag:
+
+    rtl_433 -F "influx://localhost:8086/write?db=<db>,metric=rtl_433"
+
+The keys `type`, `model`, `subtype`, `channel`, `id`, `protocol`, and `hostname` are expanded in brackets, e.g. `metric=rtl_433_[model]`.
+Keys used in the measurement name are not added as a tag.
+
 If you want to filter messages before they are inserted into the InfluxDB or if you want to transform the data
 see [rtl_433_influxdb_relay.py](https://github.com/merbanan/rtl_433/tree/master/examples/rtl_433_influxdb_relay.py)
 for an example script.

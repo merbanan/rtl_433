@@ -285,6 +285,7 @@ static void help_output(void)
             "\tSpecify InfluxDB 1.x server with e.g. -F \"influx://localhost:8086/write?db=<db>&p=<password>&u=<user>\"\n"
             "\t  Additional parameter -M time:unix:usec:utc for correct timestamps in InfluxDB recommended\n"
             "  [-F syslog[:[//]host[:port] (default: localhost:514)\n"
+            "\t  Additional parameter `metric` sets the measurement name (default: the model) and expands keys, e.g. metric=rtl_433_[model]\n"
             "\tSpecify host/port for syslog with e.g. -F syslog:127.0.0.1:1514\n"
             "  [-F trigger:/path/to/file]\n"
             "\tAdd an output that writes a \"1\" to the path for each event, use with a e.g. a GPIO\n"

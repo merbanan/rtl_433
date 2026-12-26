@@ -636,6 +636,7 @@ E.g. -X "n=doorbell,m=OOK_PWM,s=400,l=800,r=7000,g=1000,match={24}0xa9878c,repea
 	Specify InfluxDB 1.x server with e.g. -F "influx://localhost:8086/write?db=<db>&p=<password>&u=<user>"
 	  Additional parameter -M time:unix:usec:utc for correct timestamps in InfluxDB recommended
   [-F syslog[:[//]host[:port] (default: localhost:514)
+	  Additional parameter `metric` sets the measurement name (default: the model) and expands keys, e.g. metric=rtl_433_[model]
 	Specify host/port for syslog with e.g. -F syslog:127.0.0.1:1514
   [-F trigger:/path/to/file]
 	Add an output that writes a "1" to the path for each event, use with a e.g. a GPIO
