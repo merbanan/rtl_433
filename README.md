@@ -362,7 +362,7 @@ See [CONTRIBUTING.md](./docs/CONTRIBUTING.md).
     [274]  Revolt ZX-7717 power meter
     [275]  GM-Aftermarket TPMS
     [276]  RainPoint HCS012ARF Rain Gauge sensor
-    [277]  ThermoPro TP827B BBQ Meat Thermometers 4 probes with Temp, Meat and BBQ Target LO and HI alarms
+    [277]  ThermoPro TP827B BBQ Meat Thermometers 4 probes with Temp, Meat or BBQ mode, BBQ HI/LOW set temp and alarms
 
 * Disabled by default, use -R n or a conf file to enable
 

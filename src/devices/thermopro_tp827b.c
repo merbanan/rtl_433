@@ -1,7 +1,7 @@
 /** @file
     ThermoPro TP827B BBQ Meat Thermometer 4 probes.
 
-    Copyright (C) 2025 Bruno OCTAU (\@ProfBoc75)
+    Copyright (C) 2026 Bruno OCTAU (\@ProfBoc75)
 
     This program is free software; you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -19,24 +19,26 @@ ThermoPro TP827B BBQ Meat Thermometer 4 probes.
 
 - Issue #3269
 
+Modulation: GFSK PCM, pulse of 110 µs, -Y minmax may be required.
+
 Flex decoder:
 
-    rtl_433 -X "n=tp827b,m=FSK_PCM,s=110,l=110,r=2500,preamble=aad2ecec68" *.cu8 2>&1 | grep codes
+    rtl_433 -X "n=tp827b,m=FSK_PCM,s=110,l=110,r=2500,preamble={28}aad2ecec" *.cu8 2>&1 | grep codes
 
 Data layout:
 
-    Byte Position                    0  1  2  3  4  5  6  7  8  9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28
-    Sample        aa aa d2 ec ex xx d8 09 03 fe 00 fe 00 fe 00 fe 00 fe 00 fe 00 fe 00 31 1b 00 00 93 00 aa aa aa 00 00 00
-    Data          PP PP SS SS SS SS II 11 11 FF FF 22 22 FF FF 33 33 FF FF 44 44 FF FF MX LT 0A 0H CC 00 aa aa aa 00 00 00
-                                                                                || ||  |  |
-                                                bit 0  0  1  1  Mode BBQ/Meat <-+| ||  |  +-> Alarm High bit 0  0  0  0
-                                                   M4 M3 M2 M1                   / ||  \                    H4 H3 H2 H1
-                                                bit 0  0  0  1  Alarm <---------+  ||   +---> Alarm triggered
-                                                   A4 A3 A2 A1                    /  \
-                                                bit 0  0  0  1 Alarm Low <-------+    +-----> Unit  1  0  1  1
-                                                   L4 L3 L2 L1                                     ?1 ?2 ?3 TU
+    Byte Position                0  1  2  3  4  5  6  7  8  9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28
+    Sample    aa aa d2 ec ex xx d8 09 03 fe 00 fe 00 fe 00 fe 00 fe 00 fe 00 fe 00 31 1b 00 00 93 00 aa aa aa 00 00 00
+    Data      PP PP SS SS SS SS II 11 11 FF FF 22 22 FF FF 33 33 FF FF 44 44 FF FF MX LU 0A 0H CC 00 aa aa aa 00 00 00
+                                                                                   || ||  |  |
+                                                   bit 0  0  1  1  Mode BBQ/Meat <-+| ||  |  +-> Alarm High bit 0  0  0  0
+                                                      M4 M3 M2 M1                   / ||  \                    H4 H3 H2 H1
+                                                   bit 0  0  0  1  Alarm <---------+  ||   +---> Alarm triggered
+                                                      A4 A3 A2 A1                    /  \
+                                                   bit 0  0  0  1 Alarm Low <-------+    +-----> Unit 1 0 1 1
+                                                      L4 L3 L2 L1                                     A A A F/C
 
-- PP :{56} Preamble 0xaa
+- PP :{56} Preamble 0xaaaa
 - SS :{32} Sync word, 0xd2ecexxx , xxx depends on battery level, 0xd2ecec68 with new battery, 0xd2eceaec or 0xd2eceaee with older batteries
 - II :{8}  Model or ID, was always 0xd8 even after new battery
 - 11 :{16} Temp Probe 1, C or F, scale 10, 0xFE00 = no probe
@@ -50,7 +52,7 @@ Data layout:
 - M  :{4}  Mode, 0 = BBQ/Low/High range, 1 = Meat target Temp
 - X  :{4}  Alarm flags by probe
 - L  :{4}  Low Temp Alarm flags: L1 = Probe 1 Low Temp reached, L2 = Probe 2 Low Temp reached ...
-- T  :{4}  First 3 bits unknown, last bit TU, Temperature unit flag, 1 = Fahrenheit, 0 = Celsius
+- U  :{4}  First 3 bits change when alarms are triggered but unknown behavior, last bit is temp unit of data in the frame, 1 = Fahrenheit, 0 = Celsius
 - 0  :     Fixed 0
 - A  :{2}  Alarm ON, 0x2 or 0x3
 - H  :{4}  High Temp Alarm flags: H1 = Probe 1 High Temp reached, H2 = Probe 2 High Temp reached ...
@@ -64,7 +66,7 @@ static int thermopro_tb827b_decode(r_device *decoder, bitbuffer_t *bitbuffer)
 {
     uint8_t const preamble_pattern[] = { 0xd2,
                                          0xec,
-                                         0xec}; //could be 0xeaec 0xeaee last 3 nibles not taken into account
+                                         0xec}; //could be 0xd2eceaec 0xd2eceaee, so last nible not taken into account
     uint8_t b[22];
 
     if (bitbuffer->num_rows > 1) {
@@ -78,7 +80,7 @@ static int thermopro_tb827b_decode(r_device *decoder, bitbuffer_t *bitbuffer)
         return DECODE_ABORT_LENGTH;
     }
 
-    int offset = bitbuffer_search(bitbuffer, 0, 0, preamble_pattern, 20 ); // reduce the preamble size as last "e" is ignore as could be "c" when new battery
+    int offset = bitbuffer_search(bitbuffer, 0, 0, preamble_pattern, 20 ); // 5 nibbles
 
     if (offset >= msg_len) {
         decoder_log(decoder, 1, __func__, "Sync word not found");
@@ -90,14 +92,14 @@ static int thermopro_tb827b_decode(r_device *decoder, bitbuffer_t *bitbuffer)
         return DECODE_ABORT_LENGTH;
     }
 
-    offset += 16; // to pic up sync word information
+    offset += 16; // to pick up sync word information
     bitbuffer_extract_bytes(bitbuffer, 0, offset, b, 2 * 8);
     int flags0 = (b[0] << 8) | b[1]; // last 2 bytes of the sync word
 
-    offset += 16; // to pic up the message
+    offset += 16; // to pick up the message
     bitbuffer_extract_bytes(bitbuffer, 0, offset, b, 22 * 8);
 
-    if ( b[3] !=0xFE || b[4] != 0x00 || b[7] !=0xFE || b[8] != 0x00 || b[11] !=0xFE || b[12] != 0x00 || b[15] !=0xFE || b[16] != 0x00) {
+    if ( b[3] != 0xFE || b[4] != 0x00 || b[7] != 0xFE || b[8] != 0x00 || b[11] != 0xFE || b[12] != 0x00 || b[15] != 0xFE || b[16] != 0x00) {
         decoder_log(decoder, 1, __func__, "Fixed values mismatch");
         return DECODE_FAIL_SANITY;
     }
@@ -147,7 +149,7 @@ static int thermopro_tb827b_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     int high_p3    = (flags_high & 0x4) >> 2;
     int high_p4    = (flags_high & 0x8) >> 3;
 
-    int flags1     = b[18] & 0x0F; // 3 first bits not guessed, last bit always 1 if Fahrenheit, 0 if Celsius
+    int flags1     = b[18] & 0x0F; // 3 first bits if alarm triggered, last bit always 1 if Fahrenheit, 0 if Celsius
     int alarm_on   = b[19];
 
     /* clang-format off */
@@ -228,7 +230,7 @@ static char const *const tb827b_output_fields[] = {
 };
 
 r_device const thermopro_tb827b = {
-        .name        = "ThermoPro TP827B BBQ Meat Thermometers 4 probes with Temp, Meat and BBQ Target LO and HI alarms",
+        .name        = "ThermoPro TP827B BBQ Meat Thermometers 4 probes with Temp, Meat or BBQ mode, BBQ HI/LOW set temp and alarms",
         .modulation  = FSK_PULSE_PCM,
         .short_width = 110,
         .long_width  = 110,
