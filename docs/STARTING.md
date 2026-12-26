@@ -212,7 +212,12 @@ with a different declared sample rate. The filtered-FM mode reuses the FSK
 frequency discriminator and analyzes only carrier segments selected by the
 pulse detector.
 
-Use `-Y autolevel` to automatically adjust the minimum detection level based on average estimated noise. Recommended.
+A pulse has to be above the detection level, which is by default estimated from the signal and the noise.
+Use `-Y level` to set a fixed detection level instead.
+The estimated detection level is never below the minimum detection level given with `-Y minlevel`, by default -12 dB.
+
+Use `-Y autominlevel` to automatically adjust the minimum detection level based on average estimated noise. Recommended.
+It starts with the value of `-Y minlevel`, which is also the highest value used. The previous name `-Y autolevel` also works.
 
 Use `-Y squelch` to skip frames below estimated noise level to reduce cpu load. Recommended.
 
@@ -222,7 +227,7 @@ Use `-Y squelch` to skip frames below estimated noise level to reduce cpu load. 
     [-Y level=<dB level>] Manual detection level used to determine pulses (-1.0 to -30.0) (0=auto).
     [-Y minlevel=<dB level>] Manual minimum detection level used to determine pulses (-1.0 to -99.0).
     [-Y minsnr=<dB level>] Minimum SNR to determine pulses (1.0 to 99.0).
-    [-Y autolevel] Set minlevel automatically based on average estimated noise.
+    [-Y autominlevel] Set minlevel automatically based on average estimated noise.
     [-Y squelch] Skip frames below estimated noise level to reduce cpu load.
     [-Y ampest | magest] Choose amplitude or magnitude level estimator.
 :::

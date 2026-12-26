@@ -100,7 +100,7 @@ Manual minimum detection level used to determine pulses (\-1.0 to \-99.0).
 [ \fB\-Y\fI minsnr=<dB level>\fP ]
 Minimum SNR to determine pulses (1.0 to 99.0).
 .TP
-[ \fB\-Y\fI autolevel\fP ]
+[ \fB\-Y\fI autominlevel\fP ]
 Set minlevel automatically based on average estimated noise (default: off).
 .TP
 [ \fB\-Y\fI squelch\fP ]
@@ -408,6 +408,9 @@ Specify InfluxDB 1.x server with e.g. \-F "influx://localhost:8086/write?db=<db>
 .TP
 [ \fB\-F\fI syslog[:[//]host[:port\fP ]
 (default: localhost:514)
+.RS
+  Additional parameter `metric` sets the measurement name (default: the model) and expands keys, e.g. metric=rtl_433_[model]
+.RE
 .RS
 Specify host/port for syslog with e.g. \-F syslog:127.0.0.1:1514
 .RE

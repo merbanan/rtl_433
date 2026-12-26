@@ -71,7 +71,7 @@ See [CONTRIBUTING.md](./docs/CONTRIBUTING.md).
   [-Y level=<dB level>] Manual detection level used to determine pulses (-1.0 to -30.0) (0=auto).
   [-Y minlevel=<dB level>] Manual minimum detection level used to determine pulses (-1.0 to -99.0).
   [-Y minsnr=<dB level>] Minimum SNR to determine pulses (1.0 to 99.0).
-  [-Y autolevel] Set minlevel automatically based on average estimated noise (default: off).
+  [-Y autominlevel] Set minlevel automatically based on average estimated noise (default: off).
   [-Y squelch] Skip frames below estimated noise level to reduce cpu load (default: off).
   [-Y ampest | magest] Choose amplitude or magnitude level estimator.
   [-Y filter=<value>] Manual FM low-pass filter cutoff to separate simultaneous transmissions: us (1-9999, e.g. 20), Hz (10000+), or ratio of sample rate (0.0-1.0).
@@ -636,6 +636,7 @@ E.g. -X "n=doorbell,m=OOK_PWM,s=400,l=800,r=7000,g=1000,match={24}0xa9878c,repea
 	Specify InfluxDB 1.x server with e.g. -F "influx://localhost:8086/write?db=<db>&p=<password>&u=<user>"
 	  Additional parameter -M time:unix:usec:utc for correct timestamps in InfluxDB recommended
   [-F syslog[:[//]host[:port] (default: localhost:514)
+	  Additional parameter `metric` sets the measurement name (default: the model) and expands keys, e.g. metric=rtl_433_[model]
 	Specify host/port for syslog with e.g. -F syslog:127.0.0.1:1514
   [-F trigger:/path/to/file]
 	Add an output that writes a "1" to the path for each event, use with a e.g. a GPIO

@@ -139,7 +139,7 @@ static void usage(int exit_code)
             "  [-Y level=<dB level>] Manual detection level used to determine pulses (-1.0 to -30.0) (0=auto).\n"
             "  [-Y minlevel=<dB level>] Manual minimum detection level used to determine pulses (-1.0 to -99.0).\n"
             "  [-Y minsnr=<dB level>] Minimum SNR to determine pulses (1.0 to 99.0).\n"
-            "  [-Y autolevel] Set minlevel automatically based on average estimated noise (default: off).\n"
+            "  [-Y autominlevel] Set minlevel automatically based on average estimated noise (default: off).\n"
             "  [-Y squelch] Skip frames below estimated noise level to reduce cpu load (default: off).\n"
             "  [-Y ampest | magest] Choose amplitude or magnitude level estimator.\n"
             "  [-Y filter=<value>] Manual FM low-pass filter cutoff to separate simultaneous transmissions: us (1-9999, e.g. 20), Hz (10000+), or ratio of sample rate (0.0-1.0).\n",
@@ -285,6 +285,7 @@ static void help_output(void)
             "\tSpecify InfluxDB 1.x server with e.g. -F \"influx://localhost:8086/write?db=<db>&p=<password>&u=<user>\"\n"
             "\t  Additional parameter -M time:unix:usec:utc for correct timestamps in InfluxDB recommended\n"
             "  [-F syslog[:[//]host[:port] (default: localhost:514)\n"
+            "\t  Additional parameter `metric` sets the measurement name (default: the model) and expands keys, e.g. metric=rtl_433_[model]\n"
             "\tSpecify host/port for syslog with e.g. -F syslog:127.0.0.1:1514\n"
             "  [-F trigger:/path/to/file]\n"
             "\tAdd an output that writes a \"1\" to the path for each event, use with a e.g. a GPIO\n"
@@ -958,7 +959,7 @@ static void parse_conf_option(r_cfg_t *cfg, int opt, char *arg)
         char const *p = arg;
         while (p && *p) {
             char const *val = NULL;
-            if (kwargs_match(p, "autolevel", &val)) {
+            if (kwargs_match(p, "autominlevel", &val) || kwargs_match(p, "autolevel", &val)) {
                 cfg->demod->auto_level = atoiv(val, 1); // arg_float_default(p + 9, "-Y autolevel: ");
             }
             else if (kwargs_match(p, "squelch", &val)) {
