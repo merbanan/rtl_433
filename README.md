@@ -641,8 +641,10 @@ E.g. -X "n=doorbell,m=OOK_PWM,s=400,l=800,r=7000,g=1000,match={24}0xa9878c,repea
 	Add an output that writes a "1" to the path for each event, use with a e.g. a GPIO
   [-F rtl_tcp[:[//]bind[:port]] (default: localhost:1234)
 	Add a rtl_tcp pass-through server
-  [-F http[:[//]bind[:port]] (default: 0.0.0.0:8433)
+  [-F http[:[//]bind[:port]][,<options>] (default: 0.0.0.0:8433)
 	Add a HTTP API server, a UI is at e.g. http://localhost:8433/
+	HTTP options are: read_only[=0|1], user_token=<token>, admin_token=<token>
+	E.g. -F "http://0.0.0.0:8433,read_only" allows no changes of the settings
 
 
 		= Meta information option =

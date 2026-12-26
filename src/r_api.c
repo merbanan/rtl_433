@@ -1254,13 +1254,10 @@ void add_http_output(r_cfg_t *cfg, char *param)
     // Note: no log_level, the HTTP-API consumes all log levels.
     char const *host = "0.0.0.0";
     char const *port = "8433";
-    char const *extra = hostport_param(param, &host, &port);
-    if (extra && *extra) {
-        print_logf(LOG_FATAL, "HTTP server", "Unknown parameters \"%s\"", extra);
-    }
+    char *opts = hostport_param(param, &host, &port);
     print_logf(LOG_CRITICAL, "HTTP server", "Starting HTTP server at %s port %s", host, port);
 
-    list_push(&cfg->output_handler, data_output_http_create(get_mgr(cfg), host, port, cfg));
+    list_push(&cfg->output_handler, data_output_http_create(get_mgr(cfg), host, port, opts, cfg));
 }
 
 void add_trigger_output(r_cfg_t *cfg, char *param)

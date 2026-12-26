@@ -423,10 +423,16 @@ Add an output that writes a "1" to the path for each event, use with a e.g. a GP
 Add a rtl_tcp pass\-through server
 .RE
 .TP
-[ \fB\-F\fI http[:[//]bind[:port]\fP ]
+[ \fB\-F\fI http[:[//]bind[:port]][,<options>\fP ]
 (default: 0.0.0.0:8433)
 .RS
 Add a HTTP API server, a UI is at e.g. http://localhost:8433/
+.RE
+.RS
+HTTP options are: read_only[=0|1], user_token=<token>, admin_token=<token>
+.RE
+.RS
+E.g. \-F "http://0.0.0.0:8433,read_only" allows no changes of the settings
 .RE
 .SS "Meta information option"
 .TP
