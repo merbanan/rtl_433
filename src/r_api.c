@@ -17,6 +17,7 @@
 #include <math.h>
 
 #include "r_api.h"
+#include "c_util.h"
 #include "r_util.h"
 #include "rtl_433.h"
 #include "r_private.h"
@@ -81,8 +82,28 @@ struct mg_mgr *get_mgr(r_cfg_t *cfg)
     return cfg->mgr;
 }
 
+static void clear_hop_gains(r_cfg_t *cfg)
+{
+    for (int i = 0; i < cfg->hop_gains; ++i) {
+        free(cfg->hop_gain[i]);
+        cfg->hop_gain[i] = NULL;
+    }
+    cfg->hop_gains = 0;
+}
+
 void set_center_freq(r_cfg_t *cfg, uint32_t center_freq)
 {
+    if (cfg->hop_events > 1 && cfg->frequencies > 1) {
+        cfg->after_successful_events_flag = cfg->hop_event[MIN(cfg->frequency_index, cfg->hop_events - 1)];
+    }
+    cfg->hop_events = 0;
+    if (cfg->hop_gains > 1 && cfg->frequencies > 1) {
+        free(cfg->gain_str);
+        cfg->gain_str = strdup(cfg->hop_gain[MIN(cfg->frequency_index, cfg->hop_gains - 1)]);
+        if (!cfg->gain_str)
+            WARN_STRDUP("set_center_freq()");
+    }
+    clear_hop_gains(cfg);
     cfg->frequencies = 1;
     cfg->frequency_index = 0;
     cfg->frequency[0] = center_freq;
@@ -117,8 +138,17 @@ int set_sample_rate(r_cfg_t *cfg, uint32_t sample_rate)
     return r;
 }
 
+char const *current_gain_str(r_cfg_t const *cfg)
+{
+    if (cfg->hop_gains <= 1 || cfg->frequencies <= 1) {
+        return cfg->gain_str; // the last -g given
+    }
+    return cfg->hop_gain[MIN(cfg->frequency_index, cfg->hop_gains - 1)];
+}
+
 void set_gain_str(struct r_cfg *cfg, char const *gain_str)
 {
+    clear_hop_gains(cfg); // a gain set by hand applies to every frequency
     free(cfg->gain_str);
     if (!gain_str) {
         cfg->gain_str = NULL; // auto gain
@@ -221,6 +251,7 @@ void r_free_cfg(r_cfg_t *cfg)
 
     free(cfg->gain_str);
     cfg->gain_str = NULL;
+    clear_hop_gains(cfg);
 
     for (void **iter = cfg->demod->dumper.elems; iter && *iter; ++iter) {
         file_info_t const *dumper = *iter;

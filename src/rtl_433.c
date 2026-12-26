@@ -32,6 +32,7 @@
 #include "r_private.h"
 #include "r_device.h"
 #include "r_api.h"
+#include "c_util.h"
 #include "r_version.h"
 #include "sdr.h"
 #include "r_flow.h"
@@ -164,7 +165,7 @@ static void usage(int exit_code)
             "  [-C native | si | customary] Convert units in decoded output (default: native).\n"
             "  [-n <value>] Specify number of samples to take (each sample is an I/Q pair)\n"
             "  [-T <seconds>] Specify number of seconds to run, also 12:34 or 1h23m45s (default: run until stopped)\n"
-            "  [-E hop | quit] Hop/Quit after outputting successful event(s)\n"
+            "  [-E hop | quit | wait] Hop/Quit/Wait after outputting successful event(s)\n"
             "  [-h] Output this usage help and exit\n"
             "       Use -d, -g, -R, -X, -F, -M, -r, -w, or -W without argument for more help\n\n");
     exit(exit_code);
@@ -593,6 +594,17 @@ static void parse_conf_option(r_cfg_t *cfg, int opt, char *arg)
         cfg->gain_str = strdup(arg);
         if (!cfg->gain_str) {
             FATAL_STRDUP("parse_conf_option()");
+        }
+        // like -H: each -g goes with the -f in the same position, e.g. -f 433.92M -g 10 -f 433.92M -g 40
+        if (cfg->hop_gains < MAX_FREQS) {
+            cfg->hop_gain[cfg->hop_gains] = strdup(arg);
+            if (!cfg->hop_gain[cfg->hop_gains]) {
+                FATAL_STRDUP("parse_conf_option()");
+            }
+            cfg->hop_gains++;
+        }
+        else {
+            fprintf(stderr, "Max number of gains reached %d\n", MAX_FREQS);
         }
         break;
     case 'G':
@@ -1044,8 +1056,18 @@ static void parse_conf_option(r_cfg_t *cfg, int opt, char *arg)
         else if (arg && !strcmp(arg, "quit")) {
             cfg->after_successful_events_flag = 1;
         }
+        else if (arg && !strcmp(arg, "wait")) {
+            cfg->after_successful_events_flag = 0;
+        }
         else {
             cfg->after_successful_events_flag = atobv(arg, 1);
+        }
+        // like -H: each -E goes with the -f in the same position, e.g. -f 433.92M -E wait -f 915M -E hop
+        if (cfg->hop_events < MAX_FREQS) {
+            cfg->hop_event[cfg->hop_events++] = cfg->after_successful_events_flag;
+        }
+        else {
+            fprintf(stderr, "Max number of event actions reached %d\n", MAX_FREQS);
         }
         break;
     default:
@@ -1133,6 +1155,15 @@ static uint32_t current_hop_rate(r_cfg_t *cfg)
     return cfg->hop_rate[rate_index];
 }
 
+/// The action after an event for the current hop frequency: 0=none, 1=quit, 2=hop.
+static int current_event_action(r_cfg_t *cfg)
+{
+    if (cfg->hop_events <= 1 || cfg->frequencies <= 1) {
+        return cfg->after_successful_events_flag; // the last -E given
+    }
+    return cfg->hop_event[MIN(cfg->frequency_index, cfg->hop_events - 1)];
+}
+
 /**
 Process an IQ data frame with push_sdr_flow() and run side effects.
 
@@ -1193,8 +1224,9 @@ static void process_sdr_frame(r_cfg_t *cfg, unsigned char *iq_buf, uint32_t len)
     }
 
     // Action after a successful decode event
-    if (cfg->after_successful_events_flag && (events > 0)) {
-        if (cfg->after_successful_events_flag == 1) {
+    int const event_action = current_event_action(cfg);
+    if (event_action && (events > 0)) {
+        if (event_action == 1) {
             cfg->exit_async = 1;
         }
         else {
@@ -1236,6 +1268,9 @@ static void process_sdr_frame(r_cfg_t *cfg, unsigned char *iq_buf, uint32_t len)
         uint32_t hop_rate = current_hop_rate(cfg);
         if (hop_rate && hop_rate != cfg->samp_rate) {
             sdr_set_sample_rate(cfg->dev, hop_rate, 1);
+        }
+        if (cfg->hop_gains > 1) {
+            sdr_set_tuner_gain(cfg->dev, current_gain_str(cfg), 1);
         }
         sdr_set_center_freq(cfg->dev, cfg->frequency[cfg->frequency_index], 1);
     }
@@ -1385,7 +1420,7 @@ static int start_sdr(r_cfg_t *cfg)
     sdr_apply_settings(cfg->dev, cfg->settings_str, 1); // always verbose for soapy
 
     /* Enable automatic gain if gain_str empty (or 0 for RTL-SDR), set manual gain otherwise */
-    sdr_set_tuner_gain(cfg->dev, cfg->gain_str, 1); // always verbose
+    sdr_set_tuner_gain(cfg->dev, current_gain_str(cfg), 1); // always verbose
 
     if (cfg->ppm_error) {
         sdr_set_freq_correction(cfg->dev, cfg->ppm_error, 1); // always verbose
