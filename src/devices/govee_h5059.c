@@ -281,7 +281,7 @@ static int govee_h5059_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     int battery_pct = -1;
     int is_h5830    = 0;
 
-    char const *event = "Unknown";
+    char const *event;
     if (msg_class == GOVEE_H5059_MSG_CLASS_TELEMETRY) {
         event = "Telemetry";
         if (dec[GOVEE_H5059_PRODUCT_OFFSET] == GOVEE_H5059_PRODUCT_H5830) {
@@ -312,6 +312,7 @@ static int govee_h5059_decode(r_device *decoder, bitbuffer_t *bitbuffer)
         event = "Class 0x02";
     }
     else {
+        // event = "Unknown";
         return DECODE_ABORT_EARLY;
     }
 

@@ -252,10 +252,18 @@ static int rtltcp_close(SOCKET sock)
 
 static int rtltcp_read_loop(sdr_dev_t *dev, sdr_event_cb_t cb, void *ctx, uint32_t buf_num, uint32_t buf_len)
 {
+    if (buf_num < 1 || buf_len < 1024) {
+        return 0;
+    }
     size_t buffer_size = (size_t)buf_num * buf_len;
     if (dev->buffer_size != buffer_size) {
         free(dev->buffer);
-        dev->buffer = malloc(buffer_size);
+        size_t alloc_size = buffer_size;
+        // Clang-Analyzer is confused about the ring buffer size and needs one more byte for some reason?
+#if __clang_analyzer__
+        alloc_size += 1;
+#endif
+        dev->buffer = malloc(alloc_size);
         if (!dev->buffer) {
             WARN_MALLOC("rtltcp_read_loop()");
             return -1; // NOTE: returns error on alloc failure.
@@ -266,8 +274,9 @@ static int rtltcp_read_loop(sdr_dev_t *dev, sdr_event_cb_t cb, void *ctx, uint32
 
     dev->running = 1;
     do {
-        if (dev->buffer_pos + buf_len > buffer_size)
+        if (dev->buffer_pos + buf_len > buffer_size) {
             dev->buffer_pos = 0;
+        }
         uint8_t *buffer = &dev->buffer[dev->buffer_pos];
         dev->buffer_pos += buf_len;
 

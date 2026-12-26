@@ -258,6 +258,5 @@ add_test(clang-analyzer
     --analyze
     -Xanalyzer
     -analyzer-output=text
-    -Xanalyzer
     ${ANALYZER_CHECK_FILES})
 endif()

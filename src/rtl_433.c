@@ -1814,7 +1814,10 @@ int main(int argc, char **argv) {
                 sigmf_t sigmf = {0};
                 int rc = sigmf_reader_open(&sigmf, cfg->in_filename);
                 // handle errors
-                print_logf(LOG_INFO, "Input", "Opening returned \"%d\"", rc);
+                if (rc != 0) {
+                    print_logf(LOG_ERROR, "Input", "Opening file \"%s\" returned \"%d\"", cfg->in_filename, rc);
+                    continue;
+                }
                 // copy meta
                 demod->load_info.format = CU8_IQ;
                 cfg->samp_rate          = sigmf.sample_rate;
@@ -1900,6 +1903,7 @@ int main(int argc, char **argv) {
             unsigned long n_read;
             interval_timer_t interval_timer;
             interval_timer_init(&interval_timer);
+            size_t buf_length = (demod->load_info.format == CF32_IQ) ? DEFAULT_BUF_LENGTH / 2 : DEFAULT_BUF_LENGTH;
             do {
                 // Replay in realtime if requested
                 if (cfg->in_replay) {
@@ -1912,7 +1916,8 @@ int main(int argc, char **argv) {
                 }
                 // Convert CF32 file to CS16 buffer
                 if (demod->load_info.format == CF32_IQ) {
-                    n_read = fread(test_mode_float_buf, sizeof(float), DEFAULT_BUF_LENGTH / 2, in_file);
+                    n_read = fread(test_mode_float_buf, sizeof(float), buf_length, in_file);
+
                     // clamp float to [-1,1] and scale to Q0.15
                     for (unsigned long n = 0; n < n_read; n++) {
                         int s_tmp = test_mode_float_buf[n] * INT16_MAX;
@@ -1926,7 +1931,7 @@ int main(int argc, char **argv) {
                     }
                     n_read *= 2; // convert to byte count
                 } else {
-                    n_read = fread(test_mode_buf, 1, DEFAULT_BUF_LENGTH, in_file);
+                    n_read = fread(test_mode_buf, 1, buf_length, in_file);
 
                     // Convert CS8 file to CU8 buffer
                     if (demod->load_info.format == CS8_IQ) {
@@ -1935,13 +1940,18 @@ int main(int argc, char **argv) {
                         }
                     }
                 }
+                if (n_read != buf_length) {
+                    if (ferror(in_file)) {
+                        print_logf(LOG_ERROR, "Input", "Error reading file \"%s\"", cfg->in_filename);
+                    }
+                }
                 if (n_read == 0) {
                     break;  // push_sdr_flow() must not be called with len=0
                 }
                 demod->sample_file_pos = ((float)n_blocks * DEFAULT_BUF_LENGTH + n_read) / cfg->samp_rate / demod->sample_size;
                 n_blocks++; // this assumes n_read == DEFAULT_BUF_LENGTH
                 process_sdr_frame(cfg, test_mode_buf, n_read);
-            } while (n_read != 0 && !cfg->exit_async);
+            } while (n_read == buf_length && !cfg->exit_async);
 
             // Flush to ensure EOP detection
             flush_sdr_flow(cfg);
