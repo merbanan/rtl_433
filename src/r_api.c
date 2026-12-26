@@ -222,6 +222,9 @@ void r_free_cfg(r_cfg_t *cfg)
     free(cfg->gain_str);
     cfg->gain_str = NULL;
 
+    free(cfg->dedup_cache);
+    cfg->dedup_cache = NULL;
+
     for (void **iter = cfg->demod->dumper.elems; iter && *iter; ++iter) {
         file_info_t const *dumper = *iter;
         if (dumper->file && (dumper->file != stdout))
@@ -827,6 +830,60 @@ void log_device_handler(r_device *r_dev, int level, data_t *data)
     data_free(data);
 }
 
+#define DEDUP_CACHE_SIZE 64
+
+struct dedup_entry {
+    r_device const *r_dev;
+    uint64_t hash;
+    double time; ///< start of the package in seconds, by the number of samples
+};
+
+/// Check if the same decoder had the same message a short time ago.
+/// The time starts with the first message, repeats do not extend it.
+static int is_repeated_message(r_cfg_t *cfg, r_device const *r_dev, data_t *data)
+{
+    if (!cfg->dedup_cache) {
+        cfg->dedup_cache = calloc(DEDUP_CACHE_SIZE, sizeof(*cfg->dedup_cache));
+        if (!cfg->dedup_cache) {
+            WARN_CALLOC("is_repeated_message()");
+            return 0;
+        }
+    }
+    char *json = data_print_jsons_dup(data);
+    if (!json) {
+        return 0;
+    }
+    uint64_t hash = 0xcbf29ce484222325; // FNV-1a
+    for (char const *p = json; *p; ++p) {
+        hash = (hash ^ (uint8_t)*p) * 0x100000001b3;
+    }
+    free(json);
+
+    struct dm_state const *demod = cfg->demod;
+    double const time            = demod->samp_rate ? ((double)demod->input_pos - package_start_ago(cfg, r_dev)) / demod->samp_rate : 0.0;
+
+    struct dedup_entry *oldest = cfg->dedup_cache;
+    for (unsigned i = 0; i < DEDUP_CACHE_SIZE; ++i) {
+        struct dedup_entry *entry = &cfg->dedup_cache[i];
+        // the time starts again with each input file, and changes with the sample rate
+        if (entry->r_dev == r_dev && entry->hash == hash
+                && time >= entry->time && time - entry->time < cfg->dedup_time) {
+            return 1;
+        }
+        if (!entry->r_dev || entry->time > time) {
+            entry->r_dev = NULL;
+            entry->time  = -1.0e9;
+        }
+        if (entry->time < oldest->time) {
+            oldest = entry;
+        }
+    }
+    oldest->r_dev = r_dev;
+    oldest->hash  = hash;
+    oldest->time  = time;
+    return 0;
+}
+
 /** Pass the data structure to all output handlers. Frees data afterwards. */
 void data_acquired_handler(r_device *r_dev, data_t *data)
 {
@@ -847,6 +904,11 @@ void data_acquired_handler(r_device *r_dev, data_t *data)
         }
     }
 #endif
+
+    if (cfg->dedup_time > 0.0f && is_repeated_message(cfg, r_dev, data)) {
+        data_free(data);
+        return;
+    }
 
     if (cfg->conversion_mode == CONVERT_SI) {
         for (data_t *d = data; d; d = d->next) {

@@ -252,7 +252,7 @@ Use
 - `-C customary` Convert units to Customary (US) in decoded output.
 
 :::tip
-    [-M time[:<options>] | protocol | level | noise[:<secs>] | stats | bits] Add various metadata to every output line.
+    [-M time[:<options>] | protocol | level | noise[:<secs>] | stats | norepeat[:<secs>] | bits] Add various metadata to every output line.
       Use "time" to add current date and time meta data (preset for live inputs).
       Use "time:rel" to add sample position meta data (preset for read-file and stdin).
       Use "time:unix" to show the seconds since unix epoch as time meta data.
