@@ -712,7 +712,7 @@ static int m_bus_decode_records(data_t **inout_data, const uint8_t *b, uint8_t d
                 case 0x3a:
                     /* Only use 32 bits of 48 available */
                     data = data_int(data,
-                            ((dif_su==0)?"counter_0":"counter_1"), ((dif_su==0)?"Counter 0":"Counter 1"), "%d", (b[3]<<24|b[2]<<16|b[1]<<8|b[0]));
+                            ((dif_su==0)?"counter_0":"counter_1"), ((dif_su==0)?"Counter 0":"Counter 1"), "%d", ((uint32_t)b[3]<<24|b[2]<<16|b[1]<<8|b[0]));
                     break;
                 default:
                     break;

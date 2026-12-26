@@ -199,7 +199,7 @@ static int gridstream_decode(r_device *decoder, bitbuffer_t *bitbuffer)
             decoder_log(decoder, 1, __func__, "Bad CRC or unknown init value. ");
             if ((stream_len == 0x23) && (subtype == 0xAA)) {
                 /* These data types can be used to find new init values. See comment block on line 67. */
-                decoder_log_bitrow(decoder, 1, __func__, &b[4], decoded_len * 8, "Use RevEng to find init value.");
+                decoder_log_bitrow(decoder, 1, __func__, &b[4], (decoded_len - 4) * 8, "Use RevEng to find init value.");
             }
             return DECODE_FAIL_MIC;
         }

@@ -159,9 +159,9 @@ static int apator_metra_erm30_decode(r_device *decoder, bitbuffer_t *bitbuffer)
 
     decoder_log_bitrow(decoder, 1, __func__, p, 8 * (len), "MSG Decoded");
 
-    uint32_t id      = ((p[3] << 24 | p[2] << 16 | p[1] << 8 | p[0]) & 0x07ffffff) | 0x10000000;
+    uint32_t id      = (((uint32_t)p[3] << 24 | p[2] << 16 | p[1] << 8 | p[0]) & 0x07ffffff) | 0x10000000;
 
-    uint32_t vol_raw = ((p[7] << 24 | p[6] << 16 | p[5] << 8 | p[4]) & 0x3fffffff) >> 3;
+    uint32_t vol_raw = (((uint32_t)p[7] << 24 | p[6] << 16 | p[5] << 8 | p[4]) & 0x3fffffff) >> 3;
     double   volume  = vol_raw / 1000.0;
     uint32_t rev_raw = p[10] << 18 | p[9] << 10 | p[8] << 2 | p[7] >> 6;
     double   reverse = rev_raw / 1000.0;

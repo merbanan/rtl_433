@@ -99,9 +99,9 @@ static int marlec_solar_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     int tank_hot    = frame[8];
     int battery_low = frame[13];
     int heating     = (int16_t)((frame[17]) | (frame[18] << 8));
-    int import_val  = (frame[19]) | (frame[20] << 8) | (frame[21] << 16) | (frame[22] << 24);
+    int import_val  = (frame[19]) | (frame[20] << 8) | (frame[21] << 16) | ((uint32_t)frame[22] << 24);
     int saved_type  = frame[25];
-    int saved_val   = (frame[26]) | (frame[27] << 8) | (frame[28] << 16) | (frame[29] << 24);
+    int saved_val   = (frame[26]) | (frame[27] << 8) | (frame[28] << 16) | ((uint32_t)frame[29] << 24);
     //}
 
     char frame_str[sizeof(frame) * 2 + 1]   = {0};

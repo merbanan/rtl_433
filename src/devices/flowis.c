@@ -115,7 +115,7 @@ static int flowis_decode(r_device *decoder, bitbuffer_t *bitbuffer)
         return DECODE_ABORT_LENGTH;
     }
 
-    int id = b[5] << 24 | b[4] << 16 | b[3] << 8 | b[2];
+    int id = (uint32_t)b[5] << 24 | b[4] << 16 | b[3] << 8 | b[2];
     if (type == 2) {
         double consumption[7];
         for (int month = 0; month < 7; ++month) {

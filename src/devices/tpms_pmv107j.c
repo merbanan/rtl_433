@@ -54,7 +54,7 @@ static int tpms_pmv107j_decode(r_device *decoder, bitbuffer_t *bitbuffer, unsign
         return 0;
     }
 
-    unsigned id            = b[0] << 26 | b[1] << 18 | b[2] << 10 | b[3] << 2 | b[4] >> 6; // realigned bits 6 - 34
+    unsigned id            = (uint32_t)b[0] << 26 | b[1] << 18 | b[2] << 10 | b[3] << 2 | b[4] >> 6; // realigned bits 6 - 34
     unsigned status        = b[4] & 0x3f;                                                  // status bits and 0 filler
     unsigned battery_low   = (b[4] & 0x20) >> 5;
     unsigned counter       = (b[4] & 0x18) >> 3;

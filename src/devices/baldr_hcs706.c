@@ -100,7 +100,7 @@ static int baldr_hcs706_decode(r_device *decoder, bitbuffer_t *bitbuffer)
 
     decoder_log_bitrow(decoder, 2, __func__, b, 14 * 8, "MSG");
 
-    int id       = b[4] << 24 | b[3] << 16 | b[2] << 8 | b[1]; // little endian
+    int id       = (uint32_t)b[4] << 24 | b[3] << 16 | b[2] << 8 | b[1]; // little endian
     int bat_low  = (b[5] & 0x02) >> 1;
     int temp_raw = (b[12] & 0x0F) << 8 | b[11]; // little endian
     float temp_f = temp_raw * 0.1f;

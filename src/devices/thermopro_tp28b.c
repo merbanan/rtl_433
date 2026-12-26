@@ -110,7 +110,7 @@ static int thermopro_tp28b_decode(r_device *decoder, bitbuffer_t *bitbuffer)
         return DECODE_FAIL_MIC;
     }
 
-    decoder_log_bitrow(decoder, 2, __func__, b, bitbuffer->bits_per_row[0] - offset, "");
+    decoder_log_bitrow(decoder, 2, __func__, b, sizeof(b) * 8, "");
 
     uint16_t id     = b[15] | b[14] << 8;
     uint16_t flags  = b[13] | b[12] << 8;

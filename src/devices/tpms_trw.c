@@ -102,7 +102,7 @@ static int tpms_trw_decode(r_device *decoder, bitbuffer_t *bitbuffer, int type)
     decoder_log_bitrow(decoder, 2, __func__, b, 88, "MSG");
 
     int mode               = b[0];
-    int id                 = b[1] << 24 | b[2] << 16 | b[3] << 8 | b[4];
+    int id                 = (uint32_t)b[1] << 24 | b[2] << 16 | b[3] << 8 | b[4];
     int flags              = (b[5] & 0xF0) >> 4;
     int seq_num            = b[5] & 0x0F;
     int pressure_raw       = b[6];

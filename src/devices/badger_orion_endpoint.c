@@ -141,11 +141,11 @@ static int orion_endpoint_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     decoder_log_bitrow(decoder, 2, __func__, b, DATA_BITLEN, "Valid MSG");
 
     // uint8_t msg_len   = b[0]; not used
-    uint32_t id            = b[8] << 24 | b[7] << 16 | b[6] << 8 | b[5];
+    uint32_t id            = (uint32_t)b[8] << 24 | b[7] << 16 | b[6] << 8 | b[5];
     uint32_t flags_1       = b[9] << 16 | b[10] << 8 | b[11];
     int leaking            = (b[10] & 0x20) >> 5;
-    uint32_t reading_raw   = b[15] << 24 | b[14] << 16 | b[13] << 8 | b[12];
-    uint32_t daily_raw     = b[19] << 24 | b[18] << 16 | b[17] << 8 | b[16];
+    uint32_t reading_raw   = (uint32_t)b[15] << 24 | b[14] << 16 | b[13] << 8 | b[12];
+    uint32_t daily_raw     = (uint32_t)b[19] << 24 | b[18] << 16 | b[17] << 8 | b[16];
     uint8_t flags_2        = b[20];
 
     // Define Endpoint Model

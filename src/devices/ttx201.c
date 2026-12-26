@@ -141,7 +141,7 @@ static int ttx201_decode(r_device *decoder, bitbuffer_t *bitbuffer, unsigned row
                 (b[2] & 0x08) >> 3,                         // Battery
                 b[2] & 0x07,                                // Channel
                 b[3] >> 4,                                  // Packet index
-                ((int8_t)((b[3] & 0x0f) << 4) << 4) | b[4], // Temperature
+                ((int8_t)((b[3] & 0x0f) << 4) * 16) | b[4], // Temperature
                 postmark);
         if (rowlen == MSG_PACKET_BITS) {
             decoder_logf(decoder, 0, __func__, "  0x%01x", b[6] >> 4);         // Packet separator

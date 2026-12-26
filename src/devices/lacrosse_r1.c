@@ -164,7 +164,7 @@ static int lacrosse_r1_decode(r_device *decoder, bitbuffer_t *bitbuffer)
         }
     }
 
-    decoder_log_bitrow(decoder, 1, __func__, b, bitbuffer->bits_per_row[0] - offset, "");
+    decoder_log_bitrow(decoder, 1, __func__, b, sizeof(b) * 8, "");
 
     // Note that the rain zero value is 00aa00 with a known byte order of HH??LL.
     // We just prepend the middle byte and assume whitening. Let's hope we get feedback someday.

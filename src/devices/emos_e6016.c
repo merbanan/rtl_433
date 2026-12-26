@@ -97,7 +97,7 @@ static int emos_e6016_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     int variant    = (b[4] >> 6) & 0x3; // 0: E6018 (no wind, fake clock), 2: E6016
     int is_e6018   = (variant != 2);
     int battery    = ((b[12] >> 2) & 0x1);
-    unsigned dcf77 = ((b[4] & 0x3f) << 26) | (b[5] << 18) | (b[6] << 10) | (b[7] << 2) | (b[8] >> 6);
+    unsigned dcf77 = ((uint32_t)(b[4] & 0x3f) << 26) | (b[5] << 18) | (b[6] << 10) | (b[7] << 2) | (b[8] >> 6);
     int dcf77_sec  = ((dcf77 >> 0) & 0x3f);
     int dcf77_min  = ((dcf77 >> 6) & 0x3f);
     int dcf77_hour = ((dcf77 >> 12) & 0x1f);

@@ -166,7 +166,7 @@ static int netatmo_thw_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     uint8_t *b = frame;
 
     int msg_len = b[0];
-    int id      = b[1] << 24 | b[2] << 16 | b[3] << 8 | b[4];
+    int id      = (uint32_t)b[1] << 24 | b[2] << 16 | b[3] << 8 | b[4];
     int signal  = (int8_t)b[6];
 
     data_t *data;

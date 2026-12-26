@@ -58,7 +58,7 @@ static int maverick_xr30_callback(r_device *decoder, bitbuffer_t *bitbuffer)
     if (b[0] != 0xaa || b[1] != 0xaa || b[2] != 0xaa || b[3] != 0xd3 || b[4] != 0x91 || b[5] != 0xd3 || b[6] != 0x91)
         return DECODE_ABORT_EARLY; // preamble/sync missing
 
-    int sync   = b[3] << 24 | b[4] << 16 | b[5] << 8 | b[6];
+    int sync   = (uint32_t)b[3] << 24 | b[4] << 16 | b[5] << 8 | b[6];
     int flags  = (b[7] & 0xf0) >> 4;
     int temp1  = (b[7] & 0x0f) << 6 | (b[8] & 0xfc) >> 2;
     int temp2  = (b[8] & 0x03) << 8 | b[9];

@@ -197,9 +197,9 @@ static int honda_keyfob_decode(r_device *decoder, bitbuffer_t *bitbuffer)
         return DECODE_FAIL_MIC;
     }
 
-    int device_id      = (b[2] << 24) | (b[3] << 16) | (b[4] << 8) | b[5];
+    int device_id      = ((uint32_t)b[2] << 24) | (b[3] << 16) | (b[4] << 8) | b[5];
     int device_counter = (b[7] << 16) | (b[8] << 8) | b[9];
-    int rolling_code   = (b[10] << 24) | (b[11] << 16) | (b[12] << 8) | b[13];
+    int rolling_code   = ((uint32_t)b[10] << 24) | (b[11] << 16) | (b[12] << 8) | b[13];
 
     char const *event_str;
     /* clang-format off */

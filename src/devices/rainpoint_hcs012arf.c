@@ -87,7 +87,7 @@ static int rainpoint_hcs012arf_decode(r_device *decoder, bitbuffer_t *bitbuffer)
         return DECODE_FAIL_MIC;
     }
 
-    int id       = (b[4] << 24) | (b[3] << 16) | (b[2] << 8) | b[1]; // just a guess, little-endian
+    int id       = ((uint32_t)b[4] << 24) | (b[3] << 16) | (b[2] << 8) | b[1]; // just a guess, little-endian
     int flags1   = b[5]; // may contains 1 bit MSB for Rain Gauge
     int bat_low  = (flags1 & 0x02) >> 1;
     //int bat_in   = (flags1 & 0x01); // power up, battery inserted = 1, then always 0
