@@ -177,7 +177,7 @@ int pulse_slicer_rzi(pulse_data_t const *pulses, r_device *device);
 ///
 /// The bit clock follows the edges, this works with few samples per bit.
 ///
-/// @param pulses The pulse data, see psk_demod_bpsk()
+/// @param pulses The pulse data, see psk_demod_next()
 /// @param device long_width is the bit period, gap_limit and reset_limit are the maximum gaps
 /// @return number of events processed
 int pulse_slicer_dbpsk(struct pulse_data const *pulses, struct r_device *device);

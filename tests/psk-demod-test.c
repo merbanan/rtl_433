@@ -10,7 +10,6 @@
 */
 
 #include "psk_demod.h"
-#include "pulse_detect.h"
 #include "pulse_slicer.h"
 #include "bitbuffer.h"
 #include "r_device.h"
@@ -24,8 +23,7 @@
 #endif
 
 #define BLOCK    4096
-#define PREAMBLE 60
-#define SILENCE  4000
+#define PREAMBLE 100
 
 static uint8_t const message[] = {0xfc, 0x78, 0x06, 0x04, 0x00, 0x40, 0x03, 0x86, 0x4d, 0x2f, 0xa5, 0x5a};
 #define MESSAGE_BITS (sizeof(message) * 8)
@@ -55,22 +53,23 @@ static float noise(void)
     return sum - 6.0f;
 }
 
-/// Demodulate a generated message, returns the number of times it was found.
-static int run(float shortest_us, float baud, uint32_t samp_rate, float offset_hz, int sample_size)
+/// Demodulate generated messages with noise, returns the number of times it was found.
+static int run(int const *baud_rates, int baud, uint32_t samp_rate, float offset_hz, float amplitude, int sample_size)
 {
-    float const samples_per_bit = samp_rate / baud;
+    float const samples_per_bit = (float)samp_rate / baud;
     unsigned const signal_len   = (unsigned)((PREAMBLE + MESSAGE_BITS + 4) * samples_per_bit);
-    unsigned const reset_len    = (unsigned)(20 * samples_per_bit) + samp_rate / 10;
-    unsigned const blocks       = (SILENCE + signal_len + reset_len) / BLOCK + 1;
+    unsigned const silence      = samp_rate / 5;
+    unsigned const blocks       = (silence + signal_len + samp_rate / 5) / BLOCK + 1;
 
-    psk_demod_t *psk       = psk_demod_create(shortest_us);
-    pulse_detect_t *detect = pulse_detect_create();
-    pulse_data_t *pulses   = calloc(1, sizeof(*pulses));
-    if (!psk || !detect || !pulses) {
+    psk_demod_t *psk     = psk_demod_create();
+    pulse_data_t *pulses = calloc(1, sizeof(*pulses));
+    if (!psk || !pulses) {
         fprintf(stderr, "alloc failed\n");
         exit(1);
     }
-    pulse_detect_set_levels(detect, 1, 0.0f, -24.0f, 9.0f, 0);
+    for (int n = 0; baud_rates[n]; ++n) {
+        psk_demod_add_rate(psk, 1000000000 / baud_rates[n]);
+    }
 
     r_device device = {
             .name        = "test",
@@ -83,8 +82,6 @@ static int run(float shortest_us, float baud, uint32_t samp_rate, float offset_h
 
     static uint8_t cu8[2 * BLOCK];
     static int16_t cs16[2 * BLOCK];
-    static int16_t out[BLOCK];
-    static int16_t fm[BLOCK];
 
     int sign = 1;
     int last = -1;
@@ -93,8 +90,8 @@ static int run(float shortest_us, float baud, uint32_t samp_rate, float offset_h
         for (unsigned n = 0; n < BLOCK; ++n) {
             unsigned const pos = b * BLOCK + n;
             float amp          = 0.0f;
-            if (pos >= SILENCE && pos < SILENCE + signal_len) {
-                int const bit = (int)((pos - SILENCE) / samples_per_bit);
+            if (pos >= silence && pos < silence + signal_len) {
+                int const bit = (int)((pos - silence) / samples_per_bit);
                 if (bit != last) {
                     // the same phase is a 1, the preamble and the end are 0
                     int const k     = bit - PREAMBLE;
@@ -102,33 +99,35 @@ static int run(float shortest_us, float baud, uint32_t samp_rate, float offset_h
                     sign            = value ? sign : -sign;
                     last            = bit;
                 }
-                amp = sign * 0.4f;
+                amp = sign * amplitude;
             }
             double const phase = fmod(2.0 * M_PI * offset_hz * pos / samp_rate + 0.7, 2.0 * M_PI);
             float const i      = amp * (float)cos(phase) + 0.02f * noise();
             float const q      = amp * (float)sin(phase) + 0.02f * noise();
-            cu8[2 * n]         = (uint8_t)(127.5f + 127.0f * i);
-            cu8[2 * n + 1]     = (uint8_t)(127.5f + 127.0f * q);
+            cu8[2 * n]         = (uint8_t)(127.5f + 127.0f * i + 0.5f);
+            cu8[2 * n + 1]     = (uint8_t)(127.5f + 127.0f * q + 0.5f);
             cs16[2 * n]        = (int16_t)(32767.0f * i);
             cs16[2 * n + 1]    = (int16_t)(32767.0f * q);
         }
 
         void const *iq       = sample_size == 2 ? (void const *)cu8 : (void const *)cs16;
-        unsigned const width = psk_demod_bpsk(psk, iq, sample_size, out, BLOCK, samp_rate, 1000.0f);
-        pulse_detect_set_min_pulse(detect, width / 2 + 1);
-
-        int event;
+        unsigned pos   = 0;
+        int ready;
         do {
-            pulse_detect_span_t span;
-            event = pulse_detect_package(detect, out, fm, BLOCK, samp_rate, (uint64_t)b * BLOCK, pulses, &span);
-            if (event == PULSE_DETECT_OOK) {
+            pos += psk_demod_push(psk, (uint8_t const *)iq + pos * sample_size, sample_size, BLOCK - pos, samp_rate, 0, &ready);
+            while (ready && psk_demod_next(psk, pulses)) {
+                int const was_found = found;
                 pulse_slicer_dbpsk(pulses, &device);
+                float const offset = (float)pulses->fsk_f1_est / INT16_MAX * samp_rate / 2;
+                if (found > was_found && fabsf(offset - offset_hz) > 0.05f * baud) {
+                    fprintf(stderr, "Wrong offset %.0f Hz\n", offset);
+                    found = -1;
+                }
             }
-        } while (event != PULSE_DETECT_END);
+        } while (pos < BLOCK);
     }
 
     free(pulses);
-    pulse_detect_free(detect);
     psk_demod_free(psk);
     return found;
 }
@@ -136,30 +135,39 @@ static int run(float shortest_us, float baud, uint32_t samp_rate, float offset_h
 int main(void)
 {
     static struct {
-        float shortest_us;
-        float baud;
+        int baud;
         uint32_t samp_rate;
         float offset_hz;
+        float amplitude;
     } const tests[] = {
-            {27.78f, 36000.0f, 1000000, 0.0f},
-            {27.78f, 36000.0f, 1000000, 20000.0f},
-            {27.78f, 36000.0f, 1000000, -20000.0f},
-            {27.78f, 36000.0f, 250000, 5000.0f}, // 6.94 samples per bit
-            // slower signals with the filter for 200 kBaud
-            {5.0f, 200000.0f, 1000000, 5000.0f},
-            {5.0f, 100000.0f, 1000000, 5000.0f},
-            {5.0f, 36000.0f, 1000000, 5000.0f},
-            {5.0f, 9600.0f, 1000000, 5000.0f},
-            {5.0f, 4800.0f, 1000000, 5000.0f},
+            {36000, 1000000, 0.0f, 0.4f},
+            {36000, 1000000, 20000.0f, 0.4f},
+            {36000, 1000000, -20000.0f, 0.4f},
+            {36000, 250000, 5000.0f, 0.4f}, // 6.94 samples per bit
+            {200000, 1000000, 5000.0f, 0.4f},
+            {100000, 1000000, 5000.0f, 0.4f},
+            {9600, 1000000, 5000.0f, 0.4f},
+            {4800, 1000000, 5000.0f, 0.4f},
+            {4800, 250000, 5000.0f, 0.4f},
+            {300, 250000, 1000.0f, 0.4f},
+            {36000, 2400000, 5000.0f, 0.7f},
+            // below the noise with a deviation of 0.028, 12 dB for each bit
+            {36000, 1000000, 5000.0f, 0.021f},
+            {4800, 1000000, 5000.0f, 0.0078f},
     };
+    // the rate only, and all rates together
+    static int const all[] = {200000, 100000, 36000, 9600, 4800, 300, 0};
 
     int failed = 0;
     for (unsigned t = 0; t < sizeof(tests) / sizeof(*tests); ++t) {
-        for (int sample_size = 2; sample_size <= 4; sample_size += 2) {
-            int const ret = run(tests[t].shortest_us, tests[t].baud, tests[t].samp_rate, tests[t].offset_hz, sample_size);
+        for (int n = 0; n < 4; ++n) {
+            int const sample_size = n & 1 ? 4 : 2;
+            int const single[]    = {tests[t].baud, 0};
+            int const ret         = run(n & 2 ? all : single, tests[t].baud, tests[t].samp_rate, tests[t].offset_hz, tests[t].amplitude, sample_size);
             if (ret != 1) {
-                fprintf(stderr, "FAIL %.0f baud at %u Hz, offset %.0f Hz, %s: %d messages\n",
-                        tests[t].baud, tests[t].samp_rate, tests[t].offset_hz, sample_size == 2 ? "CU8" : "CS16", ret);
+                fprintf(stderr, "FAIL %d baud at %u Hz, offset %.0f Hz, amplitude %.3f, %s, %s: %d messages\n",
+                        tests[t].baud, tests[t].samp_rate, tests[t].offset_hz, tests[t].amplitude,
+                        sample_size == 2 ? "CU8" : "CS16", n & 2 ? "all rates" : "one rate", ret);
                 failed += 1;
             }
         }

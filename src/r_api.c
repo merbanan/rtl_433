@@ -239,8 +239,6 @@ void r_free_cfg(r_cfg_t *cfg)
     cfg->demod->pulse_detect = NULL;
     psk_demod_free(cfg->demod->psk_demod);
     cfg->demod->psk_demod = NULL;
-    pulse_detect_free(cfg->demod->psk_pulse_detect);
-    cfg->demod->psk_pulse_detect = NULL;
 
     lora_fft_demod_free(cfg->demod->lora_fft_demod);
     cfg->demod->lora_fft_demod = NULL;
@@ -557,25 +555,21 @@ void init_psk_demod(r_cfg_t *cfg)
 {
     struct dm_state *demod = cfg->demod;
 
-    // the shortest bit sets the filter
-    float bit_width = 0.0f;
     for (void **iter = demod->r_devs.elems; iter && *iter; ++iter) {
         r_device const *r_dev = *iter;
-        if (r_dev->modulation == PSK_PULSE_DBPSK
-                && (bit_width <= 0.0f || r_dev->long_width < bit_width)) {
-            bit_width = r_dev->long_width;
+        if (r_dev->modulation != PSK_PULSE_DBPSK) {
+            continue;
+        }
+        if (!demod->psk_demod) {
+            demod->psk_demod = psk_demod_create();
+            if (!demod->psk_demod) {
+                FATAL_CALLOC("init_psk_demod()");
+            }
+        }
+        if (!psk_demod_add_rate(demod->psk_demod, (unsigned)(r_dev->long_width * 1000.0f + 0.5f))) {
+            print_logf(LOG_WARNING, "Protocol", "No PSK demodulation for \"%s\", too many bit rates", r_dev->name);
         }
     }
-    if (bit_width <= 0.0f) {
-        return;
-    }
-
-    demod->psk_demod        = psk_demod_create(bit_width);
-    demod->psk_pulse_detect = pulse_detect_create();
-    if (!demod->psk_demod || !demod->psk_pulse_detect) {
-        FATAL_CALLOC("init_psk_demod()");
-    }
-    pulse_detect_set_levels(demod->psk_pulse_detect, 1, demod->level_limit, demod->min_level + PSK_LEVEL_OFFSET, demod->min_snr, LOG_WARNING);
 }
 
 int run_psk_demods(list_t *r_devs, pulse_data_t *pulse_data)
