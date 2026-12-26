@@ -52,7 +52,7 @@ Data layout (72 bits):
     Pressure in PSI = raw * 0.25
 - R: {2} Burst repeat counter (byte5 bits 5-4)
 - Q: {3} Sequence (byte5 bits 2-0; not a monotonic counter, 0 in alert frames)
-- U: {2} Unknown (byte5 bits 6 and 3)
+- U: {2} Unknown (byte5 bits 6 and 3), always 0
 - T: {8} Temperature, degrees C = byte6 - 55.
 - M: {8} Transmit Mode / Status (byte7). PARTIAL enumeration:
     - 0x1c: Rolling (normal; most common)
@@ -106,8 +106,8 @@ static int tpms_schrader_fsk_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     int temperature_c = b[6] - 55;
     int mode          = b[7];
 
-    // The checksum is weak, reject implausible temperatures.
-    if (temperature_c < -40 || temperature_c > 125) {
+    // The checksum is weak, reject implausible temperatures and unknown bits.
+    if (temperature_c < -40 || temperature_c > 125 || (b[5] & 0x48)) {
         return DECODE_FAIL_SANITY;
     }
 
