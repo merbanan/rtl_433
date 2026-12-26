@@ -39,7 +39,8 @@ Every 50 seconds, example:
 - Byte  1 - 4        TBD, ID or address, never changing
 - Byte  5            TBD, status information
 - Byte  6            RF signal strength from base (db), signed byte, 0xad = -83 dB, 0x88 = no signal
-- Byte  8 + 7        Battery voltage (0.5 mV), signed short, 0x0d57 = 3415 => 6830 mV
+- Byte  8 + 7        Battery voltage (1 mV), signed short, 0x0d57 = 3415 => 3415 mV,
+                     the Netatmo cloud shows twice the value for modules with two batteries
 - Byte  9 - 16       TBD
 - Byte 17            firmware version, 0x35 = 53
 - Byte 18 - 21       TBD
@@ -181,7 +182,7 @@ static int netatmo_thw_decode(r_device *decoder, bitbuffer_t *bitbuffer)
         /* clang-format on */
     }
     else if (msg_len == 0x19) {
-        int battery_mV = (b[8] * 256 + b[7]) * 2;
+        int battery_mV = b[8] * 256 + b[7];
         int temp_raw   = (int16_t)((b[23] << 8) | b[22]); // sign-extend
         float temp_c     = temp_raw * 0.1f;
         int humidity   = b[25];
