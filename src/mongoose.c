@@ -6349,6 +6349,9 @@ int mg_parse_http(const char *s, int n, struct http_message *hm, int is_req) {
 
   s = mg_http_parse_headers(s, end, len, hm);
 
+  /* A negative Content-Length makes the message shorter than its headers. */
+  if (hm->message.len < (size_t) len) return -1;
+
   /*
    * mg_parse_http() is used to parse both HTTP requests and HTTP
    * responses. If HTTP response does not have Content-Length set, then
@@ -10914,8 +10917,8 @@ MG_INTERNAL int parse_mqtt(struct mbuf *io, struct mg_mqtt_message *mm) {
     if (len_len > 4) return MG_MQTT_ERROR_MALFORMED_MSG;
   }
 
+  if (lc & 0x80 || len > (size_t)(eop - p)) return MG_MQTT_ERROR_INCOMPLETE_MSG;
   end = p + len;
-  if (lc & 0x80 || end > eop) return MG_MQTT_ERROR_INCOMPLETE_MSG;
 
   mm->cmd = cmd;
   mm->qos = MG_MQTT_GET_QOS(header);
