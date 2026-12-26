@@ -195,11 +195,11 @@ static void influx_client_send(influx_client_t *ctx)
 /// clean the tag/identifier inplace to [-.A-Za-z0-9], esp. not whitespace, =, comma and replace any leading _ by x
 static char *influx_sanitize_tag(char *tag, char *end)
 {
-    for (char *p = tag; *p && p != end; ++p)
+    for (char *p = tag; (!end || p < end) && *p; ++p)
         if (*p != '-' && *p != '.' && (*p < 'A' || *p > 'Z') && (*p < 'a' || *p > 'z') && (*p < '0' || *p > '9'))
             *p = '_';
 
-    for (char *p = tag; *p && p != end; ++p)
+    for (char *p = tag; (!end || p < end) && *p; ++p)
         if (*p == '_')
             *p = 'x';
         else
@@ -223,6 +223,7 @@ static size_t mbuf_reserve(struct mbuf *a, size_t len)
     return len;
 }
 
+/// append formatted text, grows the buffer if needed: pointers into the buffer are invalid after this
 static char *mbuf_snprintf(struct mbuf *a, char const *format, ...)
 #if defined(__GNUC__) || defined(__clang__)
         __attribute__((format(printf, 2, 3)))
@@ -230,9 +231,16 @@ static char *mbuf_snprintf(struct mbuf *a, char const *format, ...)
 ;
 static char *mbuf_snprintf(struct mbuf *a, char const *format, ...)
 {
-    char *str = &a->buf[a->len];
     int size;
     va_list ap;
+    va_start(ap, format);
+    size = vsnprintf(NULL, 0, format, ap);
+    va_end(ap);
+    if (size > 0 && a->size - a->len <= (size_t)size) {
+        mbuf_reserve(a, (size_t)size + 1);
+    }
+
+    char *str = &a->buf[a->len];
     va_start(ap, format);
     size = vsnprintf(str, a->size - a->len, format, ap);
     va_end(ap);
@@ -273,11 +281,16 @@ static void R_API_CALLCONV print_influx_string_escaped(data_output_t *output, ch
     UNUSED(format);
     influx_client_t *influx = (influx_client_t *)output;
     struct mbuf *databuf = &influx->databufs[influx->databufidxfill];
+    size_t need = 2 * strlen(str) + 3; // every char might need an escape
+
+    if (databuf->size - databuf->len < need) {
+        mbuf_reserve(databuf, need);
+    }
     size_t size = databuf->size - databuf->len;
     char *buf = &databuf->buf[databuf->len];
 
-    if (size < strlen(str) + 3) {
-        return;
+    if (size < need) {
+        return; // NOTE: skip output on alloc failure.
     }
 
     *buf++ = '"';
@@ -364,9 +377,9 @@ static void R_API_CALLCONV print_influx_data(data_output_t *output, data_t *data
         // default: use "model" for metric name
 
         mbuf_reserve(buf, 1000);
-        str = &buf->buf[buf->len];
+        size_t pos = buf->len;
         print_value(output, data_model->type, data_model->value, data_model->format);
-        influx_sanitize_tag(str, NULL);
+        influx_sanitize_tag(&buf->buf[pos], NULL);
     }
 
     // write tags
@@ -393,9 +406,9 @@ static void R_API_CALLCONV print_influx_data(data_output_t *output, data_t *data
             str++;
             end = &buf->buf[buf->len - 1];
             influx_sanitize_tag(str, end);
-            str = end + 1;
+            size_t pos = buf->len;
             print_value(output, data->type, data->value, data->format);
-            influx_sanitize_tag(str, NULL);
+            influx_sanitize_tag(&buf->buf[pos], NULL);
         }
     }
 
@@ -436,8 +449,11 @@ static void R_API_CALLCONV print_influx_data(data_output_t *output, data_t *data
 
     // write time if available
     if (data_time) {
-        str = mbuf_snprintf(buf, " ");
+        size_t pos = buf->len;
+        mbuf_snprintf(buf, " ");
         print_value(output, data_time->type, data_time->value, data_time->format);
+        mbuf_reserve(buf, 20); // the checks below look at up to 12 chars
+        str = &buf->buf[pos];
         if (str[1] == '@' // relative time format configured
                 || str[11] == ' ' // date time format configured
                 || str[11] == 'T') {  // ISO date time format configured
