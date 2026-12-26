@@ -194,6 +194,12 @@ if(UNIX)
                 COMMAND ${BASH_PROGRAM}
                     ${CMAKE_CURRENT_SOURCE_DIR}/http-rtltcp-test.sh
                     $<TARGET_FILE:rtl_433>)
+            # The options read_only, user_token, and admin_token.
+            add_test(
+                NAME http_server_access
+                COMMAND ${PYTHON3_PROGRAM}
+                    ${CMAKE_CURRENT_SOURCE_DIR}/http-access-test.py
+                    $<TARGET_FILE:rtl_433>)
             # Regression test for print_http_data() truncating a large stats
             # report into invalid JSON (fixed-size buffer -> data_print_jsons_dup()).
             add_test(

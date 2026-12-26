@@ -342,6 +342,7 @@ typedef void (*rpc_response_fn)(rpc_t *rpc, int error_code, char const *message,
 
 struct rpc {
     struct mg_connection *nc;
+    int is_admin; ///< allowed to change settings
     rpc_response_fn response;
     int ver;
     char *method;
@@ -633,6 +634,11 @@ static void rpc_exec(rpc_t *rpc, r_cfg_t *cfg)
         data_free(data);
     }
 
+    // All others change something
+    else if (!rpc->is_admin) {
+        rpc->response(rpc, -1, "Not allowed", 0);
+    }
+
     // Setter
     else if (!strcmp(rpc->method, "hop_interval")) {
         cfg->hop_time[0] = rpc->val;
@@ -751,8 +757,18 @@ static void rpc_exec(rpc_t *rpc, r_cfg_t *cfg)
 
 #define KEEP_ALIVE 60 /* seconds */
 
+/// What a connection is allowed to do.
+enum http_access {
+    HTTP_ACCESS_NONE = 0,
+    HTTP_ACCESS_READ,  ///< receive events and get settings
+    HTTP_ACCESS_ADMIN, ///< also change settings
+};
+
 struct http_server_context {
     struct mg_connection *conn;
+    char *user_token;  ///< needed for read access, NULL if not used
+    char *admin_token; ///< needed to change settings, NULL if not used
+    int read_only;     ///< no changes without the admin token
     struct mg_serve_http_opts server_opts;
     r_cfg_t *cfg;
     struct data_output *output;
@@ -772,12 +788,70 @@ enum nc_mode {
 struct nc_context {
     struct http_server_context *server; ///< the server that accepted this connection
     enum nc_mode mode;
+    enum http_access access; ///< of the current request, or the WebSocket
 };
 
 static struct http_server_context *nc_server(struct mg_connection *nc)
 {
     struct nc_context *cctx = nc->user_data;
     return cctx ? cctx->server : NULL;
+}
+
+static enum http_access nc_access(struct mg_connection *nc)
+{
+    struct nc_context *cctx = nc->user_data;
+    return cctx ? cctx->access : HTTP_ACCESS_NONE;
+}
+
+/// Compare a token, the time does not depend on the position of the first difference.
+static int token_equal(char const *token, struct mg_str const *given)
+{
+    size_t const len = token ? strlen(token) : 0;
+    if (!len || given->len != len) {
+        return 0;
+    }
+    unsigned char diff = 0;
+    for (size_t i = 0; i < len; ++i) {
+        diff |= (unsigned char)token[i] ^ (unsigned char)given->p[i];
+    }
+    return !diff;
+}
+
+/// Get the access from the "Authorization: Bearer" header, or the token parameter as browsers can't add headers to a WebSocket.
+static enum http_access check_access(struct http_server_context const *ctx, struct http_message *hm)
+{
+    char buf[256];
+    struct mg_str token     = {0};
+    struct mg_str const *hv = mg_get_http_header(hm, "Authorization");
+    if (hv && hv->len > 7 && !mg_ncasecmp(hv->p, "Bearer ", 7)) {
+        token.p   = hv->p + 7;
+        token.len = hv->len - 7;
+    }
+    else {
+        int const len = mg_get_http_var(&hm->query_string, "token", buf, sizeof(buf));
+        token.p       = buf;
+        token.len     = len > 0 ? len : 0;
+    }
+
+    if (token_equal(ctx->admin_token, &token)) {
+        return HTTP_ACCESS_ADMIN;
+    }
+    if (ctx->user_token && !token_equal(ctx->user_token, &token)) {
+        return HTTP_ACCESS_NONE;
+    }
+    // a user token alone is for read access only
+    return ctx->read_only || ctx->user_token || ctx->admin_token ? HTTP_ACCESS_READ : HTTP_ACCESS_ADMIN;
+}
+
+static void handle_unauthorized(struct mg_connection *nc)
+{
+    mg_printf(nc,
+            "HTTP/1.1 401 Unauthorized\r\n"
+            "WWW-Authenticate: Bearer\r\n"
+            "Access-Control-Allow-Origin: *\r\n"
+            "Content-Length: 0\r\n"
+            "\r\n");
+    nc->flags |= MG_F_SEND_AND_CLOSE;
 }
 
 static void handle_options(struct mg_connection *nc, struct http_message *hm)
@@ -1047,6 +1121,7 @@ static void handle_cmd_rpc(struct mg_connection *nc, struct http_message *hm)
     char cmd[100], arg[100], val[100];
     rpc_t rpc = {
             .nc = nc,
+            .is_admin = nc_access(nc) == HTTP_ACCESS_ADMIN,
             .response = rpc_response_jsoncmd,
             .method = cmd,
             .arg = arg,
@@ -1082,6 +1157,7 @@ static void handle_json_rpc(struct mg_connection *nc, struct http_message *hm)
 
     rpc_t rpc = {
             .nc       = nc,
+            .is_admin = nc_access(nc) == HTTP_ACCESS_ADMIN,
             .response = rpc_response_jsonrpc,
     };
 
@@ -1110,6 +1186,7 @@ static void handle_ws_rpc(struct mg_connection *nc, struct websocket_message *wm
 
     rpc_t rpc = {
             .nc       = nc,
+            .is_admin = nc_access(nc) == HTTP_ACCESS_ADMIN,
             .response = rpc_response_ws,
     };
 
@@ -1191,6 +1268,14 @@ static void ev_handler(struct mg_connection *nc, int ev, void *ev_data)
     case MG_EV_TIMER:
         send_keep_alive(nc);
         break;
+    case MG_EV_WEBSOCKET_HANDSHAKE_REQUEST: {
+        struct nc_context *cctx = nc->user_data;
+        cctx->access            = check_access(cctx->server, (struct http_message *)ev_data);
+        if (cctx->access == HTTP_ACCESS_NONE) {
+            handle_unauthorized(nc);
+        }
+        break;
+    }
     case MG_EV_WEBSOCKET_HANDSHAKE_DONE: {
         struct http_server_context *ctx = nc_server(nc);
         /* New websocket connection. Send meta. */
@@ -1210,6 +1295,7 @@ static void ev_handler(struct mg_connection *nc, int ev, void *ev_data)
     }
     case MG_EV_HTTP_REQUEST: {
         struct http_message *hm = (struct http_message *)ev_data;
+        struct nc_context *cctx = nc->user_data;
 
         if (mg_vcmp(&hm->method, "OPTIONS") == 0) {
             handle_options(nc, hm);
@@ -1219,6 +1305,9 @@ static void ev_handler(struct mg_connection *nc, int ev, void *ev_data)
         }
         else if (mg_vcmp(&hm->uri, "/ui") == 0) {
             handle_redirect(nc, hm);
+        }
+        else if ((cctx->access = check_access(cctx->server, hm)) == HTTP_ACCESS_NONE) {
+            handle_unauthorized(nc);
         }
         else if (mg_vcmp(&hm->uri, "/jsonrpc") == 0) {
             handle_json_rpc(nc, hm);
@@ -1297,7 +1386,7 @@ static void http_broadcast_send(struct http_server_context *ctx, char const *msg
     }
 }
 
-static struct http_server_context *http_server_start(struct mg_mgr *mgr, char const *host, char const *port, r_cfg_t *cfg, struct data_output *output)
+static struct http_server_context *http_server_start(struct mg_mgr *mgr, char const *host, char const *port, char *opts, r_cfg_t *cfg, struct data_output *output)
 {
     struct mg_bind_opts bind_opts;
     const char *err_str;
@@ -1307,6 +1396,31 @@ static struct http_server_context *http_server_start(struct mg_mgr *mgr, char co
     if (!ctx) {
         WARN_CALLOC("http_server_start()");
         return NULL;
+    }
+
+    char *key, *val;
+    while (getkwargs(&opts, &key, &val)) {
+        key = remove_ws(key);
+        val = trim_ws(val);
+        if (!key || !*key) {
+            continue;
+        }
+        else if (!strcasecmp(key, "read_only")) {
+            ctx->read_only = atobv(val, 1);
+        }
+        else if ((!strcasecmp(key, "user_token") || !strcasecmp(key, "admin_token")) && val && *val) {
+            char **token = !strcasecmp(key, "user_token") ? &ctx->user_token : &ctx->admin_token;
+            free(*token);
+            *token = strdup(val);
+            if (!*token) {
+                FATAL_STRDUP("http_server_start()");
+            }
+        }
+        else {
+            // never start with less protection than expected
+            print_logf(LOG_FATAL, "HTTP server", "Invalid option or missing value \"%s\"", key);
+            exit(1);
+        }
     }
 
     ctx->cfg     = cfg;
@@ -1332,6 +1446,8 @@ static struct http_server_context *http_server_start(struct mg_mgr *mgr, char co
         print_logf(LOG_ERROR, __func__, "Error starting server on address %s: %s", address,
                 *bind_opts.error_string);
         ring_list_free(ctx->history);
+        free(ctx->user_token);
+        free(ctx->admin_token);
         free(ctx);
         return NULL;
     }
@@ -1402,6 +1518,8 @@ static int http_server_stop(struct http_server_context *ctx)
         free((data_t *)*iter);
     ring_list_free(ctx->history);
 
+    free(ctx->user_token);
+    free(ctx->admin_token);
     free(ctx);
 
     return 0;
@@ -1441,7 +1559,7 @@ static void R_API_CALLCONV data_output_http_free(data_output_t *output)
     free(http);
 }
 
-struct data_output *data_output_http_create(struct mg_mgr *mgr, char const *host, char const *port, r_cfg_t *cfg)
+struct data_output *data_output_http_create(struct mg_mgr *mgr, char const *host, char const *port, char *opts, r_cfg_t *cfg)
 {
     data_output_http_t *http = calloc(1, sizeof(data_output_http_t));
     if (!http) {
@@ -1453,7 +1571,7 @@ struct data_output *data_output_http_create(struct mg_mgr *mgr, char const *host
     http->output.print_data   = print_http_data;
     http->output.output_free  = data_output_http_free;
 
-    http->server = http_server_start(mgr, host, port, cfg, &http->output);
+    http->server = http_server_start(mgr, host, port, opts, cfg, &http->output);
     if (!http->server) {
         exit(1);
     }
