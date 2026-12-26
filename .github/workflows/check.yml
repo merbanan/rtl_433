@@ -102,6 +102,40 @@ jobs:
         run: |
           ./tests/symbolizer.py check
 
+  sample_check_job:
+    runs-on: ubuntu-latest
+    name: Check recorded samples
+    steps:
+      - uses: actions/checkout@v7
+      - name: Setup
+        run: |
+          sudo apt-get update -q -y
+          sudo apt-get install -q -y --no-install-recommends cmake ninja-build
+      - name: Build
+        run: |
+          cmake -GNinja -B build -DCMAKE_BUILD_TYPE=Release -DENABLE_RTLSDR=OFF -DENABLE_SOAPYSDR=OFF
+          cmake --build build
+      - name: Restore rtl_433_tests
+        id: samples
+        uses: actions/cache@v6
+        with:
+          path: rtl_433_tests
+          key: rtl_433_tests-${{ hashFiles('tests/rtl_433_tests_commit.txt') }}
+      - name: Fetch rtl_433_tests
+        # Pinned, so that new samples can't break unrelated changes
+        if: steps.samples.outputs.cache-hit != 'true'
+        run: |
+          git init -q rtl_433_tests
+          cd rtl_433_tests
+          git fetch -q --depth 1 https://github.com/merbanan/rtl_433_tests "$(cat ../tests/rtl_433_tests_commit.txt)"
+          git checkout -q FETCH_HEAD
+          rm -rf .git
+      - name: Test
+        run: |
+          python3 -m venv venv
+          venv/bin/pip install -q -r rtl_433_tests/requirements.txt
+          venv/bin/python rtl_433_tests/bin/run_test.py -I time --first-line -c build/src/rtl_433 -C conf -t rtl_433_tests/tests
+
   coverage_check_job:
     runs-on: ubuntu-latest
     name: Run tests with code coverage
