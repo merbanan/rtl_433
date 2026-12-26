@@ -440,6 +440,7 @@
     DECL(kingheight_5107) \
     DECL(wattsclever) \
     DECL(atlantic_hp270) \
+    DECL(renault_keyfob) \
     /* Add new decoders here. */
 
 #define DECL(name) extern r_device const name;
