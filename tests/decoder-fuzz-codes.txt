@@ -1,0 +1,676 @@
+# A valid message for each decoder, from the recordings in rtl_433_tests.
+# Silvercrest Remote Control
+{33}fc26f03280{33}7c26f03280{33}7c26f03280{33}7c26f03280{33}7c26f03280{33}7c26f03280
+# Rubicson, TFA 30.3197 or InFactory PT-310 Temperature Sensor
+{38}4b810cf474{38}4b810cf474{38}4b810cf474{38}4b810cf474{38}4b810cf474{37}4b810cf470
+# Prologue, FreeTec NC-7104, NC-7159-675 temperature sensor
+{38}147642fcf0{36}51d90bf3c0{36}51d90bf3c0{36}51d90bf3c0{36}51d90bf3c0{36}51d90bf3c0{0}
+# Waveman Switch Transmitter
+{25}afafea80
+# LaCrosse TX Temperature / Humidity Sensor, TX5U rain gauge
+{44}0a0617057040
+# Acurite 609TXC Temperature and Humidity Sensor
+{2}00{40}5e10e23787
+# Oregon Scientific Weather Sensor
+{120}00000060032c0500170773e00000b4
+# Intertechno 433
+{0}{64}69695559a9aa9556
+# KlikAanKlikUit Wireless Switch
+{64}599666aa999995aa
+# AlectoV1 Weather Sensor (Alecto WS3500 WS4500 Ventus W155/W044 Oregon)
+{8}ff{36}3420486c80{36}3420486c80{36}3420486c80{36}3420486c80{36}3420486c80{36}3420486c80{0}
+# Cardin S466-TX2
+{24}ada909{24}ada909{24}ada909{24}ada909{24}ada909{24}ada909{24}ada909{24}ada909{24}ada909{24}ada909{24}ada909{24}ada909{24}ada909{24}ada909{24}ada909{24}ada909{24}ada909{24}ada909{24}ada909{24}ada909{24}ada909{1}80
+# Fine Offset Electronics, WH2, WH5, Telldus Temperature/Humidity/Rain Sensor
+{47}fe8061cc31d6
+# Nexus, FreeTec NC-7345, NX-3980, Solight TE82S, TFA 30.3209 temperature/humidity sensor
+{36}b510bef470{36}b510bef470{36}b510bef470{36}b510bef470{36}b510bef470{36}b510bef470{36}b510bef470{36}b510bef470{36}b510bef470{36}b510bef470{36}b510bef470{36}b510bef470
+# Ambient Weather F007TH, TFA 30.3208.02, SwitchDocLabs F016TH temperature sensor
+{195}000a292e21b11e207ff5149710d88f103ffa8a4b886c478800
+# Calibeur RF-104 Sensor
+{21}f7f510{21}f7f510{21}f7f510{21}f7f510{21}f7f510{0}
+# X10 RF
+{0}{32}708f00ff
+# DSC Security Contact
+{56}f81926f7915c00
+# Brennenstuhl RCS 2044
+{25}aaaaeb80
+# Globaltronics GT-WT-02 Sensor
+{37}3400de7778{0}
+# Danfoss CFR Thermostat
+{255}2aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa365ca9a6934d4d6969c56372c8e95594
+# Chuango Security Technology
+{25}15183880
+# Generic Remote SC226x EV1527
+{25}06fbf780
+# TFA-Twin-Plus-30.3049, Conrad KW9010, Ea2 BL999
+{36}36d4908b60{0}{36}36d4908b60
+# Fine Offset Electronics WH1080/WH3080 Weather Station
+{63}feebc0aa0000006a
+# WT450, WT260H, WT405H
+{36}c130e4c200
+# LaCrosse WS-2310 / WS-3600 Weather Station
+{52}060b9de391c640
+# Esperanza EWS
+{0}{0}{42}0041657501c0{0}{42}0041657501c0{0}{42}0041657501c0{0}{42}0041657501c0{0}{42}0041657501c0{0}{42}0041657501c0{0}
+# Efergy e2 classic
+{64}f4cb15bfa28fffc9
+# Generic temperature sensor 1
+{0}{24}568228{24}568228{24}568228{24}568228{24}568228{24}568228{24}568228{24}568228{24}568228{24}568228{24}568228{15}5682
+# WG-PB12V1 Temperature Sensor
+{48}ff326168ff4c
+# Acurite 592TXR temp/humidity, 592TX temp, 5n1, 3n1, Atlas weather station, 515 fridge/freezer, 6045 lightning, 899 rain, 1190/1192 leak
+{64}20c79fd47209fad5{64}20c79fd47209fad5
+# Acurite 986 Refrigerator / Freezer Thermometer
+{2}00{0}{0}{0}{42}a1083540c700{0}{0}{0}{39}a1083540c6
+# HIDEKI TS04 Temperature, Humidity, Wind and Rain Sensor
+{72}069dab20b17fe5e473
+# Watchman Sonic / Apollo Ultrasonic / Beckett Rocket oil tank monitor
+{136}e299a96a56569a6969aaaa696aa6956697
+# CurrentCost Current Sensor
+{176}cccccccc5ba8ab354cd52aad2aacaaaaaaaaaaaaaaab
+# emonTx OpenEnergyMonitor
+{296}eaaaaaa5ba410355a08000098087a008cbb701770177017701770177017b9560001aba5540
+# HT680 Remote control
+{41}af551d475d00
+# Conrad S3318P, FreeTec NC-5849-913 temperature humidity sensor, ORIA WA50 ST389 temperature sensor
+{0}{42}281059b8a840{0}{42}281059b8a840{0}{42}281059b8a840{0}{42}281059b8a840{0}{42}281059b8a840{0}{42}281059b8a840{0}
+# Akhan 100F14 remote keyless entry
+{25}540d0780
+# Quhwa
+{7}e0{18}47fc00{18}47fc00{18}47fc00{18}47fc00{18}47fc00{18}47fc00{18}47fc00{18}47fc00{18}47fc00{18}47fc00{18}47fc00{18}47fc00{18}47fc00{18}47fc00{18}47fc00{18}47fc00{18}47fc00{18}47fc00{18}47fc00{18}47fc00{18}47fc00
+# OSv1 Temperature Sensor
+{32}9069c045
+# Proove / Nexa / KlikAanKlikUit Wireless Switch
+{64}599666aa999995aa
+# Bresser Thermo-/Hygro-Sensor 3CH
+{41}d4eae4b15680{40}d4eae4b156{41}d4eae4b15680{41}d4eae4b15680{40}d4eae4b156{41}d4eae4b15680{40}d4eae4b156{41}d4eae4b15680{40}d4eae4b156{41}d4eae4b15680{41}d4eae4b15680{40}d4eae4b156{40}d4eae4b156{41}d4eae4b15680{42}d4eae4b15680
+# Springfield Temperature and Soil Moisture
+{0}{37}d400d00460{37}d400d004e0{37}d400d004e0{37}d400d004e0{37}d400d004e0{37}d400d004e0{36}d400d004e0
+# Oregon Scientific SL109H Remote Thermal Hygro Sensor
+{0}{38}e587ec2230{38}e587ec2230{2}00
+# Acurite 606TX / Technoline TX960 Temperature Sensor
+{2}00{32}a38065ea{32}a38065ea{32}a38065ea{32}a38065ea{32}a38065ea{32}a38065ea{0}
+# TFA pool temperature sensor
+{0}{28}d760fb70{28}d760fb70{28}d760fb70{28}d760fb70{28}d760fb70{28}d760fb70{28}d760fb70{16}d760
+# Kedsum Temperature & Humidity Sensor, Pearl NC-7415
+{0}{0}{0}{0}{0}{0}{0}{0}{0}{0}{0}{0}{0}{0}{0}{42}04028d84e1c0{0}{42}04028d84e1c0{0}{42}04028d84e1c0{0}{42}04028d84e1c0{0}{42}04028d84e1c0{0}{42}04028d84e1c0{0}
+# Blyss DC5-UK-WH
+{1}80{33}ce8e2a6c80{33}ce8e2a6c80{33}ce8e2a6c80{33}ce8e2a6c80{33}ce8e2a6c80{33}ce8e2a6c80{33}ce8e2a6c80{33}ce8e2a6c80{33}ce8e2a6c80{33}ce8e2a6c80{33}ce8e2a6c80{33}ce8e2a6c80{33}ce8e2a6c80{33}ce8e2a6c80{32}ce8e2a6c
+# Steelmate TPMS
+{72}00007f45ea0d75015b
+# Schrader TPMS
+{68}7f0303a38b20049f30
+# LightwaveRF
+{71}050a142d0154054424
+# Elro DB286A Doorbell
+{1}80{33}37f62a6c80{33}37f62a6c80{33}37f62a6c80{33}37f62a6c80{33}37f62a6c80{33}37f62a6c80{33}37f62a6c80{33}37f62a6c80{33}37f62a6c80{33}37f62a6c80{33}37f62a6c80{33}37f62a6c80{33}37f62a6c80{33}37f62a6c80{32}37f62a6c
+# Efergy Optical
+{96}f55d45bffffffffff8f02aa2
+# Honda Car Key
+{385}fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff0a6f167db5aab3c80
+# Radiohead ASK
+{196}aaaaaaaaa39b62a596597659658b62b4cb2ab2ab16e1761600
+# Kerui PIR / Contact Sensor
+{2}c0{22}96a38c{25}60d47180{25}60d47180{25}60d47180{25}60d47180{25}60d47180{25}60d47180{25}60d47180{25}60d47180{25}60d47180{25}60d47180{25}60d47180{25}60d47180{25}60d47180{25}60d47180{25}60d47180{25}60d47180{21}60d460{1}80{1}80{2}40{1}80{0}{0}{0}{0}{0}{0}
+# Fine Offset WH1050 Weather Station
+{79}fea72440ac0000007b72
+# Honeywell Door/Window Sensor, 2Gig DW10/DW11, RE208 repeater
+{127}aaaaaab35532d2b4cd4d3552d54d3530
+# Maverick ET-732/733 BBQ Sensor
+{104}55666a956a6566a6565aa9a9aa
+# RF-tech
+{0}{24}1a1145{24}1a1145{24}1a1145{24}1a1145{24}1a1145{24}1a1145{24}1a1145{24}1a1145{24}1a1145{24}1a1145{23}1a1144
+# LaCrosse TX141-Bv2, TX141TH-Bv2, TX141-Bv3, TX141W, TX145wsdth, (TFA, ORIA) sensor
+{33}de2d40f500{33}de2d40f500{33}de2d40f500{33}de2d40f500
+# Acurite 00275rm,00276rm Temp/Humidity with optional probe
+{88}ffea6530b49fb43fffffee{88}ffea6530b49fb43fffffee{88}ffea6530b49fb43fffffee
+# LaCrosse TX35DTH-IT, TFA Dostmann 30.3155 Temperature/Humidity sensor
+{80}2aaaaa2dd49206366ae3
+# LaCrosse TX29IT, TFA Dostmann 30.3159.IT Temperature sensor
+{65}aa2dd49284486aec00
+# Vaillant calorMatic VRT340f Central Heating Control
+{130}00007eb66f00040000012d00bec97f8000
+# Fine Offset Electronics, WH25, WH32, WH32B, WN32B, WH24, WH65, WS69, HP1000, Misol WS2320 Temperature/Humidity/Pressure Sensor
+{128}5555555555516ea2166202d20320ab0c
+# Fine Offset Electronics, WH0530 Temperature/Rain Sensor
+{63}fe72250a0001fe20
+# IBIS beacon
+{238}555c8a1e837c938fe180000000000000000000000010000010187d035b70
+# Oil Ultrasonic STANDARD FSK
+{89}5555625aa9559656a6665800
+# Citroen TPMS
+{199}55555556a6599599a6a66595a6655556a665659655a966967e
+# Oil Ultrasonic STANDARD ASK
+{88}aaaabb2aaad52cb33554d0
+# Thermopro TP11 Thermometer
+{33}db4157c280{33}db4157c280{33}db4157c280{32}db4157c2
+# Solight TE44/TE66, EMOS E0107T, NX-6876-917
+{37}948106f0e0{37}948106f0e0{37}948106f0e0{37}948106f0e0{37}948106f0e0{37}948106f0e0{37}948106f0e0{37}948106f0e0{37}948106f0e0{37}948106f0e0{37}948106f0e0{36}948106f0e0
+# Wireless Smoke and Heat Detector GS 558
+{25}90c34d80{25}90c34d80{25}90c34d80{8}91
+# Generic wireless motion sensor
+{20}800080{20}800080{20}800080{20}800080{20}800080{20}800080{20}800080{20}800080
+# Toyota TPMS
+{161}553cccb2ab4ad52b52d32caab54aaaaad4cccab380
+# Ford TPMS
+{161}5555555656a5a5a9a6a9595a995565995595a6a600
+# Renault TPMS
+{176}aaaaaaad4cacb354b52d2cb4ab2b2b2b55555554acac
+# inFactory, nor-tec, FreeTec NC-3982-913 temperature humidity sensor
+{40}0f305ce761
+# FT-004-B Temperature Sensor
+{137}2fce2472a170bf3891ca85c2fce2472a1700
+# Ford Car Key
+{1}80{9}0080{1}80{78}02b958bdb88abb0b7a34
+# Philips outdoor temperature sensor (type AJ3650)
+{112}ffeb463fe7feb463fe7feb463fe7
+# Schrader TPMS EG53MA4, Saab, Opel, Vauxhall, Chevrolet
+{120}00000000004c000033a2ca2a01566c
+# Nexa
+{64}599666aa999995aa
+# ThermoPro TP08/TP12/TP20 thermometer
+{38}c5b99ffca4{41}38b733ff9480{41}38b733ff9480{41}38b733ff9480{41}38b733ff9480{41}38b733ff9480{41}38b733ff9480{41}38b733ff9480{41}38b733ff9480{41}38b733ff9480{40}38b733ff94
+# GE Color Effects
+{115}1999999999fc02b333332cb2cb2000
+# X10 Security
+{0}{41}313e01fe3300
+# Interlogix GE UTC Security Devices
+{59}00086ca99008a560
+# Dish remote 6.3
+{0}{16}b6bf{16}b6bf{16}b6bf{16}b6bf{0}
+# SimpliSafe Home Security System (May require disabling automatic gain for KeyPad decodes)
+{39}0000000000{92}cc5f77734d33e3b5b5bfd500{92}cc5f77734d33e3b5b5bfd500
+# Sensible Living Mini-Plant Moisture Sensor
+{203}55555554736c36cc96b3236c72c72cb2ca93c6c732c5a72ac400
+# Wireless M-Bus, Mode C&T, 100kbps (-f 868.95M -s 1200k)
+{163}2aaaaaaaaa1eaa6684a3969642149bb89a062f1300
+# Wireless M-Bus, Mode S, 32.768kbps (-f 868.3M -s 1000k)
+{410}0555555547696a9a99a9a5555aaa5aaaaaa69aa969aaaaaa9699a5699a656aaaaaa995555aaaaaaa65956aaaa6aa956a9aa56540
+# Hyundai WS SENZOR Remote Temperature Sensor
+{23}fff114{24}fff88a{24}fff88a{24}fff88a{24}fff88a{24}fff88a{24}fff88a{24}fff88a{24}fff88a{24}fff88a{24}fff88a{24}fff88a{24}fff88a{24}fff88a{24}fff88a{24}fff88a{24}fff88a{24}fff88a{24}fff88a{0}
+# WT0124 Pool Thermometer
+{8}ff{49}50699b9f3d3180{8}ff{49}50699b9f3d3180
+# PMV-107J (Toyota) TPMS
+{143}fcb2b34acd4b2b4b4d52aad4ccb4ab54d4ac
+# Emos TTX201 Temperature Sensor
+{17}000000{54}0e9f4003db053c{3}00{7}6c{43}74007db053e0{1}00
+# Ambient Weather TX-8300 Temperature/Humidity Sensor
+{74}23893ca5bc76c35a6f40
+# Ambient Weather WH31E Thermo-Hygrometer Sensor, EcoWitt WH40/WN20 rain gauge, WS68 weather station
+{143}5555555555516ea10001643cc0009824f100
+# Maverick ET73
+{0}{48}010c8f37aaaa{48}010c8f37aaaa{48}010c8f37aaaa{48}010c8f37aaaa
+# Honeywell ActivLink, Wireless Doorbell
+{24}dfffef{48}720affdfffef{48}720affdfffef{48}720affdfffef{48}720affdfffef{48}720affdfffef{48}720affdfffef{48}720affdfffef{48}720affdfffef{48}720affdfffef{48}720affdfffef{48}720affdfffef{48}720affdfffef{48}720affdfffef{48}720affdfffef{48}720affdfffef{48}720affdfffef{48}720affdfffef{48}720affdfffef{48}720affdfffef{48}720affdfffef{48}720affdfffef{48}720affdfffef{48}720affdfffef{48}720affdfffef
+# Honeywell ActivLink, Wireless Doorbell (FSK)
+{13}ff70{48}d4e5cfdfffee{48}d4e5cfdfffee{48}d4e5cfdfffee{48}d4e5cfdfffee{48}d4e5cfdfffee{48}d4e5cfdfffee{48}d4e5cfdfffee{48}d4e5cfdfffee{48}d4e5cfdfffee{48}d4e5cfdfffee{48}d4e5cfdfffee{48}d4e5cfdfffee{48}d4e5cfdfffee{0}
+# ESA1000 / ESA2000 Energy Monitor, GIRA Wetterstation
+{160}000078cff114264a6ed1dc0022466a8eb3dbf7d4
+# Bresser Weather Center 5-in-1
+{284}00aaaaaaaaaa2dd4ebba46ffffffef7dfe99cfedff1445b9000000108201663012000000
+# Digitech XC-0324 / AmbientWeather FT005TH temp/hum sensor
+{104}d17c10190202745f040640809d
+# Opus/Imagintronix XT300 Soil Moisture
+{48}ff550541ff9a{48}ff550541ff9a
+# Jansite TPMS Model TY02S
+{278}accd2b4cab332ccaaaaacad33332d555555555559599a569956665995555595a66665c
+# LaCrosse/ELV/Conrad WS7000/WS2500 weather sensors
+{46}0021fe6a9dcc
+# TS-FT002 Wireless Ultrasonic Tank Liquid Level Meter With Temperature Sensor
+{71}bedb10c042c0c801fe
+# Companion WTR001 Temperature Sensor
+{14}2cac{14}2cac{14}2cac{14}2cac{14}2cac{0}
+# Ecowitt Wireless Outdoor Thermometer WH53/WH0280/WH0281A
+{55}fea66e44d1fe30
+# DirecTV RC66RX Remote Control
+{58}1f295555556a4a00
+# Eurochron temperature and humidity sensor
+{0}{36}23002bf780{36}23002bf780{36}23002bf780{36}23002bf780{36}23002bf780{36}23002bf780{36}23002bf780{36}23002bf780{36}23002bf780
+# IKEA Sparsnas Energy Meter Monitor
+{204}aaaaaab480446857c1c3a8b7fbf9b57f748151f98d02b9ef9840
+# Microchip HCS200/HCS300 KeeLoq Hopping Encoder based remotes
+{12}fff0{66}00000000230567cfc0
+# TFA Dostmann 30.3196 T/H outdoor sensor
+{1}00{129}2aaaaaaab3355553554cd2ccb2cd34ac80{129}2aaaaaaab3355553554cd2ccb2cd34ac80{108}2aaaaaaab3355553554cd2ccb2c0{1}00
+# Rubicson 48659 Thermometer
+{3}00{32}1ac40840{32}1ac40840{32}1ac40840{32}1ac40840{32}1ac40840{32}1ac40840{32}1ac40840{32}1ac40840{32}1ac40840{32}1ac40840{32}1ac40840{32}1ac40840{32}1ac40840{32}1ac40840{32}1ac40840{32}1ac40840{32}1ac40840{32}1ac40840{32}1ac40840{32}1ac40840{32}1ac40840{32}1ac40840{32}1ac40840{32}1ac40840{32}1ac40840{32}1ac40840{32}1ac40840{32}1ac40840{32}1ac40840{32}1ac40840{34}1ac4084000
+# AOK Weather Station rebrand Holman Industries iWeather WS5029, Conrad AOK-5056, Optex 990018
+{195}aaaaaaaaaaaa98f3a5d2010a030001018000000000ba080000
+# Philips outdoor temperature sensor (type AJ7010)
+{40}ffa568d518
+# ESIC EMT7110 power meter
+{131}2aaa2dd4256a548740000000cc40004ae0
+# Globaltronics QUIGG GT-TMBBQ-05
+{33}24d73c8b00{1}00{33}24d73c8b00{1}00{33}24d73c8b00{1}00{33}24d73c8b00{1}00{33}24d73c8b00{1}00{33}24d73c8b00{1}00{33}24d73c8b00{0}
+# Globaltronics GT-WT-03 Sensor
+{41}cfb9f00d6480
+# Norgo NGE101
+{56}05fb7ffcaf28db
+# Elantra2012 TPMS
+{153}d7155aaa69a566aaaa966a659a5695aa95a99800
+# Auriol HG02832, HG05124A-DCF, Rubicson 48957 temperature/humidity sensor
+{1}80{40}dda0df3cf4
+# Fine Offset Electronics/Ecowitt WH51, WN31, SwitchDoc Labs SM23 Soil Moisture Sensor
+{181}5555555555516ea28806257073fa8fcb17fffffcf4ba10
+# Holman Industries iWeather WS5029 weather station (older PWM)
+{7}fe{96}555a67b3ff0edcfe8fd0987f{96}555a67b3ff0edcfe8fd098ff{96}555a67b3ff0edcfe8fd098ff{96}555a67b3ff0edcfe8fd098ff{96}555a67b3ff0edcfe8fd0987f{89}555a67b3ff0edcfe8fd09880
+# Auriol AFW2A1 temperature/humidity sensor
+{36}23aefea200{36}23aefea200{36}23aefea200{36}23aefea200{36}23aefea200{36}23aefea200{36}23aefea200{36}23aefea200{36}23aefea200{36}23aefea200{36}23aefea200{36}23aefea200
+# TFA Drop Rain Gauge 30.3233.01
+{1}80{66}c003d5f1de55f4f7c0{66}c003d5f1de55f4f7c0{66}c003d5f1de55f4f7c0{66}c003d5f1de55f4f7c0{66}c003d5f1de55f4f7c0{66}c003d5f1de55f4f7c0
+# ERT Standard Consumption Message (SCM)
+{96}015306b00b17ea5bebc9dbfc
+# Klimalogg
+{279}d00000000000000000000000000000000000000001685780cd4208580c00d542000000
+# Visonic powercode
+{37}b7a3b80608{37}b7a3b80608{37}b7a3b80608{37}b7a3b80608{37}b7a3b80608{37}b7a3b80608
+# Eurochron EFTH-800 temperature and humidity sensor
+{1}00{49}8883b09fc60080{49}8883b09fc60080
+# Cotech 36-7959, SwitchDocLabs FT020T wireless weather station with USB
+{127}00298a80000072063108da45fff7f62e
+# Standard Consumption Message Plus (SCMplus)
+{130}0b518f55820869ad80000cfea4807d0040
+# Fine Offset Electronics WH1080/WH3080 Weather Station (FSK)
+{812}00015555545ba953c1527e1c2a01761876002aaaaa8b752a782a4fc385402ec30ec0055555516ea54f0549f870a805d861d800aaaaaa2dd4a9e0a93f0e1500bb0c3b0015555545ba953c1527e1c2a01761876002aaaaa8b752a782a4fc385402ec30ec000000
+# Abarth 124 Spider and Shenzhen EGQ Q85 TPMS
+{193}aaaaaaacab54cccad4d3532b34d4cccccacaaaacd2b2ccce00
+# Missil ML0757 weather station
+{0}{40}8b800f536f{40}8b800f536f{40}8b800f536f{40}8b800f536f{40}8b800f536f{39}8b800f536e{0}{40}8b800f536f{40}8b800f536f{40}8b800f536f
+# Sharp SPC775 weather station
+{50}168fffac7bf840{50}168fffac7bf840{50}168fffac7bf840{1}80
+# Insteon
+{306}66662aa9959299aaa5199a669259656515995952a556a91a5a665265a5951659555295a5961940
+# ERT Interval Data Message (IDM)
+{736}555516a31c5cc6041700ac171df5bc020100ef090000000000000000000005300400000000000000000000000000000000000000000000000000000100000000000000000000004000000000000000000000100000000d06eabaaa64
+# ThermoPro-TX2 temperature sensor
+{37}9c9010a328{37}9c9010a328{37}9c9010a328{37}9c9010a328{37}9c9010a328{37}9c9010a328{36}9c9010a320
+# Acurite 590TX Temperature with optional Humidity
+{0}{25}12931c00{25}12931c00{25}12931c00{25}12931c00{25}12931c00{25}12931c00{25}12931c00{25}12931c00{25}12931c00{25}12931c00{25}12931c00{25}12931c00{25}12931c00{25}12931c00
+# Security+ 2.0 (Keyfob)
+{130}aaaaaaaa55aa9aa9596a959a66969a9000{130}aaaaaaaa559a696695a65aa99659669000{130}aaaaaaaa55aa9aa9596a959a66969a9000{130}aaaaaaaa559a696695a65aa99659669000{130}aaaaaaaa55aa9aa9596a959a66969a9000{130}aaaaaaaa559a696695a65aa99659669000
+# LaCrosse Technology View LTV-WSDTH01 Breeze Pro Wind Sensor
+{265}555555555555555a5545ba81670521054206c0c4208c201a5a5a4000000000000000
+# Somfy RTS
+{141}f0f0ff3334ad32ad32ad54cb33332b34b480
+# Schrader TPMS SMD3MA4 (Subaru)
+{113}f5555555e5696a69aa5656a5556800
+# LaCrosse Technology View LTV-WR1 Multi Sensor
+{156}aaaaaaab4aa8b7506411e84810c03419aaaae900
+# LaCrosse Technology View LTV-TH Thermo/Hygro Sensor
+{218}ffffff80000000155555555a5545ba82000003058606cf0000000000
+# Bresser Weather Center 6-in-1, 7-in-1 indoor, soil, new 5-in-1, 3-in-1 wind gauge, Froggit WH6000, Ventus C8488A
+{204}d55555555516ea2f550c4001618c7d47fd93b408c240fff83900
+# LaCrosse Technology View LTV-R1, LTV-R3 Rainfall Gauge, LTV-W1/W2 Wind Sensor
+{171}1555555555695516ea0ce21400000062800555652400
+# Burnhard BBQ thermometer
+{81}e0ddff6fadbbebda1ae180{81}e0ddff6fadbbebda1ae100{81}e0ddff6fadbbebda1ae100
+# Security+ (Keyfob)
+{113}e66ee62e2e262ee6ee62e000000000{0}
+# Cavius smoke, heat and water detector
+{1585}aaaab2ab55535555555555555555555555555521b0bb34aaaaaab2ab5553554aaab55534d32aaaaab2ab55535555555555555555555555555521b0bb34aaaaaab2ab5553554aaab55534d32aaaaab2ab55535555555555555555555555555550d85d9a5555555955aaa9aaa5555aaa9a699555555955aaa9aaaaaaaaaaaaaaaaaaaaaaaaaa90d85d9a5555555955aaa9aaa5555aaa9a699555555955aaa9aaaaaaaaaaaaaaaaaaaaaaaaaa90d85d9a5555555955aaa9aaa5555aaa9a699555555955aaa9aaaf80
+# Jansite TPMS Model Solar
+{447}555555555555555555555555555555555555555555555555555555555555555553532d2d534d2b332aacaaaab2d2b332aaaacd2d4cab0000
+# Amazon Basics Meat Thermometer
+{18}aaaa00{103}d4b2aaaaccad2aab32aad55550{103}d4b2aaaaccad2aab32aad55550{103}d4b2aaaaccad2aab32aad55550{103}d4b2aaaaccad2aab32aad55550{85}d4b2aaaaccad2aab32aac0
+# TFA Marbella Pool Thermometer
+{163}5555555555555555695516ea341f8b001c05557600
+# Auriol AHFL temperature/humidity sensor
+{42}7880ee5c4200{1}00{42}7880ee5c4200
+# Auriol AFT 77 B2 temperature sensor
+{0}{0}{0}{0}{0}{0}{0}{0}{0}{68}a5c2b020201008c370{0}{0}{0}{0}{0}{0}{0}{0}{0}{68}a5c2b020201008c370{0}{0}{0}{0}{0}{0}{0}{0}{0}{68}a5c2b020201008c370{0}{0}{0}{0}{0}{0}{0}{0}{0}{68}a5c2b020201008c370{0}{0}{0}{0}{0}{0}{0}{0}{0}{68}a5c2b020201008c370
+# Honeywell CM921 Wireless Programmable Room Thermostat
+{291}55555ff00599555954acb352ccb4cd332d52b2acab2acad2accb2acab2acab4b4cd5655540
+# Marlec Solar iBoost+ sensors
+{192}2aaaaaaad391d3910dfffffe02349e4800ff00000092b6ef
+# Clipsal CMR113 Cent-a-meter power meter
+{389}b000001b6db060000c6c18000000db60000000306d80c06db0000006db6c1800031b0600000036d80000000c1b60301b60
+# Inkbird ITH-20R temperature humidity sensor
+{1364}aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa8b7534e443c00040c04e550b35c0050172007988c0
+# Linear Megacode Garage/Gate Remotes
+{145}82402082082410090410402090410082090000{0}
+# Unbranded SolarTPMS for trucks
+{401}555555555555555555555555555555555555555555555555555555555699556695569a59955655595a55555556a9969aaaff80
+# Funkbus / Instafunk (Berker, Gira, Jung)
+{49}2c6be4601dc580
+# LaCrosse TX34-IT rain gauge
+{64}aa2dd454400007b3
+# SmartFire Proflame 2 remote control
+{183}e5a9a9b96aa96e55596ba55596e55695baaaa5aea6a958{183}e5a9a9b96aa96e55596ba55596e55695baaaa5aea6a958{183}e5a9a9b96aa96e55596ba55596e55695baaaa5aea6a958{183}e5a9a9b96aa96e55596ba55596e55695baaaa5aea6a958{183}e5a9a9b96aa96e55596ba55596e55695baaaa5aea6a958
+# Regency Ceiling Fan Remote (-f 303.75M to 303.96M)
+{21}8bfe68
+# Fine Offset Electronics WS80 weather station
+{208}aaaaaaaaaaaa2dd4800a003b0000888a5938186d1c00ffffd8df
+# EMOS E6016 weatherstation with DCF77, EMOS E6018 temperature/humidity sensor
+{120}555a7c006aa560e73f36daff5d38ff{0}{120}555a7c006aa560e73f36daff5d38ff{0}{120}555a7c006aa560e73f36daff5d38ff
+# Emax W6, rebrand Altronics x7063/4/x7064A, Optex 990040/50/51, Orium 13093/13123, Infactory FWS-1200, Newentor Q9, Otio 810025, Protmex PT3390A, Jula Marquant 014331/32, TechniSat IMETEO X6 76-4924-00, Weather Station or temperature/humidity sensor
+{1169}ffff55555555559594a95543c82b4cb54e715555555555555555555555555555555555555555555554d3540007ffffeaaaaa955559594a95543c82b4cb54e715555555555555555555555555555555555555555555554d3540007ffffeaaaaaaaaab2b2952aa879056996a9ce2aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa9a6a800000000000000000000000000
+# EMOS E6016 rain gauge
+{1}00{1}00{73}555a75cb13cfffdeb500{1}00{73}555a75cb13cfffdeb500{1}00{73}555a75cb13cfffdeb500{1}00{73}555a75cb13cfffdeb500{1}00{73}555a75cb13cfffdeb580
+# Microchip HCS200/HCS300 KeeLoq Hopping Encoder based remotes (FSK)
+{12}fff0{66}7ee813889f20408440
+# Fine Offset Electronics WN34S/L/D, WN38 and Froggit DP150/D35 temperature sensor
+{137}aaaaaaaaaaa2dd43800288540f5414ca7800
+# Rubicson Pool Thermometer 48942
+{1}00{41}8e45c10f4780{41}8e45c10f4780
+# GEO minim+ and Solo III energy monitors
+{320}aaaaaa7bb9a1007b1d484050035900da05f6297a023f586c0494bb4e00ddea3f6af99ecc1fbd7d12
+# TyreGuard 400 TPMS
+{89}7eafeafb5909bdf417983000
+# SRSmith Pool Light Remote Control SRS-2C-TX (-f 915M)
+{144}55555555a723a7220e03ffffea020fe6ce3f
+# Neptune R900 flow meters
+{240}aaaaaaab52ccd2cab2d586b394d39878d4d478786c78d466ad994a746c00
+# Vauno EN8822C
+{42}7880ee5c4200{1}00{42}7880ee5c4200{1}00{42}7880ee5c4200{1}00{42}7880ee5c4200{1}00{42}7880ee5c4200{0}
+# TFA Dostmann 14.1504.V2 Radio-controlled grill and meat thermometer
+{85}3d555552e15ac7fbd23000
+# CED7000 Shot Timer
+{166}aab52cacccacaaaaccaaacb2acaaaaaaccad52b550{201}aaaa4d5e5556a5959995955559955596559555555995aa56aa00
+# Watchman Sonic Advanced / Plus, Tekelek
+{193}55555555545ba81c0802a76b9720c71300ce020e0600ecc280
+# Oil Ultrasonic SMART FSK
+{158}555558a96a59596a995a6599969956a65599a5fc
+# Flowis flow meters
+{228}aaaaaaad391d3911201b64f510e81da74605cef000000450000a51b8d0
+# Revolt NC-5642 Energy Meter
+{104}7dde16ffe0cdfd71a58806c834
+# LaCrosse TX31U-IT, The Weather Channel WS-1910TWC-IT
+{89}0155545ba95b8240016a0000
+# EezTire E618, Carchet TPMS, TST-507 TPMS
+{161}aaaaaaaa65aa999a56a5a66a6a699a6aaaaaaaaa00
+# Celsia CZC1 Thermostat
+{280}cccccccccccccccccccc55555555aaaa5555aa5a55aaaaaa5555a5a5a5aaa5a55a5af0
+# Fine Offset Electronics WS90 weather station
+{343}aaaa2dd4900164a80000a4827658075e09003ffff6f6c901856d154398394ffdfba29990628589b61fc428
+# ThermoPro TX-2C, TX-2B Thermometer and Humidity sensor
+{36}96da0ce450{36}96da0ce450{36}96da0ce450{36}96da0ce450
+# TFA 30.3151 Weather Station
+{753}0002aaaaa8b75187aa880c808f18a5c40055555516ea30f551019011e314b8800aaaaaa2dd461eaa2032023c629710015555545ba8c3d5440640478c52e2002aaaaa8b75187aa880c808f18a5c40055555516ea30f551019011e314b880000
+# Nissan TPMS
+{112}7aaaaaaaf34d4acccaab54ad4ccc
+# Schou 72543 Day Rain Gauge, Motonet MTX Rain, MarQuant Rain Gauge, TFA Dostmann 30.3252.01/47.3006.01 Rain Gauge and Thermometer, ADE WS1907
+{66}18f7037fffe902fd00{65}31ee06ffffd205fa00{71}31ee06ffffd205fa02
+# BMW Gen4-Gen5 TPMS and Audi TPMS Pressure Alert, multi-brand HUF/Beru, Continental, Schrader/Sensata, Audi
+{211}555554b2aab4b2b552acb4d332acb4cab54caaacd4cad32b4b55e0
+# Watts WFHT-RF Thermostat
+{54}5ab24979f2277c
+# Thermor DG950 weather station
+{9}3b00{9}7580{9}7f80{9}1580{9}6700{9}6700{9}6d80{9}7f80{9}2580{9}3a80{9}1f80{9}0f80{9}0f80
+# ThermoPro TP28b Super Long Range Wireless Meat Thermometer for Smoker BBQ Grill
+{349}aaaaaaaaaaaaaab4aa8b750940958180001d41d581800029a59b5c1d00c000000000002aaa80000000000000
+# Chamberlain CWPIRC PIR Sensor
+{136}552dd4000143a4ff7d01152e977f7dd854
+# Geevon TX16-3 outdoor sensor
+{73}80ffd59fcf55aa551100{73}80ffd59fcf55aa551100{73}80ffd59fcf55aa551100
+# Arexx Multilogger IP-HA90, IP-TH78EXT, TSN-70E
+{121}2aaaaaaad57c717afe5ffd1b7807ff80
+# Bresser Thermo-/Hygro-Sensor Explore Scientific ST1005H
+{38}56b06fa30c{0}{0}{38}56b06fa30c{1}00{38}56b06fa30c{1}00{38}56b06fa30c{1}00{38}56b06fa30c{1}00{38}56b06fa30c{0}
+# DeltaDore X3D devices
+{334}aaaaaaaaa05a659fb7de08d62eeb5d6ab496f4e704d445b982afed06adac577c3c06f8917ccb1aceb188
+# Quinetic
+{126}555555555421a4231b870130b04d6904
+# Landis & Gyr Gridstream Power Meters 9.6k
+{285}aaaaaaaaaaaaa007ff9524b9224a9fa80902568e2129ae00a02369be00982878764eaea0
+# GM-Aftermarket TPMS
+{130}0000000000004c90007847c1a700575a00
+# Apator Metra E-RM 30 water meter
+{208}aaaa699aec01c0bc2e8d6e299a7ad239b097570aae12a14846b0
+# ThermoPro TX-7B Outdoor Thermometer Hygrometer
+{213}d5555555555555692a96ea6cc014d80d552ad521e9696969690000
+# Baldr E0666TH Thermo-Hygrometer
+{64}86011ff30000080e{64}86011ff30000080e{64}86011ff30000080e{64}86011ff30000080e{64}86011ff30000080e{64}86011ff30000080e{64}86011ff30000080e{64}86011ff30000080e{0}
+# bm5-v2 12V Battery Monitor
+{88}0eab4a6937d35daf84c8d7
+# Universal (Reverseable) 24V Fan Controller
+{73}80ffd66fcc55aa558200{73}80ffd66fcc55aa558200{73}80ffd66fcc55aa558200
+# Oria WA150KM freezer and fridge thermometer
+{227}aaaaaaaaaaaa66aa5565a655595a595559655595556695599595996900
+# Voltcraft EnergyCount 3000 (ec3k)
+{552}3500631f99efcb92c57caced013f0af6b389f8c2e9d6694f8fee314359eec649ad14ad6bacc2491080a0e2f4f4d24bc4520479f6f60c4e979b67296028185c8e6638c9096c
+# Geevon TX19-1 outdoor sensor
+{73}80ffd1ff9c55aa552c00{73}80ffd1ff9c55aa552c00{73}80ffd1ff9c55aa552c00
+# WallarGe CLTX001 Outdoor Temperature Sensor
+{56}cfc6ffff84071b{0}{0}{56}cfc6ffff84071b{0}{0}{56}cfc6ffff84071b{0}{0}{56}cfc6ffff84071b{0}{0}{56}cfc6ffff84071b
+# ThermoPro TempSpike XR TP862b / TP863b Wireless Dual-Probe Meat Thermometer
+{171}5555555555555555692a96ea454519999b891fd3ac00
+# ThermoPro TP211B/TP212B Thermometer
+{207}2aaaaaaaaaaaaab4954b750006b680c46a925bb4b4b4b4b48000
+# Govee Water Leak Detector H5059 (-f 912.3M)
+{276}55555555555555551626250b3292fdf6777c2cadd43935218e7e22342ba7a6e247c180
+# Astrostart 2000 Car Remote (-f 372.4M)
+{52}13ec3410de8830
+# Compustar 1WG3R Car Remote
+{35}9eb4fcc320{0}
+# Chrysler Car Remote (-f 315.1M -s 920k)
+{48}fde8ac8bfdf9
+# Nidec Car Remote (-f 313.8M -s 1024k)
+{385}fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff079b533317fa0fd80
+# Audiovox PRO-OE3B Car Remote (-f 303.4M)
+{25}d1564500
+# Microchip HCS361 KeeLoq Hopping Encoder based remotes (-f 315.1M) (Sync, 1667 bit/s)
+{7}fe{67}51d1ab6bda280502a0{6}fc{67}51d1ab6bda280502a0{6}fc{67}51d1ab6bda280502a0{6}fc{67}51d1ab6bda280502a0
+# Microchip HCS361 KeeLoq Hopping Encoder based remotes (-f 315.1M) (No Sync, 833 bit/s)
+{6}fc{67}51d1ab6bda280502a0
+# Microchip HCS361 KeeLoq Hopping Encoder based remotes (-f 315.1M) (PIWM, 2500 bit/s)
+{12}aaa0{67}51ca8964552f9d5740{0}
+# Microchip HCS361 KeeLoq Hopping Encoder based remotes (-f 315.1M) (PIWM, 5000 bit/s)
+{19}aaaaa0{67}1599094eeadbb24a00{0}
+# MIC 6SC2 Car Remote (-f 315.1M)
+{88}55540337692d8446842c1a
+# GM ABO1502T Car Remote (-f 314.9M)
+{355}ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffd2c7f6cedcfa9b8b47c0950004e0
+# Siemens 5WY72XX Car Remote (-f 315.1M)
+{113}60017a1b228d0103d35a239501f200
+# Alps FWB1U545 Car Remote
+{76}554817e61e131387e340
+# Continental KR5V2X Car Remote (-f 313.8M -s 1024k)
+{134}787837a1733c480580002fac56252dc930
+# Code Alarm FRDPC2002 Car Remote
+{60}000020d3b0c3d390{1}00
+# Shenzhen Wale WL-TH6R Temperature & Humidity Sensor
+{8}aa{73}170639efa4dcfdeebd80{72}170639efa4dcfdeebd
+# Cellular Tracking Technologies LifeTag/PowerTag/HybridTag
+{89}fffbead39178554c33580000
+# Gear Hive TPMS sensor
+{112}00000096531d594cc970e1980131
+# LaCrosse Technology TX22U-IT
+{89}0155545ba95b8240016a0000
+# LaCrosse Technology TX22U-IT (OOK)
+{194}feaaaba456b615f1afdfbbbfff9e037c0395ff800000000000
+# Thermor A6N 132TX temperature sensor
+{10}c300{0}{32}4c017f0c{0}{32}4c017f0c{0}{32}4c017f0c{0}{32}4c017f0c{0}{32}4c017f0c{0}{31}4c017f0c
+# Acurite/Chaney 985 Refrigerator / Freezer Thermometer
+{55}fe98e51dff67fc
+# Schrader TPMS MRXBC5A4 (BMW)
+{61}7fff0446a4c02220
+# Microchip HCS362 KeeLoq PWM
+{12}fff0{69}4091c6edaa55aa5260
+# Microchip HCS362 KeeLoq MC
+{25}aaaaaa00{143}9a6959a5a6595aa6656556a59565555a5658
+# TR-502MSV remote smart socket controller
+{21}f44000
+# RfxMeter, RFXPwr
+{0}{48}01f1ced81905
+# Martec MPLCD Ceiling Fan Remote
+{22}872a1c{22}872a1c{1}80
+# NetAtmo temp/hum and wind sensors
+{104}aaaae71206015a91027dade52a
+# Custom Omni Multisensor
+{80}091112223344556677eb{80}091112223344556677eb
+# Elster/Honeywell R2S/REXU power meter
+{889}0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000007fffffff865ebbaeaadde0ecaa2472e4edaaaa9e720f2aaaaaaaaaaaaaaaaaaaa92eb8aaaa8ab3db1f3100
+# Florabest FB-TH-1 BBQ Thermometer
+{30}49093204{30}49093204{30}49093204
+# Holman Industries iWeather WS5029 weather station (older PWM, OOK), BIOWIN 270208
+{96}555a67a3fed8e2f60f8ba2ff{0}{96}555a67a3fed8e2f60f8ba2ff{0}{96}555a67a3fed8e2f60f8ba2ff
+# Esun EN2053 two-channel BBQ thermometer
+{40}c0023fd657{0}{40}c0023fd657
+# SmarTire TPMS sensor, Aston Martin/Vantage DB9 protocol
+{117}e65695a5555556a956956aaa659a00
+# Dickert MAHS433-01 garage door remote control
+{37}800002a8a8
+# FSL Cricket Scoreboard Controller
+{758}aaaaaaaaabd2ab532ad4aad55503d2ab532ad4aad55503d2ab532ad4aad55503d2ab532ad4aad55503d2ab532ad4aad55503d2ab532ad4aad55503d2ab532ad4aad55503d2ab532ad4aad55503d2ab532ad4aad55503d2ab532ad4aad55500
+# EN2058 four probe temperature sensor
+{370}fffe0002aaaaaaaaab2b295107303ae8032028f00322a9540004080c1014181c20244044484c5054585c88880007c0
+# TFA Dostmann 30.390X T/H sensors series
+{224}4b2dd42b18a529d739420200e3000800e3003700d9000200857b7d7b
+# Watts WFHT-RF / WFHC-MASTERH&C-RF underfloor heating thermostat
+{173}55569c8e9c886ffffff011a4f24007f800000495b778
+# Govee Pool/Spa Thermometer H5310
+{160}2c4c4a105044bcf5cce45e1419d08d8c68356d31
+# Govee H5112 Dual-Probe Thermometer
+{348}55555555555555551626250f8501322862c100e4781984992981a0a821ab2633a63c3d233b26192d1a862980
+# Eco-Eye solar PV/grid current monitor
+{64}aa2dd4000000d6d6
+# Schrader TPMS MRXNIS315G3, 3039 (Infiniti, Nissan, Renault), aka Redi-Sensor SE10001HP/SE10001HPR
+{113}f5555555e5696a69aa5656a5556800
+# Fine Offset Electronics / Ecowitt WH52 Soil Moisture/Temperature/EC Sensor
+{259}5555555555516ea51002c56012e16142005568b2c9f49a8bf31bda2a78408f4800
+# iMars T240 TPMS
+{163}aaaaaaaa5666566696aaa995669699a5a595566600
+# Jansite TPMS TY-468-eu2 / KKMOON TPMS
+{164}aaaaaaaa555a555a99a6a6aa9566a6559aaa555a00
+# Agimex Rosenborg 66796 (collides with Fine Offset Electronics WH5) Temperature/Humidity Sensor
+{47}fe8370aa420c
+# Auriol HG04641A temperature station
+{36}12f4109990{0}{36}12f4109990
+# Eberle Instat 868r1 floor heating thermostat remote
+{81}001fc0632ccab4ab4b3300
+# Kingspan/Watchman Plus (Niveau) oil tank monitor
+{277}fffffffffffffff0f87c003e1f0000f80007c03ff0f8007c000000003e1f0fffe01ff0
+# Kidde RF-SM-DC wireless-interconnect smoke alarm
+{66}aa15555a6666aaa000
+# Jansite TPMS TY588-EU2
+{174}99aa5a6a9aa555aa65a9a56595699a699999599555a0
+# Oregon Scientific WMR500 weather station
+{264}aad391d391e6013ddae2062220ea7ac0390cb04cec6a7f4c7836f2453c5743b203
+# Elsner Solexa 230V
+{312}0acead93ba18db610850a057ac49d2a524cad35d98799caea7555d075de1682880319356dcb66e
+# Mercedes Benz Sprinter 4500 TPMS sensor
+{95}00141923f405b59a4a4b5cf6
+# Watts Vision thermostat (-f 868.3M)
+{248}55555555a723a72229a1209b138da06e2b820609be00220000760021ce76b0
+# TFA 30.3307.02 Wind sensor
+{588}e8000000000000000000000000000000000000000000000000000000000000d2b9691e41bbf943d727d5ecb43d12cfa59d8b1674ec74b1714fac5d13ffb604bb49e93a673bce38d932f0
+# Cavius Door/Window sensor (-f 868.7M)
+{120}aaaaaad31527fddc3ce312653324d9
+# Cotech FT0203/18-3676 anemometer
+{80}002938c0000001ffff32
+# 2GIG-KEY2E-345 encrypted keyfob
+{177}aaaaaaad5554d2cccd5534d54d3354ad4d32cd33553400
+# Hanwell ML/RL4000-series Radiologger temperature/humidity sensor
+{24}ffffff{41}7f1923f43180
+# Elero bidirectional blinds/awning remote (Silent Gliss and others)
+{351}a723a723b5ccb115d108446dbc59801a4d0ac6b8bed87f96f2315930fe81bb737e6f943060a727bf25d88620
+# Elster/Honeywell R2S/REXU power meter, type-2 frames
+{384}f0f00ff00f0f0ff0aa8cabaa5e7c252f6fd4db2482aaaaaafdaaaaaaeaaaadaaa7a28daaabaaaaaaaaaaaaaaabb9b1ff
+# LaCrosse WS6868 TX232TH-LCD temperature/humidity sensor
+{218}ffffff80000000155555555a5545ba82000003058606cf0000000000
+# LaCrosse WS6868 TX231RW wind/rain sensor
+{171}1555555555695516ea0ce21400000062800555652400
+# McPower Kinetic battery-less wall switch
+{64}aaaa0ea82040cfa6
+# Typhur Sync Gold meat thermometer probe
+{279}00000000000000002baa10df00507a2bb20df18dca8da80d9c8da1820800ef05671000
+# Sefis M3 / Careud / Sykik SRTP300 TPMS
+{224}aaaaaaaaaaaa669996a69655a9a95aaa55a9aa69559aa95955a55a55
+# RADIAN/RADIAN0 meter
+{2490}fffaaaaaaaaaaaaaaaaaaaa8000000003fffffffffe8bd11acb3be28c019e342eb2cef92358655dd180368616d3ba770b610c0193b446aad238633beb2c118431e600c01803206bfdd181300640d7fbc31b600c41adb046acc19b7360676c01803006a0cef9bb6ce3bde580b2069ad21b83206a6d0d98360e08d7fa3300600c0190704636d01a032469ad59a4321637cfd9ff4c6c2ced99b00600c93a034d6fed91b0740676ccd803006c3d019db00600c01b0720676c01803006c3c819db33600c01b0760676ccd803006c3d819db33600c01b0710676ccd803006c3c419db33600c01b0750676ccd803006c3d419db33600c01b0730676c4d803006c3cc19db1e600c01b0770676c01803006c3dc19db00600c01b0708676c01803006c3c219db60600c01b0748676d81803006f0d9f9a344ed0c000000
+# Jeep TPMS
+{196}aaaaaab5353352ab33534aacab4aacb333332d32d2b54ab3f0
+# Honda (TRW PPA-GF33) TPMS
+{151}dae354b4cb354ad4b34aab2cb32d2aad534b32
+# Cotech 36-7900 rain gauge
+{60}ab80930000000000{60}ab80930000000000{60}ab80930000000000{60}ab80930000000000{60}ab80930000000000{60}ab80930000000000{60}ab80930000000000{60}ab80930000000000
+# Silver Spring Networks mesh endpoint (-s 1600k)
+{159}aaaa18bfefffede9055ef1bb9c7e70809b27c78a
+# Bresser SmartHome Garden soil moisture and water timer valve (Baldr Homgar, RainPoint)
+{627}5555555555555555555555555555555555555555555555555555555555555555555555555555555579f4882f28800000004e06800f808083837f8f8f8003ae8000000000000000000000000036af00
+# Neptune R900 BCD flow meters
+{241}aaaaaaab52ccd2cab26aac66d394726a6666d278cc666b2ad8ac72b4b20000
+# Olympia Protect 9571 alarm system sensors
+{103}55555555545ba833ceab0c2fe4
+# Hollarm alarm system remotes
+{41}1a2b3c21a200{41}1a2b3c21a200{41}1a2b3c21a200{41}1a2b3c21a200{41}1a2b3c21a200{41}1a2b3c21a200{41}1a2b3c21a200{41}1a2b3c21a200
+# Power Smart blind remotes
+{1027}aaa6a66695699556999959996a966aa6aaa6a66695699556999959996a966aa6aaa6a66695699556999959996a966aa6aaa6a66695699556999959996a966aa6aaa6a66695699556999959996a966aa6aaa6a66695699556999959996a966aa6aaa6a66695699556999959996a966aa6aaa6a66695699556999959996a966aa600
+# Feron LED light remotes
+{32}e5d47a85{32}e5d47a85{32}e5d47a85{32}e5d47a85{0}
+# Paradox Magellan security sensors
+{13}fff8{33}2c48080580
+# GangQi alarm system remotes
+{34}3f212888c0{34}3f212888c0{34}3f212888c0{34}3f212888c0{34}3f212888c0{34}3f212888c0
+# Chamberlain / LiftMaster DIP switch remotes
+{42}9b99b8998800
+# King Gates Stylo 4k gate remotes
+{12}fff0{0}{89}4dc3415d3ffffa19a5b66780{12}fff0{0}{89}4dc3415d3ffffa19a5b66780{12}fff0{0}{89}4dc3415d3ffffa19a5b66780{12}fff0{0}{89}4dc3415d3ffffa19a5b66780
+# iDo 117/111 gate remotes
+{0}{48}2c480efa892d{48}2c480e05ca1f{48}2c480ecfc189{48}2c480ea0d5fb{48}2c480eeaf194{48}2c480e6b5b0a{48}2c480e83fc26{48}2c480e854100
+# Bresser Thermo-/Hygro-Sensor 3CH, V0 format
+{0}{52}5a4fb7f5800000{52}5a4fb7f5800000{52}5a4fb7f5800000{52}5a4fb7f5800000{52}5a4fb7f5800000{52}5a4fb7f5800000{52}5a4fb7f5800000{52}5a4fb7f5800000
+# Baylan water meter with UM-1 RF module (-f 868M -s 1M)
+{128}2aaad391d391263108003427000002f4
+# Forever Young RTH11 temperature and humidity sensor
+{9}f800{194}a5294a52aaaaaa9294aa54a529252aa92aa54a4aaaa52a5c00{194}a5294a52aaaaaa9294aa54a529252aa92aa54a4aaaa52a5c00{194}a5294a52aaaaaa9294aa54a529252aa92aa54a4aaaa52a5c00{194}a5294a52aaaaaa9294aa54a529252aa92aa54a4aaaa52a5c00{194}a5294a52aaaaaa9294aa54a529252aa92aa54a4aaaa52a5c00{194}a5294a52aaaaaa9294aa54a529252aa92aa54a4aaaa52a5c00{194}a5294a52aaaaaa9294aa54a529252aa92aa54a4aaaa52a5c00{194}a5294a52aaaaaa9294aa54a529252aa92aa54a4aaaa52a5c00{194}a5294a52aaaaaa9294aa54a529252aa92aa54a4aaaa52a5c00
+# Malibu Boats Surf Band remote
+{104}2dd408425500004f4e000d8b2c
+# Vion C6500 wind sensor
+{5}70{82}a9383044b095527410a880{81}a9383044b095527410a880
+# Baldr HCS706 Pool Thermometer sensor
+{220}ccad2aab2d2aaab4cccb2b2aaaaacad52ccaaad32acb2d4aaaab3540{227}99995a55565a55556999965655555595aa599555a655965a9555566a80{227}99995a55565a55556999965655555595aa599555a655965a9555566a80{227}99995a55565a55556999965655555595aa599555a655965a9555566a80{227}99995a55565a55556999965655555595aa599555a655965a9555566a80{227}99995a55565a55556999965655555595aa599555a655965a9555566a80{227}99995a55565a55556999965655555595aa599555a655965a9555566a80{227}99995a55565a55556999965655555595aa599555a655965a9555566a80{227}99995a55565a55556999965655555595aa599555a655965a9555566a80{225}99995a55565a55556999965655555595aa599555a655965a9555566b80
+# Ecowitt LDS01 laser distance sensor
+{225}5555555555516ea2a401514483201006000000705e316ca33a51690900
+# Schrader FSK TPMS (Hyundai)
+{177}55555556956956a5a65a966a56965555669655566aaa00
+# First Alert / BRK OneLink Smoke/CO Detector
+{138}2aaaaaaaaaaa8b750c620a840380000f9fc0
+# Generic solar TPMS, external valve-cap sensors
+{158}aaaaa655a5a5a955599555966a9599a9a655a800{186}aaaaaaaaaaaa655a5a5a955599555966a9599a9a655a8000
+# ThermoMaven WTP Meat Thermometer Probe
+{208}5754522027a0f5221f731d734e7358738873148afa023108f6e9
+# Davis Instruments Vantage Pro2 / Vue ISS
+{112}aaaacb89010000ccb100a488ffff
+# Davis Vantage Pro 1 ISS weather station (-f 916.45M)
+{66}f83fee033cdea98000
+# Auriol 4-LD6654 temperature/humidity/rain sensor
+{52}b18001f3300b10{52}b18001f3300b10{52}b18001f3300b10
+# TS-808x, Brifit, Oria, VOCOO 6202 temperature/humidity sensor
+{4}f0{36}c190595000{36}c190595000{36}c190595000
+# Hormann BiSecur garage door remotes
+{421}aaaaaaaaaaff336a55559a99a6aa5555a6aa565aaa996955a6a969599556a566aa6a95a6a95aaa6956959a569996595aaa5a6a0000
+# Marantec garage door remote
+{48}67ea40ddff13{1}00
+# CAME TWEE gate remotes
+{119}aaaaaaa6a595559695a5aa66666000
+# CAME Atomo gate remotes
+{138}d2acb5533352d554d554caccacccd4c00000
+# Phoenix V2 gate remotes
+{52}8800fcfef517b0
+# Ditec GOL4 gate remotes
+{54}2ff00a7a5337cc
+# Jarolift shutter remotes
+{0}{8}ff{72}3fd7462248b00fa101
+# Fine Offset Electronics WN35 Leaf Wetness sensor
+{128}aaaaaa2dd43500305e010655075570eb
+# TFA Dostmann 30.3252.01/47.3006.01 V2 Rain Gauge and Thermometer
+{66}1082bf7700a1f968c0{66}1082bf7700a1f968c0{66}1082bf7700a1f968c0{66}1082bf7700a1f968c0{66}1082bf7700a1f968c0{66}1082bf7700a1f968c0
+# Heatmiser PRT-W thermostat (-f 869M)
+{96}aaaa2dd4c988210264833138
+# Careud U901-T, M3-B-WI TPMS
+{237}55555555555555555555552b4b52d5354b2ab32d32ab4d354ccacb4d3578
+# Zeepin C240 TPMS
+{248}ffffffffffffffffff55555554cab4cab4d4cd352aaad4d33534cacab40000
+# Telco TELEVR-LIGHTGS awning remote
+{444}aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa800{136}955a955a655aa59565a5555aa96a955a80{136}955a955a655aa59565a5555aa96a955a80{136}955a955a655aa59565a5555aa96a955a80
+# Microchip HCS362 KeeLoq PWM, 400 us (Airkey AK3TX4)
+{16}ffff{69}16926a57e800631240
+# LaCrosse TX63U-IT wind sensor (-f 924M)
+{260}40000000000000000000000000fc780600000000383114fc0000007ffffffffff0
+
+# Messages that caused errors before.
+# Acurite Atlas and Optimus with an invalid temperature
+{64}3c633afff0004715
+{80}356b847d5000ebff6043

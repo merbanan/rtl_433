@@ -21,6 +21,16 @@ if(UNIX)
 endif()
 add_test(psk-demod-test psk-demod-test)
 
+# Sends valid, changed, and random messages to all decoders.
+# Memory errors and undefined behavior are found with a Debug build.
+add_executable(decoder-fuzz-test decoder-fuzz-test.c)
+target_link_libraries(decoder-fuzz-test r_433 ${SDR_LIBRARIES} ${NET_LIBRARIES} "${CMAKE_THREAD_LIBS_INIT}")
+if(UNIX)
+    target_link_libraries(decoder-fuzz-test m)
+endif()
+add_test(decoder-fuzz-test decoder-fuzz-test ${CMAKE_CURRENT_SOURCE_DIR}/decoder-fuzz-codes.txt 20)
+set_tests_properties(decoder-fuzz-test PROPERTIES ENVIRONMENT "UBSAN_OPTIONS=halt_on_error=1:print_stacktrace=1")
+
 add_executable(fft-test fft-test.c ../src/fft.c)
 add_test(fft-test fft-test)
 
