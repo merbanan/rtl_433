@@ -228,6 +228,7 @@ Use `-Y squelch` to skip frames below estimated noise level to reduce cpu load. 
     [-Y autolevel] Set minlevel automatically based on average estimated noise.
     [-Y squelch] Skip frames below estimated noise level to reduce cpu load.
     [-Y ampest | magest] Choose amplitude or magnitude level estimator.
+    [-Y noretry] Don't filter signals that did not decode and try again, to reduce cpu load.
 :::
 
 ## Meta-data and data conversion

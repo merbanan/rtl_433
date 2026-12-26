@@ -60,6 +60,9 @@ int pulse_detect_is_idle(pulse_detect_t const *pulse_detect);
 /// be used as an OOK package until the next call to pulse_detect_package().
 void pulse_detect_skip_package(pulse_detect_t *pulse_detect);
 
+/// Returns 1 if a package is not complete yet.
+int pulse_detect_is_active(pulse_detect_t const *pulse_detect);
+
 /// Reject a carrier package at PULSE_DETECT_PULSE and keep the OOK envelope, but
 /// signal the next pulse of this package with PULSE_DETECT_RETRY.
 /// Only one retry per package, later calls are ignored.
@@ -74,6 +77,9 @@ void pulse_detect_retry_fsk(pulse_detect_t *pulse_detect);
 /// @param high_low_ratio Minimum signal noise ratio, default is 9 dB
 /// @param verbosity Debug output verbosity, 0=None, 1=Levels, 2=Histograms
 void pulse_detect_set_levels(pulse_detect_t *pulse_detect, int use_mag_est, float fixed_high_level, float min_high_level, float high_low_ratio, int verbosity);
+
+/// Set the minimum estimate of the high level as amplitude or magnitude, 16384 is full scale.
+void pulse_detect_set_min_high_level(pulse_detect_t *pulse_detect, int min_high_level);
 
 /// Set the minimum pulse and gap width in samples, default is 10.
 void pulse_detect_set_min_pulse(pulse_detect_t *pulse_detect, int min_pulse_samples);

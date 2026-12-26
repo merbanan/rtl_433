@@ -103,6 +103,10 @@ void reset_sdr_flow(r_cfg_t *cfg)
     if (demod->psk_demod) {
         psk_demod_reset(demod->psk_demod);
     }
+    if (demod->signal_filter) {
+        signal_filter_reset(demod->signal_filter);
+    }
+    demod->decoded_count = 0;
     for (unsigned i = 0; i < FSK_PULSE_DETECTOR_COUNT; ++i) {
         pulse_detect_fsk_init(&demod->pulse_detect_fsk[i]);
     }
@@ -131,6 +135,9 @@ static unsigned fsk_detector_order(struct dm_state const *demod, unsigned order[
     default: // FSK_PULSE_DETECT_AUTO
         order[0] = FSK_PULSE_DETECTOR_CLASSIC;
         order[1] = FSK_PULSE_DETECTOR_MINMAX;
+        if (demod->is_filtered) {
+            return 2; // enough with less noise
+        }
         order[2] = FSK_PULSE_DETECTOR_HYSTERESIS;
         order[3] = FSK_PULSE_DETECTOR_MEDIAN;
         return FSK_PULSE_DETECTOR_COUNT;
@@ -363,16 +370,16 @@ static void demod_fm_from(struct dm_state *demod, uint8_t const *iq_buf, unsigne
 }
 
 /// Run the envelope and FSK stages until a package or the buffer end is reached.
-static int detect_package(struct dm_state *demod, uint8_t const *iq_buf, unsigned n_samples, lora_fm_segment_context_t *lora_fm)
+static int detect_package(struct dm_state *demod, uint8_t const *iq_buf, int16_t const *am, int16_t const *fm, unsigned n_samples, lora_fm_segment_context_t *lora_fm)
 {
     unsigned order[FSK_PULSE_DETECTOR_COUNT];
     unsigned const order_len = fsk_detector_order(demod, order);
 
     for (;;) {
         pulse_detect_span_t span;
-        int event = pulse_detect_package(demod->pulse_detect, demod->am_buf, demod->buf.fm,
+        int event = pulse_detect_package(demod->pulse_detect, am, fm,
                 n_samples, demod->samp_rate, demod->input_pos, &demod->pulse_data, &span);
-        if (event == PULSE_DETECT_START && demod->run_fm) {
+        if (event == PULSE_DETECT_START && demod->run_fm && iq_buf) {
             demod_fm_from(demod, iq_buf, n_samples - demod->pulse_data.start_ago, n_samples);
         }
         if (lora_fm) {
@@ -385,7 +392,7 @@ static int detect_package(struct dm_state *demod, uint8_t const *iq_buf, unsigne
         unsigned ready = 0;
         for (unsigned i = 0; i < order_len; ++i) {
             unsigned const d = order[i];
-            if (pulse_detect_fsk_package(&demod->pulse_detect_fsk[d], demod->buf.fm,
+            if (pulse_detect_fsk_package(&demod->pulse_detect_fsk[d], fm,
                         &span, event, &demod->pulse_data, &demod->fsk_pulse_data_all[d], d)) {
                 ready |= 1u << d;
             }
@@ -466,6 +473,157 @@ static int process_ook_package(r_cfg_t *cfg, unsigned n_samples)
     return p_events;
 }
 
+/// Remember the position of a decoded signal.
+static void set_decoded(struct dm_state *demod, unsigned n_samples, pulse_data_t const *pulses)
+{
+    unsigned const n        = demod->decoded_count++ % DECODED_SIGNALS;
+    demod->decoded_start[n] = demod->input_pos + n_samples - pulses->start_ago;
+    demod->decoded_end[n]   = demod->input_pos + n_samples - pulses->end_ago;
+}
+
+static int is_decoded(struct dm_state const *demod, uint64_t start, uint64_t end)
+{
+    for (unsigned n = 0; n < MIN(demod->decoded_count, DECODED_SIGNALS); ++n) {
+        if (demod->decoded_start[n] < end && demod->decoded_end[n] > start) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+static void save_detect_state(struct dm_state *demod)
+{
+    detect_state_t *state = &demod->detect_state;
+    state->pulse_detect   = demod->pulse_detect;
+    state->pulse_data     = demod->pulse_data;
+    state->fsk_pulse_data = demod->fsk_pulse_data;
+    state->fsk_ready      = demod->fsk_ready;
+    state->fsk_rejected   = demod->fsk_rejected;
+    memcpy(state->pulse_detect_fsk, demod->pulse_detect_fsk, sizeof(state->pulse_detect_fsk));
+    memcpy(state->fsk_pulse_data_all, demod->fsk_pulse_data_all, sizeof(state->fsk_pulse_data_all));
+}
+
+static void restore_detect_state(struct dm_state *demod)
+{
+    detect_state_t const *state = &demod->detect_state;
+    demod->pulse_detect         = state->pulse_detect;
+    demod->pulse_data           = state->pulse_data;
+    demod->fsk_pulse_data       = state->fsk_pulse_data;
+    demod->fsk_ready            = state->fsk_ready;
+    demod->fsk_rejected         = state->fsk_rejected;
+    memcpy(demod->pulse_detect_fsk, state->pulse_detect_fsk, sizeof(state->pulse_detect_fsk));
+    memcpy(demod->fsk_pulse_data_all, state->fsk_pulse_data_all, sizeof(state->fsk_pulse_data_all));
+}
+
+/// Set the meta data for a package of a filtered signal, ago is from the end of the detected samples.
+static void set_filtered_meta(struct dm_state const *demod, pulse_data_t *pulses, int32_t offset_hz, unsigned ago)
+{
+    calc_rssi_snr(demod, pulses, 1);
+    pulses->freq1_hz += offset_hz;
+    pulses->freq2_hz += offset_hz;
+    pulses->start_ago += ago;
+}
+
+/// Decode the package of a filtered signal, returns the number of events.
+static int process_filtered_package(struct dm_state *demod, int package_type, int32_t offset_hz, unsigned ago)
+{
+    // data_acquired_handler() uses the meta data from the last modulation
+    demod->lora_spreading_factor     = 0;
+    demod->fsk_pulse_data.fsk_f2_est = 0;
+
+    unsigned const start_ago = demod->pulse_data.start_ago;
+    set_filtered_meta(demod, &demod->pulse_data, offset_hz, ago);
+    int p_events = 0;
+    if (package_type == PULSE_DATA_OOK) {
+        p_events = run_ook_demods(&demod->r_devs, &demod->pulse_data);
+    }
+    else {
+        unsigned order[FSK_PULSE_DETECTOR_COUNT];
+        unsigned const order_len = fsk_detector_order(demod, order);
+        for (unsigned i = 0; i < order_len && p_events == 0; ++i) {
+            unsigned const d = order[i];
+            if (demod->fsk_ready & (1u << d)) {
+                demod->fsk_pulse_data = demod->fsk_pulse_data_all[d];
+                set_filtered_meta(demod, &demod->fsk_pulse_data, offset_hz, ago);
+                p_events = run_fsk_demods(&demod->r_devs, &demod->fsk_pulse_data);
+            }
+        }
+        // see push_sdr_flow()
+        int const later_pulse = demod->pulse_data.num_pulses > 0;
+        if (p_events == 0 && (later_pulse || (order_len > 1 && !(demod->fsk_ready & (1u << FSK_PULSE_DETECTOR_CLASSIC))))) {
+            demod->fsk_rejected = 1;
+            pulse_detect_retry_fsk(demod->pulse_detect);
+        }
+        else {
+            pulse_detect_skip_package(demod->pulse_detect);
+        }
+    }
+    demod->pulse_data.start_ago = start_ago;
+    return p_events;
+}
+
+/// Filter the signals that did not decode and try again.
+static int process_filtered_signals(struct dm_state *demod, uint8_t const *iq_buf, unsigned n_samples)
+{
+    signal_filter_t *sf = demod->signal_filter;
+    int events          = 0;
+    // a package could still decode
+    unsigned const busy = pulse_detect_is_active(demod->pulse_detect) ? demod->pulse_data.start_ago : 0;
+
+    int ready;
+    unsigned pos = 0;
+    do {
+        pos += signal_filter_push(sf, &iq_buf[pos * demod->sample_size], demod->sample_size,
+                n_samples - pos, demod->samp_rate, busy, &ready);
+        uint64_t const end = demod->input_pos + pos;
+        if (!ready || busy > n_samples - pos || is_decoded(demod, end - signal_filter_len(sf), end)) {
+            continue;
+        }
+        int32_t offset_hz;
+        unsigned level;
+        unsigned num_filters = signal_filter_analyze(sf, &offset_hz, &level);
+        if (num_filters == 0 || (int)level < demod->filtered_min_level) {
+            continue;
+        }
+        if (!demod->enable_FM_demod) {
+            num_filters = 1; // the others are for FSK
+        }
+
+        save_detect_state(demod);
+        demod->is_filtered  = 1;
+        demod->pulse_detect = demod->filtered_pulse_detect;
+        pulse_detect_set_min_high_level(demod->pulse_detect, level * 5 / 8);
+        int p_events = 0;
+        for (unsigned n = 0; n < num_filters && p_events == 0; ++n) {
+            signal_filter_start(sf, n);
+            pulse_detect_reset(demod->pulse_detect);
+            unsigned ago = signal_filter_len(sf) + n_samples - pos;
+            unsigned len;
+            do {
+                len = signal_filter_read(sf, demod->filtered_am, demod->filtered_fm, FILTERED_SAMPLES);
+                ago -= len;
+                for (unsigned d = 0; d < FSK_PULSE_DETECTOR_COUNT; ++d) {
+                    demod->fsk_pulse_data_all[d].start_ago += len;
+                }
+                int package_type;
+                while ((package_type = detect_package(demod, NULL, demod->filtered_am, demod->filtered_fm, len, NULL))) {
+                    // the filter for two tones is only for FSK
+                    if (package_type == PULSE_DATA_FSK || n == 0) {
+                        p_events += process_filtered_package(demod, package_type, offset_hz, ago);
+                    }
+                }
+            } while (len > 0);
+        }
+        demod->is_filtered = 0;
+        restore_detect_state(demod);
+
+        demod->total_frames_events += p_events > 0;
+        demod->frames_events += p_events > 0;
+        events += p_events;
+    } while (ready);
+    return events;
+}
+
 /// Demodulate and decode PSK signals.
 static int process_psk_signals(struct dm_state *demod, uint8_t const *iq_buf, unsigned n_samples)
 {
@@ -490,6 +648,9 @@ static int process_psk_signals(struct dm_state *demod, uint8_t const *iq_buf, un
             demod->pulse_data                 = *pulses;
             int const p_events                = run_psk_demods(&demod->r_devs, &demod->pulse_data);
             demod->pulse_data                 = ook_pulse_data;
+            if (p_events > 0) {
+                set_decoded(demod, n_samples, pulses);
+            }
             demod->total_frames_events += p_events > 0;
             demod->frames_events += p_events > 0;
             events += p_events;
@@ -680,7 +841,7 @@ int push_sdr_flow(r_cfg_t *cfg, unsigned char *iq_buf, uint32_t len)
         }
         while (package_type && process_frame) {
             int p_events = 0; // Sensor events successfully detected per package
-            package_type = detect_package(demod, iq_buf, n_samples, run_lora_fm ? &lora_fm_context : NULL);
+            package_type = detect_package(demod, iq_buf, demod->am_buf, demod->buf.fm, n_samples, run_lora_fm ? &lora_fm_context : NULL);
             if (package_type) {
                 // new package: set a first frame start if we are not tracking one already
                 if (!demod->frame_start_ago) {
@@ -773,8 +934,20 @@ int push_sdr_flow(r_cfg_t *cfg, unsigned char *iq_buf, uint32_t len)
                     p_events += process_ook_package(cfg, n_samples);
                 }
             } // if (package_type == ...
+            if (p_events > 0) {
+                set_decoded(demod, n_samples, &demod->pulse_data);
+            }
             d_events += p_events;
         } // while (package_type)...
+
+        if (demod->signal_filter && demod->r_devs.len && iq_input) {
+            if (process_frame) {
+                d_events += process_filtered_signals(demod, iq_buf, n_samples);
+            }
+            else {
+                signal_filter_reset(demod->signal_filter);
+            }
+        }
 
         // add event counter to the frames currently tracked
         demod->frame_event_count += d_events;

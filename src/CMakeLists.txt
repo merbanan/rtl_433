@@ -135,6 +135,7 @@ add_library(r_433 STATIC
     samp_grab.c
     sdr.c
     sigmf.c
+    signal_filter.c
     string_expand.c
     term_ctl.c
     timer.c

@@ -116,6 +116,11 @@ void pulse_detect_set_levels(pulse_detect_t *pulse_detect, int use_mag_est, floa
     //        high_low_ratio, pulse_detect->ook_high_low_ratio);
 }
 
+void pulse_detect_set_min_high_level(pulse_detect_t *pulse_detect, int min_high_level)
+{
+    pulse_detect->ook_min_high_level = min_high_level;
+}
+
 void pulse_detect_set_min_pulse(pulse_detect_t *pulse_detect, int min_pulse_samples)
 {
     pulse_detect->min_pulse_samples = min_pulse_samples;
@@ -219,6 +224,11 @@ static void print_levels(pulse_detect_t const *s, int threshold)
             mag_to_att(s->ook_low_estimate), mag_to_att(s->ook_high_estimate),
             mag_to_att(threshold), mag_to_att(threshold + hysteresis),
             mag_to_att(threshold - hysteresis));
+}
+
+int pulse_detect_is_active(pulse_detect_t const *s)
+{
+    return s->ook_state != PD_OOK_STATE_IDLE;
 }
 
 void pulse_detect_retry_fsk(pulse_detect_t *s)
