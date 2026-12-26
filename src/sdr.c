@@ -1043,7 +1043,7 @@ static int soapysdr_read_loop(sdr_dev_t *dev, sdr_event_cb_t cb, void *ctx, uint
         int r;
 
         do {
-            buffs[0] = &buffer[n_read * 2];
+            buffs[0] = (uint8_t *)buffer + (size_t)n_read * dev->sample_size;
             r  = SoapySDRDevice_readStream(dev->soapy_dev, dev->soapy_stream, buffs, buf_elems - n_read, &flags, &timeNs, timeoutUs);
             if (r < 0)
                 break;
@@ -1210,6 +1210,9 @@ int sdr_get_sample_size(sdr_dev_t *dev)
     if (!dev)
         return 0;
 
+    if (dev->sample_size == sizeof(float) * 2) {
+        return sizeof(int16_t) * 2; // CF32 is converted to CS16
+    }
     return dev->sample_size;
 }
 
