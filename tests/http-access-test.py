@@ -24,13 +24,13 @@ def request(port, path, token=None, extra="", body=None):
     with socket.create_connection(("127.0.0.1", port), timeout=5) as s:
         s.sendall((head + "\r\n" + (body or "")).encode())
         data = b""
-        s.settimeout(0.3)
         try:
             while True:
                 part = s.recv(65536)
                 if not part:
                     break
                 data += part
+                s.settimeout(0.3)  # streams stay open, only wait long for the first data
         except socket.timeout:
             pass
     return int(data.split(b" ")[1]) if data else 0, data
@@ -60,10 +60,16 @@ def check(name, result, read, change):
         FAILED.append(name)
 
 
-def run(binary, options, checks):
-    with socket.socket() as s:
-        s.bind(("127.0.0.1", 0))
-        port = s.getsockname()[1]
+def free_ports(count):
+    """Return different free ports, all are in use until the last one is found."""
+    sockets = [socket.create_server(("127.0.0.1", 0)) for _ in range(count)]
+    ports = [s.getsockname()[1] for s in sockets]
+    for s in sockets:
+        s.close()
+    return ports
+
+
+def run(binary, port, options, checks):
     server = subprocess.Popen([binary, "-c", "0", "-D", "manual", "-F", f"http://127.0.0.1:{port}{options}"],
                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     try:
@@ -93,7 +99,7 @@ def main():
         (",user_token=user,admin_token=admin", [(None, False, False), ("user", True, False), ("admin", True, True)]),
     ]
     with ThreadPoolExecutor(len(tests)) as pool:
-        for result in [pool.submit(run, binary, *test) for test in tests]:
+        for result in [pool.submit(run, binary, port, *test) for port, test in zip(free_ports(len(tests)), tests)]:
             result.result()
 
     # never start with less protection than expected
