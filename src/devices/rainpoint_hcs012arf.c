@@ -68,11 +68,12 @@ static int rainpoint_hcs012arf_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     if (bitbuffer->bits_per_row[row] > 163)
         return DECODE_ABORT_LENGTH;
 
-    bitbuffer_t msg = {0};
-    bitbuffer_manchester_decode(bitbuffer, row, 0, &msg, 10 * 2 * 8); // including header
-    bitbuffer_invert(&msg);
+    uint8_t msg[20] = {0};
+    unsigned msg_len = 0;
+    bitbuffer_manchester_decode(bitbuffer, row, 0, msg, &msg_len, 10 * 2 * 8); // including header
+    bitrow_invert(msg, msg_len);
 
-    uint8_t *b = msg.bb[0];
+    uint8_t *b = msg;
     reflect_bytes(b, 10);
 
     if (b[0] != 0xa5) // header = 0xa5, could be 0xa4 when MC Zero bit decoded

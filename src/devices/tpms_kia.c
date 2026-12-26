@@ -43,7 +43,8 @@ NOTE: You may need to use the "-s 1000000" option of rtl_433 in order to get a c
 
 static int tpms_kia_decode(r_device *decoder, bitbuffer_t *bitbuffer, unsigned row, unsigned bitpos)
 {
-    bitbuffer_t packet_bits = {0};
+    uint8_t packet_bits[18] = {0};
+    unsigned packet_bits_len = 0;
     uint8_t *b;
     unsigned id;
     uint8_t unknown1;
@@ -55,12 +56,12 @@ static int tpms_kia_decode(r_device *decoder, bitbuffer_t *bitbuffer, unsigned r
     unsigned int start_pos;
     const unsigned int preamble_length = 16;
 
-    start_pos = bitbuffer_manchester_decode(bitbuffer, row, bitpos, &packet_bits, 154 - preamble_length);
+    start_pos = bitbuffer_manchester_decode(bitbuffer, row, bitpos, packet_bits, &packet_bits_len, 154 - preamble_length);
     if (start_pos - bitpos < 154 - preamble_length) {
         return DECODE_ABORT_LENGTH;
     }
 
-    b = packet_bits.bb[0];
+    b = packet_bits;
 
     unknown1    = b[0] >> 4;
     pressure    = b[0] << 4 | b[1] >> 4;

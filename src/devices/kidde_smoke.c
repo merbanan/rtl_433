@@ -86,24 +86,18 @@ static int kidde_smoke_decode(r_device *decoder, bitbuffer_t *bitbuffer)
 
     // retry the DMC decode past the de-sync preamble, see file header.
     for (unsigned start = 0; start < row_len;) {
-        bitbuffer_t decoded = {0};
-        unsigned next = bitbuffer_differential_manchester_decode(bitbuffer, row, start, &decoded, 0);
-        unsigned len  = decoded.bits_per_row[0];
+        uint8_t b[64] = {0}; // a message is 25 bits, but noise can be in front
+        unsigned len  = 0;
+        unsigned next = bitbuffer_differential_manchester_decode(bitbuffer, row, start, b, &len, sizeof(b) * 8);
         start         = next > start ? next : start + 1; // always make progress
 
         if (len < 25) {
             continue;
         }
-        uint8_t const *b = decoded.bb[0];
 
-        unsigned search_start = 9; // need 1 start bit + 8 id bits before the anchor
-        while (search_start + 16 <= len) {
-            unsigned pos = bitbuffer_search(&decoded, 0, search_start, (uint8_t[]){0x7f}, 8);
-            if (pos + 16 > len) {
-                break;
-            }
-            search_start = pos + 1;
-            if (pos < 9) {
+        // need 1 start bit + 8 id bits before the anchor and 8 bits after it
+        for (unsigned pos = 9; pos + 16 <= len; ++pos) {
+            if (bitrow_get_byte(b, pos) != 0x7f) {
                 continue;
             }
 

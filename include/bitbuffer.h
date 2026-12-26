@@ -123,26 +123,27 @@ void bitbuffer_parse(bitbuffer_t *bits, char const *code);
 unsigned bitbuffer_search(bitbuffer_t *bitbuffer, unsigned row, unsigned start,
         uint8_t const *pattern, unsigned pattern_bits_len);
 
-/// Manchester decoding from one bitbuffer into another, starting at the
-/// specified row and start bit.
+/// Manchester decoding of a row, starting at the specified bit.
 ///
-/// Decode at most 'max' data bits (i.e. 2*max) bits from the input buffer).
+/// Decodes until the first invalid symbol, the end of the row, or until 'max' data bits are decoded.
 /// Manchester per IEEE 802.3 conventions, i.e. high-low is a 0 bit, low-high is a 1 bit.
 ///
-/// @return the bit position in the input row
-/// (i.e. returns start + 2*outbuf->bits_per_row[0]).
-unsigned bitbuffer_manchester_decode(bitbuffer_t *inbuf, unsigned row, unsigned start,
-        bitbuffer_t *outbuf, unsigned max);
+/// @param inbuf the buffer to read from
+/// @param row the row to decode
+/// @param start the first bit to decode
+/// @param[out] out the decoded bits, needs to have space for @p max bits, unused bits are set to zero
+/// @param[out] out_len number of decoded bits
+/// @param max maximum number of data bits to decode, i.e. 2*max bits from the input buffer
+///
+/// @return the bit position in the input row, after an invalid symbol if there is one
+unsigned bitbuffer_manchester_decode(bitbuffer_t const *inbuf, unsigned row, unsigned start,
+        uint8_t *out, unsigned *out_len, unsigned max);
 
-/// Differential Manchester decoding from one bitbuffer into another, starting at the
-/// specified row and start bit.
+/// Differential Manchester decoding of a row, starting at the specified bit.
 ///
-/// Decode at most 'max' data bits (i.e. 2*max) bits from the input buffer).
-///
-/// @return the bit position in the input row
-/// (i.e. returns start + 2*outbuf->bits_per_row[0]).
-unsigned bitbuffer_differential_manchester_decode(bitbuffer_t *inbuf, unsigned row, unsigned start,
-        bitbuffer_t *outbuf, unsigned max);
+/// The parameters and the return value are the same as for bitbuffer_manchester_decode().
+unsigned bitbuffer_differential_manchester_decode(bitbuffer_t const *inbuf, unsigned row, unsigned start,
+        uint8_t *out, unsigned *out_len, unsigned max);
 
 /// Compares two given rows of a bitbuffer.
 ///
@@ -164,6 +165,17 @@ int bitbuffer_find_repeated_row(bitbuffer_t *bits, unsigned min_repeats, unsigne
 /// a prefix of at most @p min_bits bits will be compared.
 /// @return the row index or -1.
 int bitbuffer_find_repeated_prefix(bitbuffer_t *bits, unsigned min_repeats, unsigned min_bits);
+
+/// Invert all bits in the bitrow (do not invert the empty bits).
+void bitrow_invert(uint8_t *bitrow, unsigned bit_len);
+
+/// Extract (potentially unaligned) bytes from a bitrow, see bitbuffer_extract_bytes().
+///
+/// Will not read past @p bit_len, any remaining bits in @p out are set to zero.
+///
+/// @return the number of bits successfully extracted, 0 otherwise.
+unsigned bitrow_extract_bytes(uint8_t const *bitrow, unsigned bit_len,
+        unsigned pos, uint8_t *out, unsigned len);
 
 /// Return a single bit from a bitrow at bit_idx position.
 static inline uint8_t bitrow_get_bit(uint8_t const *bitrow, unsigned bit_idx)

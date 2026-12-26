@@ -49,13 +49,14 @@ static int oil_standard_decode(r_device *decoder, bitbuffer_t *bitbuffer, unsign
             bitbuffer_search(bitbuffer, row, bitpos - 24, smart_preamble, 24) == bitpos - 24)
         return 0;
 
-    bitbuffer_t databits = {0};
-    bitbuffer_manchester_decode(bitbuffer, row, bitpos, &databits, 41);
+    uint8_t databits[6] = {0};
+    unsigned databits_len = 0;
+    bitbuffer_manchester_decode(bitbuffer, row, bitpos, databits, &databits_len, 41);
 
-    if (databits.bits_per_row[0] < 32 || databits.bits_per_row[0] > 40 || (databits.bb[0][4] & 0xfe) != 0)
+    if (databits_len < 32 || databits_len > 40 || (databits[4] & 0xfe) != 0)
         return 0; // TODO: fix calling code to handle negative return values
 
-    uint8_t *b = databits.bb[0];
+    uint8_t *b = databits;
 
     // The unit ID changes when you rebind by holding a magnet to the
     // sensor for long enough.

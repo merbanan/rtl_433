@@ -269,8 +269,7 @@ static int flex_callback(r_device *decoder, bitbuffer_t *bitbuffer)
             // TODO: refactor to bitbuffer_decode_dm_row()
             unsigned len = bitbuffer->bits_per_row[i];
             bitbuffer_t tmp = {0};
-            bitbuffer_differential_manchester_decode(bitbuffer, i, 0, &tmp, len);
-            len = tmp.bits_per_row[0];
+            bitbuffer_differential_manchester_decode(bitbuffer, i, 0, tmp.bb[0], &len, len);
             memcpy(bitbuffer->bb[i], tmp.bb[0], (len + 7) / 8); // safe to write over: can only be shorter
             bitbuffer->bits_per_row[i] = len;
         }
@@ -282,8 +281,7 @@ static int flex_callback(r_device *decoder, bitbuffer_t *bitbuffer)
             // TODO: refactor to bitbuffer_decode_mc_row()
             unsigned len = bitbuffer->bits_per_row[i];
             bitbuffer_t tmp = {0};
-            bitbuffer_manchester_decode(bitbuffer, i, 0, &tmp, len);
-            len = tmp.bits_per_row[0];
+            bitbuffer_manchester_decode(bitbuffer, i, 0, tmp.bb[0], &len, len);
             memcpy(bitbuffer->bb[i], tmp.bb[0], (len + 7) / 8); // safe to write over: can only be shorter
             bitbuffer->bits_per_row[i] = len;
         }

@@ -47,13 +47,14 @@ static int telco_remote_decode(r_device *decoder, bitbuffer_t *bitbuffer)
         return DECODE_ABORT_EARLY;
     }
 
-    bitbuffer_t msg = {0};
-    bitbuffer_manchester_decode(bitbuffer, row, 2, &msg, 64);
-    if (msg.bits_per_row[0] != 64) {
+    uint8_t msg[8] = {0};
+    unsigned msg_len = 0;
+    bitbuffer_manchester_decode(bitbuffer, row, 2, msg, &msg_len, 64);
+    if (msg_len != 64) {
         return DECODE_FAIL_SANITY;
     }
-    bitbuffer_invert(&msg);
-    uint8_t *b = msg.bb[0];
+    bitrow_invert(msg, msg_len);
+    uint8_t *b = msg;
 
     uint8_t crc = b[7];
     for (int i = 0; i < 6; ++i) {

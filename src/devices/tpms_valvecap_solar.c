@@ -42,8 +42,8 @@ No checksum has been identified. Frames are accepted if both copies are the same
 with 10, B7 repeats the key's low 7 bits and all 64 bits are valid Manchester.
 */
 
-/// Find and decode one copy of the frame, returns 0 if there is no complete frame in the row.
-static int tpms_valvecap_solar_frame(bitbuffer_t *bitbuffer, unsigned row, bitbuffer_t *frame)
+/// Find and decode one copy of the 8 byte frame, returns 0 if there is no complete frame in the row.
+static int tpms_valvecap_solar_frame(bitbuffer_t *bitbuffer, unsigned row, uint8_t *b)
 {
     // end of the preamble (1010 1010) and the key's first two bits (10 01)
     uint8_t const sync[] = {0xaa, 0x90};
@@ -53,9 +53,10 @@ static int tpms_valvecap_solar_frame(bitbuffer_t *bitbuffer, unsigned row, bitbu
         return 0;
     }
 
-    bitbuffer_manchester_decode(bitbuffer, row, pos, frame, 64);
-    bitbuffer_invert(frame);
-    return frame->bits_per_row[0] == 64;
+    unsigned b_len = 0;
+    bitbuffer_manchester_decode(bitbuffer, row, pos, b, &b_len, 64);
+    bitrow_invert(b, b_len);
+    return b_len == 64;
 }
 
 static int tpms_valvecap_solar_decode(r_device *decoder, bitbuffer_t *bitbuffer)
@@ -65,15 +66,14 @@ static int tpms_valvecap_solar_decode(r_device *decoder, bitbuffer_t *bitbuffer)
         return DECODE_ABORT_EARLY;
     }
 
-    bitbuffer_t frame  = {0};
-    bitbuffer_t repeat = {0};
-    if (!tpms_valvecap_solar_frame(bitbuffer, 0, &frame)
-            || !tpms_valvecap_solar_frame(bitbuffer, 1, &repeat)) {
+    uint8_t b[8]      = {0};
+    uint8_t repeat[8] = {0};
+    if (!tpms_valvecap_solar_frame(bitbuffer, 0, b)
+            || !tpms_valvecap_solar_frame(bitbuffer, 1, repeat)) {
         return DECODE_ABORT_LENGTH;
     }
-    uint8_t *b = frame.bb[0];
 
-    if (memcmp(b, repeat.bb[0], 8) || (b[7] & 0x7f) != (b[0] & 0x7f)) {
+    if (memcmp(b, repeat, 8) || (b[7] & 0x7f) != (b[0] & 0x7f)) {
         decoder_log_bitrow(decoder, 1, __func__, b, 64, "Repeat or key check failed");
         return DECODE_FAIL_SANITY;
     }

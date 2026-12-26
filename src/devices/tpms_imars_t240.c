@@ -65,14 +65,15 @@ static int tpms_imars_t240_decode(r_device *decoder, bitbuffer_t *bitbuffer)
         return DECODE_ABORT_LENGTH;
     }
 
-    bitbuffer_t packet_bits = {0};
-    bitbuffer_manchester_decode(bitbuffer, 0, pos + 32, &packet_bits, 64);
-    bitbuffer_invert(&packet_bits);
+    uint8_t packet_bits[8] = {0};
+    unsigned packet_bits_len = 0;
+    bitbuffer_manchester_decode(bitbuffer, 0, pos + 32, packet_bits, &packet_bits_len, 64);
+    bitrow_invert(packet_bits, packet_bits_len);
 
-    if (packet_bits.bits_per_row[0] < 64) {
+    if (packet_bits_len < 64) {
         return DECODE_FAIL_SANITY;
     }
-    uint8_t *b = packet_bits.bb[0];
+    uint8_t *b = packet_bits;
 
     if (b[7] != b[0])
         return DECODE_FAIL_SANITY;

@@ -76,15 +76,16 @@ static int honeywell_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     int found         = 0;
 
     while ((raw_pos = bitbuffer_search(bitbuffer, row, raw_pos, preamble_pattern, 24)) + 24 < (unsigned)raw_len) {
-        bitbuffer_t decoded = {0};
-        bitbuffer_manchester_decode(bitbuffer, row, raw_pos + 24, &decoded, 96);
+        uint8_t decoded[12] = {0};
+        unsigned decoded_len = 0;
+        bitbuffer_manchester_decode(bitbuffer, row, raw_pos + 24, decoded, &decoded_len, 96);
         raw_pos += 1; // try the next possible (possibly off-by-one) match too
 
-        len = decoded.bits_per_row[0];
+        len = decoded_len;
         if (len < 48) {
             continue;
         }
-        memcpy(b, decoded.bb[0], 10);
+        memcpy(b, decoded, 10);
 
         channel   = b[0] >> 4;
         device_id = ((b[0] & 0xf) << 16) | (b[1] << 8) | b[2];

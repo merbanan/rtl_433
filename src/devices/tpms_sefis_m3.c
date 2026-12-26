@@ -79,15 +79,16 @@ static int tpms_sefis_m3_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     }
     pos += SEFIS_M3_SYNC_BITS;
 
-    bitbuffer_t packet = {0};
-    bitbuffer_manchester_decode(bitbuffer, 0, pos, &packet, SEFIS_M3_PAYLOAD_BITS);
-    if (packet.bits_per_row[0] < SEFIS_M3_PAYLOAD_BITS) {
+    uint8_t packet[9] = {0};
+    unsigned packet_len = 0;
+    bitbuffer_manchester_decode(bitbuffer, 0, pos, packet, &packet_len, SEFIS_M3_PAYLOAD_BITS);
+    if (packet_len < SEFIS_M3_PAYLOAD_BITS) {
         return DECODE_ABORT_LENGTH;
     }
 
     uint8_t b[SEFIS_M3_PAYLOAD_BYTES];
     for (int i = 0; i < SEFIS_M3_PAYLOAD_BYTES; i++) {
-        b[i] = packet.bb[0][i] ^ 0xff;
+        b[i] = packet[i] ^ 0xff;
     }
 
     uint16_t crc      = crc16(b, 7, 0x1021, 0x0000);

@@ -38,22 +38,22 @@ static int ced7000_decode(r_device *decoder, bitbuffer_t *bitbuffer)
 
     int ret       = DECODE_ABORT_EARLY;
     uint8_t *b    = NULL;
-    bitbuffer_t decoded;
+    uint8_t decoded[11] = {0};
+    unsigned decoded_len = 0;
 
     // Fast shots cut off the transmission and repeats can end up in one row, so try every sync until a packet is valid
     for (int row = 0; row < bitbuffer->num_rows && !b; ++row) {
         unsigned bitpos = 0;
         while ((bitpos = bitbuffer_search(bitbuffer, row, bitpos, sync_pattern, 24) + 24) + 168 <= bitbuffer->bits_per_row[row]) {
-            bitbuffer_clear(&decoded);
-            bitbuffer_manchester_decode(bitbuffer, row, bitpos, &decoded, 84);
-            if (decoded.bits_per_row[0] != 84) {
+            bitbuffer_manchester_decode(bitbuffer, row, bitpos, decoded, &decoded_len, 84);
+            if (decoded_len != 84) {
                 ret = DECODE_FAIL_SANITY;
                 continue;
             }
-            bitbuffer_invert(&decoded);
-            reflect_nibbles(decoded.bb[0], 11);
+            bitrow_invert(decoded, decoded_len);
+            reflect_nibbles(decoded, 11);
 
-            uint8_t *d   = decoded.bb[0];
+            uint8_t *d   = decoded;
             uint8_t chk1 = d[3] ^ d[4] ^ (d[5] & 0xf0) ^ (d[6] << 4) ^ (d[7] << 4) ^ (d[7] >> 4);
             uint8_t chk2 = d[0] ^ d[1] ^ d[2] ^ (d[5] << 4) ^ (d[6] >> 4);
             if (chk1 != d[8] || chk2 != d[9] || d[10] != 0xf0) {

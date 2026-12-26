@@ -31,18 +31,19 @@ The pressure seems to be 1/4 PSI offset by -7 PSI (i.e. 28 raw = 0 PSI).
 static int tpms_toyota_decode(r_device *decoder, bitbuffer_t *bitbuffer, unsigned row, unsigned bitpos)
 {
     unsigned int start_pos;
-    bitbuffer_t packet_bits = {0};
+    uint8_t packet_bits[10] = {0};
+    unsigned packet_bits_len = 0;
     uint8_t *b;
     unsigned id;
     unsigned status, pressure1, pressure2, temp;
     int crc;
 
     // skip the first 1 bit, i.e. raw "01" to get 72 bits
-    start_pos = bitbuffer_differential_manchester_decode(bitbuffer, row, bitpos, &packet_bits, 80);
+    start_pos = bitbuffer_differential_manchester_decode(bitbuffer, row, bitpos, packet_bits, &packet_bits_len, 80);
     if (start_pos - bitpos < 144) {
         return 0;
     }
-    b = packet_bits.bb[0];
+    b = packet_bits;
 
     crc = b[8];
     if (crc8(b, 8, 0x07, 0x80) != crc) {

@@ -90,7 +90,8 @@ https://github.com/merbanan/rtl_433/issues/3112.
 static int hcs362_decode(r_device *decoder, bitbuffer_t *bitbuffer)
 {
     uint8_t *b;
-    bitbuffer_t msg = {0};
+    uint8_t msg[9] = {0};
+    unsigned msg_len = 0;
 
     if (decoder->modulation == OOK_PULSE_PCM) {
         // Check preamble
@@ -119,16 +120,16 @@ static int hcs362_decode(r_device *decoder, bitbuffer_t *bitbuffer)
             return DECODE_ABORT_EARLY;
         }
         // MC decode, excluding the start bit
-        unsigned len = bitbuffer_manchester_decode(bitbuffer, 1, 2, &msg, 72);
-        decoder_log_bitbuffer(decoder, 1, __func__, &msg, "Decoded");
+        unsigned len = bitbuffer_manchester_decode(bitbuffer, 1, 2, msg, &msg_len, 72);
+        decoder_log_bitrow(decoder, 1, __func__, msg, msg_len, "Decoded");
 
         // Reject codes of wrong length
         if (len < 69 + 1) {
             return DECODE_ABORT_LENGTH;
         }
 
-        bitbuffer_invert(&msg); // want G.E.Thomas, not IEEE 802.3
-        b = msg.bb[0];
+        bitrow_invert(msg, msg_len); // want G.E.Thomas, not IEEE 802.3
+        b = msg;
     }
     else {
         // Reject codes of wrong length

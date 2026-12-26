@@ -84,13 +84,14 @@ static int fsl_scoreboard_decode(r_device *decoder, bitbuffer_t *bitbuffer)
             // Manchester data starts after 3-bit sync
             unsigned data_start = block_pos + 3;
 
-            bitbuffer_t decoded = {0};
-            bitbuffer_manchester_decode(bitbuffer, row, data_start, &decoded, 32);
-            if (decoded.bits_per_row[0] < 32) {
+            uint8_t decoded[4] = {0};
+            unsigned decoded_len = 0;
+            bitbuffer_manchester_decode(bitbuffer, row, data_start, decoded, &decoded_len, 32);
+            if (decoded_len < 32) {
                 continue;
             }
 
-            bitbuffer_extract_bytes(&decoded, 0, 0, b, 32);
+            bitrow_extract_bytes(decoded, decoded_len, 0, b, 32);
 
             int pos3     = b[0] >> 4;
             int field_id = b[0] & 0xf;

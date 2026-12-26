@@ -84,7 +84,7 @@ Once the above has been run twice the two are merged
 
 */
 
-static int secplus_v2_decode_v2_half(r_device *decoder, bitbuffer_t *bits, uint8_t roll_array[], bitbuffer_t *fixed_p, int32_t *data)
+static int secplus_v2_decode_v2_half(r_device *decoder, uint8_t const *bits, unsigned bits_len, uint8_t roll_array[], bitbuffer_t *fixed_p, int32_t *data)
 {
     uint8_t invert = 0;
     uint8_t order  = 0;
@@ -92,14 +92,14 @@ static int secplus_v2_decode_v2_half(r_device *decoder, bitbuffer_t *bits, uint8
     unsigned int start_pos = 2; //
     uint8_t buffy[10];
 
-    uint8_t part_id = (bits->bb[0][0] >> 6);
+    uint8_t part_id = (bits[0] >> 6);
 
-    decoder_log_bitrow(decoder, 1, __func__, bits->bb[0], bits->bits_per_row[0], "");
+    decoder_log_bitrow(decoder, 1, __func__, bits, bits_len, "");
 
-    bitbuffer_extract_bytes(bits, 0, start_pos, buffy, 2);
+    bitrow_extract_bytes(bits, bits_len, start_pos, buffy, 2);
     start_pos += 2;
 
-    bitbuffer_extract_bytes(bits, 0, start_pos, buffy, 8);
+    bitrow_extract_bytes(bits, bits_len, start_pos, buffy, 8);
     start_pos += 8;
     order = buffy[0] >> 4;
 
@@ -107,9 +107,9 @@ static int secplus_v2_decode_v2_half(r_device *decoder, bitbuffer_t *bits, uint8
     // bitrow_debug(&invert, 8);
 
     // PIN pads have 18 instead of 10 bits in each part
-    int const is_pin   = bits->bb[0][0] >> 4 & 1;
+    int const is_pin   = bits[0] >> 4 & 1;
     int const part_len = is_pin ? 18 : 10;
-    if (bits->bits_per_row[0] < start_pos + part_len * 3) {
+    if (bits_len < start_pos + part_len * 3) {
         return 1; // DECODE_ABORT_LENGTH
     }
 
@@ -118,9 +118,9 @@ static int secplus_v2_decode_v2_half(r_device *decoder, bitbuffer_t *bits, uint8
     // sort the interleaved data into three buffers
     uint32_t p0 = 0, p1 = 0, p2 = 0;
     for (int i = 0; i < part_len; i++) {
-        p0 = p0 << 1 | bitrow_get_bit(bits->bb[0], start_pos++);
-        p1 = p1 << 1 | bitrow_get_bit(bits->bb[0], start_pos++);
-        p2 = p2 << 1 | bitrow_get_bit(bits->bb[0], start_pos++);
+        p0 = p0 << 1 | bitrow_get_bit(bits, start_pos++);
+        p1 = p1 << 1 | bitrow_get_bit(bits, start_pos++);
+        p2 = p2 << 1 | bitrow_get_bit(bits, start_pos++);
     }
 
     // selectively invert buffers
@@ -207,7 +207,7 @@ static int secplus_v2_decode_v2_half(r_device *decoder, bitbuffer_t *bits, uint8
         return 2;
     }
 
-    bitbuffer_extract_bytes(bits, 0, 4, buffy, 8);
+    bitrow_extract_bytes(bits, bits_len, 4, buffy, 8);
     x     = buffy[0];
     int k = 0;
     for (int i = 6; i >= 0; i -= 2) {
@@ -283,7 +283,8 @@ static int cached_v2_have_2 = 0;
 static int secplus_v2_callback(r_device *decoder, bitbuffer_t *bitbuffer)
 {
     unsigned search_index = 0;
-    bitbuffer_t bits = {0};
+    uint8_t bits[10] = {0};
+    unsigned bits_len = 0;
     // int i            = 0;
 
     //bitbuffer_t bits_1    = {0};
@@ -309,28 +310,27 @@ static int secplus_v2_callback(r_device *decoder, bitbuffer_t *bitbuffer)
             break;
         }
 
-        bitbuffer_clear(&bits);
-        bitbuffer_manchester_decode(bitbuffer, row, search_index + 26, &bits, 80);
-        if (bits.bits_per_row[0] < 42) {
+        bitbuffer_manchester_decode(bitbuffer, row, search_index + 26, bits, &bits_len, 80);
+        if (bits_len < 42) {
             continue; // DECODE_ABORT_LENGTH;
         }
 
-        decoder_log_bitrow(decoder, 1, __func__, bits.bb[0], bits.bits_per_row[0], "manchester decoded");
+        decoder_log_bitrow(decoder, 1, __func__, bits, bits_len, "manchester decoded");
 
         // valid = 0X0XXXXX
         // 1st and 3rd bits should always be 0, the 4th bit is 1 for PIN pads
-        if (bits.bb[0][0] & 0xA0) {
+        if (bits[0] & 0xA0) {
             continue; // DECODE_FAIL_SANITY;
         }
 
         // 2nd bit indicates which half of the data
-        if (bits.bb[0][0] & 0x40) {
+        if (bits[0] & 0x40) {
             decoder_log(decoder, 1, __func__, "Set 2");
-            secplus_v2_decode_v2_half(decoder, &bits, rolling_2, &fixed_2, &data_2);
+            secplus_v2_decode_v2_half(decoder, bits, bits_len, rolling_2, &fixed_2, &data_2);
         }
         else {
             decoder_log(decoder, 1, __func__, "Set 1");
-            secplus_v2_decode_v2_half(decoder, &bits, rolling_1, &fixed_1, &data_1);
+            secplus_v2_decode_v2_half(decoder, bits, bits_len, rolling_1, &fixed_1, &data_1);
         }
 
         // break if we've received both halves

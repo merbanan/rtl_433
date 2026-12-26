@@ -31,20 +31,21 @@ Data layout (nibbles):
 
 static int tpms_jansite_decode(r_device *decoder, bitbuffer_t *bitbuffer, unsigned row, unsigned bitpos)
 {
-    bitbuffer_t packet_bits = {0};
+    uint8_t packet_bits[7] = {0};
+    unsigned packet_bits_len = 0;
     uint8_t *b;
     unsigned id;
     int flags;
     int pressure;
     int temperature;
 
-    bitbuffer_manchester_decode(bitbuffer, row, bitpos, &packet_bits, 56);
+    bitbuffer_manchester_decode(bitbuffer, row, bitpos, packet_bits, &packet_bits_len, 56);
 
-    if (packet_bits.bits_per_row[0] < 56) {
+    if (packet_bits_len < 56) {
         return DECODE_FAIL_SANITY;
-        // decoder_logf(decoder, 3, __func__, "packet_bits.bits_per_row = %d", packet_bits.bits_per_row[0]);
+        // decoder_logf(decoder, 3, __func__, "packet_bits.bits_per_row = %d", packet_bits_len);
     }
-    b = packet_bits.bb[0];
+    b = packet_bits;
 
     // TODO: validate checksum
 

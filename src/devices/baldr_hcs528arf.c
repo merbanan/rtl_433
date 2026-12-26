@@ -55,7 +55,8 @@ Data Layout (before reflect):
 
 static int baldr_hcs528arf_decode(r_device *decoder, bitbuffer_t *bitbuffer)
 {
-    bitbuffer_t decoded = {0};
+    uint8_t decoded[22] = {0};
+    unsigned decoded_len = 0;
 
     // Find repeats
     int row = bitbuffer_find_repeated_row(bitbuffer, 4, 179);
@@ -67,10 +68,10 @@ static int baldr_hcs528arf_decode(r_device *decoder, bitbuffer_t *bitbuffer)
         return DECODE_ABORT_LENGTH;
     }
 
-    bitbuffer_manchester_decode(bitbuffer, row, 0, &decoded, 11 * 2 * 8);
-    bitbuffer_invert(&decoded);
+    bitbuffer_manchester_decode(bitbuffer, row, 0, decoded, &decoded_len, 11 * 2 * 8);
+    bitrow_invert(decoded, decoded_len);
 
-    uint8_t *b = decoded.bb[0];
+    uint8_t *b = decoded;
     reflect_bytes(b, 11);
 
     decoder_log_bitrow(decoder, 2, __func__, b, 88, "MSG");

@@ -47,15 +47,16 @@ static int eberle_instat868r1_decode(r_device *decoder, bitbuffer_t *bitbuffer)
         return DECODE_ABORT_LENGTH;
     }
 
-    bitbuffer_t decoded = {0};
-    bitbuffer_differential_manchester_decode(bitbuffer, 0, pos, &decoded, 25);
-    if (decoded.bits_per_row[0] != 25) {
+    uint8_t decoded[4] = {0};
+    unsigned decoded_len = 0;
+    bitbuffer_differential_manchester_decode(bitbuffer, 0, pos, decoded, &decoded_len, 25);
+    if (decoded_len != 25) {
         return DECODE_FAIL_SANITY;
     }
 
     uint8_t b[3];
-    bitbuffer_invert(&decoded);
-    bitbuffer_extract_bytes(&decoded, 0, 1, b, 24);
+    bitrow_invert(decoded, decoded_len);
+    bitrow_extract_bytes(decoded, decoded_len, 1, b, 24);
     reflect_nibbles(b, 3);
 
     if ((add_nibbles(b, 3) & 0xf) != 0xf) {

@@ -52,14 +52,15 @@ static int came_twee_decode(r_device *decoder, bitbuffer_t *bitbuffer)
         return DECODE_ABORT_LENGTH;
     }
 
-    bitbuffer_t mc = {0};
-    bitbuffer_manchester_decode(bitbuffer, 0, pos, &mc, 32);
-    if (mc.bits_per_row[0] != 32) {
+    uint8_t mc[8] = {0};
+    unsigned mc_len = 0;
+    bitbuffer_manchester_decode(bitbuffer, 0, pos, mc, &mc_len, 32);
+    if (mc_len != 32) {
         return DECODE_FAIL_SANITY;
     }
-    bitbuffer_invert(&mc);
+    bitrow_invert(mc, mc_len);
 
-    uint8_t *b  = mc.bb[0];
+    uint8_t *b  = mc;
     int counter = b[3] & 0x0f;
     if (counter > 14) {
         return DECODE_FAIL_SANITY;
@@ -170,10 +171,11 @@ static int came_atomo_decode(r_device *decoder, bitbuffer_t *bitbuffer)
         return DECODE_ABORT_EARLY;
     }
 
-    bitbuffer_t mc = {0};
-    bitbuffer_manchester_decode(bitbuffer, 0, 3, &mc, 60);
-    uint8_t *m = mc.bb[0];
-    if (mc.bits_per_row[0] != 60 || (m[0] & 0x80)) {
+    uint8_t mc[8] = {0};
+    unsigned mc_len = 0;
+    bitbuffer_manchester_decode(bitbuffer, 0, 3, mc, &mc_len, 60);
+    uint8_t *m = mc;
+    if (mc_len != 60 || (m[0] & 0x80)) {
         return DECODE_FAIL_SANITY; // the first bit is always 0
     }
 

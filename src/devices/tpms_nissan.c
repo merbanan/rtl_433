@@ -39,17 +39,18 @@ Data format:
 */
 static int tpms_nissan_decode(r_device *decoder, bitbuffer_t *bitbuffer, unsigned row, unsigned bitpos)
 {
-    bitbuffer_t packet_bits = {0};
+    uint8_t packet_bits[15] = {0};
+    unsigned packet_bits_len = 0;
 
-    bitbuffer_manchester_decode(bitbuffer, row, bitpos, &packet_bits, 113);
+    bitbuffer_manchester_decode(bitbuffer, row, bitpos, packet_bits, &packet_bits_len, 113);
 
-    if (packet_bits.bits_per_row[0] < 37) {
+    if (packet_bits_len < 37) {
         return DECODE_FAIL_SANITY;
     }
 
-    bitbuffer_invert(&packet_bits); // Manchester (G.E. Thomas) Decoded
+    bitrow_invert(packet_bits, packet_bits_len); // Manchester (G.E. Thomas) Decoded
 
-    uint8_t *b = packet_bits.bb[0];
+    uint8_t *b = packet_bits;
 
     if (tpms_nissan_checksum(b) != 0) {
         return DECODE_FAIL_MIC;

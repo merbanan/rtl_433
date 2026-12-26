@@ -84,18 +84,19 @@ static int tpms_eezrv_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     if (bitbuffer->bits_per_row[0] < 160) {
         return DECODE_ABORT_LENGTH;
     }
-    bitbuffer_t packet = {0};
-    bitbuffer_manchester_decode(bitbuffer, 0, 0, &packet, 0);
+    uint8_t packet[11] = {0};
+    unsigned packet_len = 0;
+    bitbuffer_manchester_decode(bitbuffer, 0, 0, packet, &packet_len, 88); // more than needed, to find longer runs
     // The decode stops at the first invalid Manchester symbol, the whole packet
     // must be valid and exactly 80 bits, a longer run is e.g. the preamble burst
-    if (packet.bits_per_row[0] != 10 * 8) {
-        decoder_logf(decoder, 2, __func__, "Manchester length check fail (%u bits)", packet.bits_per_row[0]);
+    if (packet_len != 10 * 8) {
+        decoder_logf(decoder, 2, __func__, "Manchester length check fail (%u bits)", packet_len);
         return DECODE_ABORT_LENGTH;
     }
     uint8_t b[7]  = {0};
     uint8_t cc[1] = {0};
-    bitbuffer_extract_bytes(&packet, 0, 16, cc, sizeof(cc) * 8);
-    bitbuffer_extract_bytes(&packet, 0, 24, b, sizeof(b) * 8);
+    bitrow_extract_bytes(packet, packet_len, 16, cc, sizeof(cc) * 8);
+    bitrow_extract_bytes(packet, packet_len, 24, b, sizeof(b) * 8);
 
     // Verify checksum
     // If the checksum is greater than 0xFF then the MSB is set.
