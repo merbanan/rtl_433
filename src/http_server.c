@@ -1044,7 +1044,9 @@ static void handle_json_stream(struct mg_connection *nc, struct http_message *hm
 static void handle_cmd_rpc(struct mg_connection *nc, struct http_message *hm)
 {
     struct http_server_context *ctx = nc_server(nc);
-    char cmd[100], arg[100], val[100];
+    char cmd[100] = {0};
+    char arg[100] = {0};
+    char val[100] = {0};
     rpc_t rpc = {
             .nc = nc,
             .response = rpc_response_jsoncmd,
