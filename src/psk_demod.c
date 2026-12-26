@@ -32,6 +32,7 @@
 
 #include "c_util.h" // for MIN(), MAX()
 #include "fatal.h"
+#include "fixed_math.h"
 
 #include <stdlib.h>
 #include <string.h>
@@ -68,11 +69,6 @@
 #define PSK_CENTER(width)  ((width) / 8 * 5)
 #define PSK_BETWEEN(width) ((width) / 8 * 3)
 
-/// Size of the sine table, a power of 2.
-#define PSK_SINE_BITS 10
-#define PSK_SINE_SIZE (1 << PSK_SINE_BITS)
-
-#define HALF_TURN (1U << 31)
 #define DEGREE    11930465U
 
 typedef struct {
@@ -142,43 +138,8 @@ struct psk_demod {
     iq32_t points[PSK_MAX_BITS];  ///< integrated samples
     iq32_t squares[PSK_MAX_BITS]; ///< squares of the points
 
-    int16_t sine[PSK_SINE_SIZE]; ///< a full turn, scaled by 32767
+    int16_t sine[SINE_TABLE_SIZE]; ///< a full turn, scaled by 32767
 };
-
-/// Magnitude and angle of a vector with a magnitude of less than 2^27.
-static uint32_t polar(int32_t i, int32_t q, uint32_t *angle)
-{
-    // the angles with a tangent of 1, 1/2, 1/4, ...
-    static uint32_t const angles[] = {
-            536870912, 316933406, 167458907, 85004756, 42667331, 21354465, 10679838,
-            5340245, 2670163, 1335087, 667544, 333772, 166886};
-
-    int32_t x  = i * 8;
-    int32_t y  = q * 8;
-    uint32_t a = 0;
-    if (x < 0) {
-        x = -x;
-        y = -y;
-        a = HALF_TURN;
-    }
-    // CORDIC, turn the vector to the x axis
-    for (unsigned k = 0; k < sizeof(angles) / sizeof(*angles); ++k) {
-        int32_t const dx = y >> k;
-        int32_t const dy = x >> k;
-        if (y >= 0) {
-            x += dx;
-            y -= dy;
-            a += angles[k];
-        }
-        else {
-            x -= dx;
-            y += dy;
-            a -= angles[k];
-        }
-    }
-    *angle = a;
-    return ((uint64_t)x * 39797) >> 19; // remove the gain of 1.647 and the scale
-}
 
 /// Magnitude and angle of a large vector.
 static uint64_t polar64(iq64_t v, uint32_t *angle)
@@ -190,26 +151,11 @@ static uint64_t polar64(iq64_t v, uint32_t *angle)
     return (uint64_t)polar((int32_t)(v.i >> shift), (int32_t)(v.q >> shift), angle) << shift;
 }
 
-static uint32_t isqrt64(uint64_t x)
-{
-    uint64_t root = 0;
-    for (uint64_t bit = (uint64_t)1 << 62; bit; bit >>= 2) {
-        if (x >= root + bit) {
-            x -= root + bit;
-            root = (root >> 1) + bit;
-        }
-        else {
-            root >>= 1;
-        }
-    }
-    return (uint32_t)root;
-}
-
 /// Cosine and sine of an angle, scaled by 32767.
 static inline iq32_t unit(psk_demod_t const *psk, uint32_t angle)
 {
-    unsigned const idx = angle >> (32 - PSK_SINE_BITS);
-    return (iq32_t){psk->sine[(idx + PSK_SINE_SIZE / 4) % PSK_SINE_SIZE], psk->sine[idx]};
+    unsigned const idx = angle >> (32 - SINE_TABLE_BITS);
+    return (iq32_t){psk->sine[(idx + SINE_TABLE_SIZE / 4) % SINE_TABLE_SIZE], psk->sine[idx]};
 }
 
 /// Turn a vector back by an angle.
@@ -280,17 +226,7 @@ psk_demod_t *psk_demod_create(void)
         WARN_CALLOC("psk_demod_create()");
         return NULL;
     }
-    // turn a vector in steps, 30 fractional bits
-    int64_t const step_c = 1073721611;
-    int64_t const step_s = 6588356;
-    int64_t c            = 1 << 30;
-    int64_t s            = 0;
-    for (unsigned n = 0; n < PSK_SINE_SIZE; ++n) {
-        psk->sine[n]     = (s * 32767 + (1 << 29)) >> 30;
-        int64_t const c1 = (c * step_c - s * step_s + (1 << 29)) >> 30;
-        s                = (s * step_c + c * step_s + (1 << 29)) >> 30;
-        c                = c1;
-    }
+    fill_sine_table(psk->sine);
     return psk;
 }
 
