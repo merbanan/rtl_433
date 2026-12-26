@@ -11,121 +11,6 @@
 
 #include "decoder.h"
 
-static int atlantic_request(r_device *decoder, uint8_t const *b, int heater, int remote)
-{
-    if (b[7] != 7 || b[8] != 0x46 || b[12] != 0x70 || b[16] != 0x74) {
-        return DECODE_FAIL_SANITY;
-    }
-
-    int target       = b[10];
-    int selector     = b[17];
-    int level        = b[19];
-    char const *mode = "Unknown";
-    int valid_target = 0;
-    switch (b[9]) {
-    case 0x30:
-        mode         = "Auto";
-        valid_target = target >= 50 && target <= 62;
-        break;
-    case 0x38:
-        mode         = "Boost";
-        valid_target = target == 62;
-        break;
-    case 0x48:
-        mode         = "Eco";
-        valid_target = target >= 40 && target <= 55;
-        break;
-    }
-
-    // Auto 0x0c was observed during scheduled off periods, not a 12 C target.
-    char const *tests[] = {"", "P1", "P2", "P3", "Unknown", "P4"};
-    char const *test    = selector <= 5 ? tests[selector] : "Unknown";
-    char const *setting = "Unknown";
-    if (selector <= 5 && selector != 4) {
-        if (level == 0) {
-            setting = "OFF";
-        }
-        else if (level == 100) {
-            setting = selector == 2 ? "HI" : "ON";
-        }
-        else if (selector == 2 && level == 50) {
-            setting = "LO";
-        }
-    }
-
-    /* clang-format off */
-    data_t *data = data_make(
-            "model",                "",                 DATA_STRING, "Atlantic-HP270CH",
-            "id",                   "Heater ID",        DATA_INT, heater,
-            "remote_id",            "Remote ID",        DATA_INT, remote,
-            "type",                 "Message",          DATA_STRING, "Request",
-            "mode",                 "Mode",             DATA_STRING, mode,
-            "setpoint_raw",         "Raw setpoint",     DATA_INT, target,
-            "setpoint_C",           "Setpoint",         DATA_COND, valid_target, DATA_FORMAT, "%.1f C", DATA_DOUBLE, (float)target,
-            "test",                 "Service test",     DATA_COND, selector, DATA_STRING, test,
-            "setting",              "Test setting",     DATA_COND, selector, DATA_STRING, setting,
-            "mic",                  "Integrity",        DATA_STRING, "CHECKSUM",
-            NULL);
-    /* clang-format on */
-    decoder_output_data(decoder, data);
-    return 1;
-}
-
-static int atlantic_reply(r_device *decoder, uint8_t const *b, int len, int heater, int remote)
-{
-    if (b[7] != 8 || b[8] != 0x45) {
-        return DECODE_FAIL_SANITY;
-    }
-
-    // Tags in T01..T05 display order. The wire order differs.
-    static uint8_t const tags[] = {0x61, 0x64, 0x6f, 0x73, 0x65};
-    float temp[5]  = {0};
-    unsigned found = 0;
-    for (int i = 12; i < len - 4; i += 4) {
-        for (int j = 0; j < 5; ++j) {
-            if (b[i] != tags[j]) {
-                continue;
-            }
-            int hi    = b[i + 1];
-            int lo    = b[i + 2];
-            int flags = b[i + 3];
-            if (hi > 127 || lo > 127 || flags > 3 || (found & (1u << j))) {
-                return DECODE_FAIL_SANITY;
-            }
-            hi |= (flags & 1) << 7;
-            lo |= (flags & 2) << 6;
-            temp[j] = (int16_t)((hi << 8) | lo) * 0.1f;
-            found |= 1u << j;
-        }
-    }
-    if (found != 0x1f) {
-        return DECODE_FAIL_SANITY;
-    }
-
-    int state = b[9];
-    /* clang-format off */
-    data_t *data = data_make(
-            "model",                    "",                   DATA_STRING, "Atlantic-HP270CH",
-            "id",                       "Heater ID",          DATA_INT, heater,
-            "remote_id",                "Remote ID",          DATA_INT, remote,
-            "type",                     "Message",            DATA_STRING, "Reply",
-            "temperature_C",            "Tank water",         DATA_FORMAT, "%.1f C", DATA_DOUBLE, temp[2],
-            "inlet_temperature_C",      "Inlet air",          DATA_FORMAT, "%.1f C", DATA_DOUBLE, temp[0],
-            "lower_temperature_C",      "Lower evaporator",   DATA_FORMAT, "%.1f C", DATA_DOUBLE, temp[1],
-            "upper_temperature_C",      "Upper evaporator",   DATA_FORMAT, "%.1f C", DATA_DOUBLE, temp[3],
-            "outlet_temperature_C",     "Compressor outlet",  DATA_FORMAT, "%.1f C", DATA_DOUBLE, temp[4],
-            "equipment",                "Equipment flags",    DATA_INT, state,
-            "compressor",               "Compressor",         DATA_INT, !!(state & 0x01),
-            "electric",                 "Electric heater",    DATA_INT, !!(state & 0x04),
-            "fan",                      "Fan",                DATA_INT, !!(state & 0x08),
-            "external",                 "External request",   DATA_INT, !!(state & 0x10),
-            "mic",                      "Integrity",          DATA_STRING, "CHECKSUM",
-            NULL);
-    /* clang-format on */
-    decoder_output_data(decoder, data);
-    return 1;
-}
-
 /**
 Atlantic HP 270 CH heat pump water heater, 868.26 MHz, 2-FSK, 9600 symbols/s.
 
@@ -184,10 +69,121 @@ static int atlantic_hp270_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     if (!src || !dst || src == dst) {
         return DECODE_FAIL_SANITY;
     }
+
     if (len == 24) {
-        return atlantic_request(decoder, b, dst, src);
+        int heater = dst;
+        int remote = src;
+        if (b[7] != 7 || b[8] != 0x46 || b[12] != 0x70 || b[16] != 0x74) {
+            return DECODE_FAIL_SANITY;
+        }
+
+        int target       = b[10];
+        int selector     = b[17];
+        int level        = b[19];
+        char const *mode = "Unknown";
+        int valid_target = 0;
+        switch (b[9]) {
+        case 0x30:
+            mode         = "Auto";
+            valid_target = target >= 50 && target <= 62;
+            break;
+        case 0x38:
+            mode         = "Boost";
+            valid_target = target == 62;
+            break;
+        case 0x48:
+            mode         = "Eco";
+            valid_target = target >= 40 && target <= 55;
+            break;
+        }
+
+        // Auto 0x0c was observed during scheduled off periods, not a 12 C target.
+        char const *tests[] = {"", "P1", "P2", "P3", "Unknown", "P4"};
+        char const *test    = selector <= 5 ? tests[selector] : "Unknown";
+        char const *setting = "Unknown";
+        if (selector <= 5 && selector != 4) {
+            if (level == 0) {
+                setting = "OFF";
+            }
+            else if (level == 100) {
+                setting = selector == 2 ? "HI" : "ON";
+            }
+            else if (selector == 2 && level == 50) {
+                setting = "LO";
+            }
+        }
+
+        /* clang-format off */
+        data_t *data = data_make(
+                "model",                "",                 DATA_STRING, "Atlantic-HP270CH",
+                "id",                   "Heater ID",        DATA_INT, heater,
+                "remote_id",            "Remote ID",        DATA_INT, remote,
+                "type",                 "Message",          DATA_STRING, "Request",
+                "mode",                 "Mode",             DATA_STRING, mode,
+                "setpoint_raw",         "Raw setpoint",     DATA_INT, target,
+                "setpoint_C",           "Setpoint",         DATA_COND, valid_target, DATA_FORMAT, "%.1f C", DATA_DOUBLE, (float)target,
+                "test",                 "Service test",     DATA_COND, selector, DATA_STRING, test,
+                "setting",              "Test setting",     DATA_COND, selector, DATA_STRING, setting,
+                "mic",                  "Integrity",        DATA_STRING, "CHECKSUM",
+                NULL);
+        /* clang-format on */
+        decoder_output_data(decoder, data);
+        return 1;
     }
-    return atlantic_reply(decoder, b, len, src, dst);
+
+    int heater = src;
+    int remote = dst;
+    if (b[7] != 8 || b[8] != 0x45) {
+        return DECODE_FAIL_SANITY;
+    }
+
+    // Tags in T01..T05 display order. The wire order differs.
+    static uint8_t const tags[] = {0x61, 0x64, 0x6f, 0x73, 0x65};
+    float temp[5]  = {0};
+    unsigned found = 0;
+    for (int i = 12; i < len - 4; i += 4) {
+        for (int j = 0; j < 5; ++j) {
+            if (b[i] != tags[j]) {
+                continue;
+            }
+            int hi    = b[i + 1];
+            int lo    = b[i + 2];
+            int flags = b[i + 3];
+            if (hi > 127 || lo > 127 || flags > 3 || (found & (1u << j))) {
+                return DECODE_FAIL_SANITY;
+            }
+            hi |= (flags & 1) << 7;
+            lo |= (flags & 2) << 6;
+            temp[j] = (int16_t)((hi << 8) | lo) * 0.1f;
+            found |= 1u << j;
+        }
+    }
+    if (found != 0x1f) {
+        return DECODE_FAIL_SANITY;
+    }
+
+    int state = b[9];
+    /* clang-format off */
+    data_t *data = data_make(
+            "model",                    "",                   DATA_STRING, "Atlantic-HP270CH",
+            "id",                       "Heater ID",          DATA_INT, heater,
+            "remote_id",                "Remote ID",          DATA_INT, remote,
+            "type",                     "Message",            DATA_STRING, "Reply",
+            "temperature_C",            "Tank water",         DATA_FORMAT, "%.1f C", DATA_DOUBLE, temp[2],
+            "inlet_temperature_C",      "Inlet air",          DATA_FORMAT, "%.1f C", DATA_DOUBLE, temp[0],
+            "lower_temperature_C",      "Lower evaporator",   DATA_FORMAT, "%.1f C", DATA_DOUBLE, temp[1],
+            "upper_temperature_C",      "Upper evaporator",   DATA_FORMAT, "%.1f C", DATA_DOUBLE, temp[3],
+            "outlet_temperature_C",     "Compressor outlet",  DATA_FORMAT, "%.1f C", DATA_DOUBLE, temp[4],
+            "equipment",                "Equipment flags",    DATA_INT, state,
+            "compressor",               "Compressor",         DATA_INT, !!(state & 0x01),
+            "electric",                 "Electric heater",    DATA_INT, !!(state & 0x04),
+            "fan",                      "Fan",                DATA_INT, !!(state & 0x08),
+            "external",                 "External request",   DATA_INT, !!(state & 0x10),
+            "mic",                      "Integrity",          DATA_STRING, "CHECKSUM",
+            NULL);
+    /* clang-format on */
+    decoder_output_data(decoder, data);
+    return 1;
 }
 
 static char const *const output_fields[] = {
