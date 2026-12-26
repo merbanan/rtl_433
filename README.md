@@ -526,6 +526,7 @@ See [CONTRIBUTING.md](./docs/CONTRIBUTING.md).
     [429]  Security+ 2.0 (Merlin+2.0, 433MHz)
     [430]  King Height 5107WIFI weather station
     [431]  Watts Clever EW4500 (Hideki WAC22) optical energy meter
+    [432]  Atlantic HP 270 CH heat pump water heater and remote
 
 * Disabled by default, use -R n or a conf file to enable
 

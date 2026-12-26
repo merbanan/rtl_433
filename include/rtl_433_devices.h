@@ -439,6 +439,7 @@
     DECL(secplus_v2_433) \
     DECL(kingheight_5107) \
     DECL(wattsclever) \
+    DECL(atlantic_hp270) \
     /* Add new decoders here. */
 
 #define DECL(name) extern r_device const name;

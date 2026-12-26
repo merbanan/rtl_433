@@ -157,6 +157,7 @@ add_library(r_433 STATIC
     devices/arexx_ml.c
     devices/astrostart_2000.c
     devices/atech_ws308.c
+    devices/atlantic_hp270.c
     devices/audiovox_pro_oe3b.c
     devices/auriol_4ld5661.c
     devices/auriol_4ld6654.c
