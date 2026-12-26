@@ -111,6 +111,31 @@ add_test(flex_decoder_w_oversized_getter_map
 set_tests_properties(flex_decoder_w_oversized_getter_map PROPERTIES
     PASS_REGULAR_EXPRESSION "map has more than 32 entries")
 
+# Atlantic HP 270 CH, synthetic Manchester frames with example IDs.
+add_test(atlantic_hp270_request
+    ../src/rtl_433 -R 432 -F json
+    -y {400}9999656965a556665555695556565959556a656965955a5955556a555556555555556a65555955555a595a5a656559996a6a)
+set_tests_properties(atlantic_hp270_request PROPERTIES
+    PASS_REGULAR_EXPRESSION "Atlantic-HP270CH.*Request.*Eco.*target_temperature_C. : 50.000.*P2.*LO.*CHECKSUM")
+add_test(atlantic_hp270_reply44
+    ../src/rtl_433 -R 432 -F json
+    -y {720}9999656965a55996555569555a5a65655595656655965555555569aa5556569a55596956555555a95559696555555969555969665555599a55596a695559555555556a5a6aaa6a69555a6aa95a5555555555565659595a666a6a)
+set_tests_properties(atlantic_hp270_reply44 PROPERTIES
+    PASS_REGULAR_EXPRESSION "Atlantic-HP270CH.*Reply.*temperature_C. : 41.100.*upper_temperature_C. : -1.000.*compressor. : 1.*electric. : 0.*fan. : 1.*CHECKSUM")
+add_test(atlantic_hp270_reply48
+    ../src/rtl_433 -R 432 -F json
+    -y {784}9999656965a559a6555569555a5a65655595656655a65555555569aa555955955555695655556aa555556965555569a9555569665556659a55596a695556555a5a696a5a555566a955556aa95a55555555556a6a55566a9955555656595956696a6a)
+set_tests_properties(atlantic_hp270_reply48 PROPERTIES
+    PASS_REGULAR_EXPRESSION "Atlantic-HP270CH.*Reply.*temperature_C. : 52.000.*outlet_temperature_C. : 45.900.*electric. : 1.*CHECKSUM")
+# Same request with a corrupt checksum. Only the raw flex decoder should report it.
+add_test(atlantic_hp270_bad_checksum
+    ../src/rtl_433 -R 432 -F json
+    -X n=raw,m=FSK_PCM,s=104,l=104,r=2000
+    -y {400}9999656965a556665555695556565959556a656965955a5955556a555556555555556a65555955555a595a5a6565599a6a6a)
+set_tests_properties(atlantic_hp270_bad_checksum PROPERTIES
+    PASS_REGULAR_EXPRESSION "model. : .raw"
+    FAIL_REGULAR_EXPRESSION "Atlantic-HP270CH")
+
 # LaCrosse TX63U-IT message with bit stuffing, from a recording.
 add_test(lacrosse_tx63
     ../src/rtl_433
