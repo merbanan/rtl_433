@@ -132,6 +132,33 @@ static int run(int const *baud_rates, int baud, uint32_t samp_rate, float offset
     return found;
 }
 
+/// Demodulate inputs with only some samples, this should not crash.
+static void run_short(int const *baud_rates, uint32_t samp_rate)
+{
+    static uint8_t const iq[4 * 3000];
+    psk_demod_t *psk     = psk_demod_create();
+    pulse_data_t *pulses = calloc(1, sizeof(*pulses));
+    if (!psk || !pulses) {
+        fprintf(stderr, "alloc failed\n");
+        exit(1);
+    }
+    for (int n = 0; baud_rates[n]; ++n) {
+        psk_demod_add_rate(psk, 1000000000 / baud_rates[n]);
+    }
+    for (unsigned len = 1; len <= 3000; len += 1 + len / 50) {
+        for (int sample_size = 2; sample_size <= 4; sample_size += 2) {
+            int ready;
+            psk_demod_reset(psk);
+            psk_demod_push(psk, iq, sample_size, len, samp_rate, 0, &ready);
+            psk_demod_push(psk, iq, sample_size, 0, samp_rate, 0, &ready);
+            while (ready && psk_demod_next(psk, pulses)) {
+            }
+        }
+    }
+    free(pulses);
+    psk_demod_free(psk);
+}
+
 int main(void)
 {
     static struct {
@@ -157,6 +184,10 @@ int main(void)
     };
     // the rate only, and all rates together
     static int const all[] = {200000, 100000, 36000, 9600, 4800, 300, 0};
+
+    run_short(all, 250000);
+    run_short(all, 1000000);
+    run_short(all, 2400000);
 
     int failed = 0;
     for (unsigned t = 0; t < sizeof(tests) / sizeof(*tests); ++t) {

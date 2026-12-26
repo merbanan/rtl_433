@@ -241,9 +241,9 @@ static inline iq32_t squared(iq32_t v)
     int32_t const i = v.i >> shift;
     int32_t const q = v.q >> shift;
     int32_t const d = (1 << 30) / (int32_t)MAX(m, 1);
-    return (iq32_t){
-            (int32_t)(((int64_t)(i * i - q * q) * d) >> 30) * (1 << shift),
-            (int32_t)(((int64_t)(2 * i * q) * d) >> 30) * (1 << shift)};
+    int32_t const x = ((int64_t)(i * i - q * q) * d) >> 30;
+    int32_t const y = ((int64_t)(2 * i * q) * d) >> 30;
+    return (iq32_t){x * (1 << shift), y * (1 << shift)};
 }
 
 /// Sum up the products of a vector and a conjugated one, the angle is the difference.
@@ -262,6 +262,9 @@ static inline int64_t bit_turn(int32_t step, uint32_t width)
 /// Average power of the samples, 16 fractional bits.
 static uint64_t get_power(iq16_t const *in, unsigned len)
 {
+    if (len == 0) {
+        return 0;
+    }
     uint64_t sum = 0;
     for (unsigned n = 0; n < len; ++n) {
         sum += (uint32_t)(in[n].i * in[n].i) + (uint32_t)(in[n].q * in[n].q);
@@ -578,9 +581,9 @@ static inline uint32_t sum_at(uint32_t const *sums, uint64_t pos)
 /// Integrate the mixed samples.
 static inline iq32_t integrate(uint32_t const *sums, uint64_t from, uint32_t width, unsigned shift)
 {
-    return (iq32_t){
-            (int32_t)(sum_at(sums, from + width) - sum_at(sums, from)) >> shift,
-            (int32_t)(sum_at(sums + 1, from + width) - sum_at(sums + 1, from)) >> shift};
+    int32_t const i = (int32_t)(sum_at(sums, from + width) - sum_at(sums, from));
+    int32_t const q = (int32_t)(sum_at(sums + 1, from + width) - sum_at(sums + 1, from));
+    return (iq32_t){i >> shift, q >> shift};
 }
 
 /// The sums at the last positions, for the integral over a whole bit at each bit phase.
