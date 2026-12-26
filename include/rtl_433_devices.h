@@ -441,6 +441,7 @@
     DECL(wattsclever) \
     DECL(atlantic_hp270) \
     DECL(renault_keyfob) \
+    DECL(ismartalarm) \
     /* Add new decoders here. */
 
 #define DECL(name) extern r_device const name;
