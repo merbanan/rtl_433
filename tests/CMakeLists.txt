@@ -215,6 +215,14 @@ if(UNIX)
                 ${CMAKE_CURRENT_SOURCE_DIR}/rtltcp-tuner-test.sh
                 $<TARGET_FILE:rtl_433>)
     endif()
+    # The options that go with each hop frequency, with a fake rtl_tcp server.
+    if(PYTHON3_PROGRAM)
+        add_test(
+            NAME hop_options
+            COMMAND ${PYTHON3_PROGRAM}
+                ${CMAKE_CURRENT_SOURCE_DIR}/hop-options-test.py
+                $<TARGET_FILE:rtl_433>)
+    endif()
     # Black-box test of the MQTT client against a scripted fake broker that
     # doesn't accept the connection.
     if(PYTHON3_PROGRAM)

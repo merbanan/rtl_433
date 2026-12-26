@@ -127,6 +127,9 @@ int set_freq_correction(struct r_cfg *cfg, int freq_correction);
 
 int set_sample_rate(struct r_cfg *cfg, uint32_t sample_rate);
 
+/// The gain for the current hop frequency, NULL is auto gain.
+char const *current_gain_str(struct r_cfg const *cfg);
+
 void set_gain_str(struct r_cfg *cfg, char const *gain_str);
 
 #endif /* INCLUDE_R_API_H_ */

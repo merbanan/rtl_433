@@ -85,6 +85,16 @@ The hopping time can be given with `-H <seconds>`, the default is 10 minutes (60
 Multiple hopping times can be given and apply to each frequency given in that order.
 You can give `-E hop` to hop immediately after each received event.
 
+The options `-s`, `-g`, and `-E` can also be given multiple times to apply to each frequency in that order.
+If there are more frequencies than values the last value is used for the remaining frequencies.
+E.g. stay on 433.92M for 60 seconds, then wait up to 15 seconds for an event on 915M, with a different gain:
+
+    rtl_433 -f 433.92M -H 60 -g 20 -E wait -f 915M -H 15 -g 40 -E hop
+
+The same frequency can be given more than once, e.g. to receive both near and distant sensors:
+
+    rtl_433 -f 433.92M -g 10 -f 433.92M -g 40 -H 60
+
 The default sample rate for `433.92M` is `250k` Hz and `1000k` for higher frequencies like `868M`.
 Select a sample rate using `-s <sample rate>` -- rates higher than `1024k` or maybe `2048k` are not recommended.
 
@@ -94,7 +104,7 @@ and even `-t <settings>` to apply a list of keyword=value settings for SoapySDR 
 :::tip
     [-f <frequency>] Receive frequency(s) (default: 433920000 Hz)
     [-H <seconds>] Hop interval for polling of multiple frequencies (default: 600 seconds)
-    [-E hop | quit] Hop/Quit after outputting successful event(s)
+    [-E hop | quit | wait] Hop/Quit/Wait after outputting successful event(s)
     [-s <sample rate>] Set sample rate (default: 250000 Hz)
     [-g <gain> | help] (default: auto)
     [-t <settings>] apply a list of keyword=value settings for SoapySDR devices
@@ -299,6 +309,6 @@ You can limit the processing to original (or N-times) real-time using `-M replay
 :::tip
     [-n <value>] Specify number of samples to take (each sample is an I/Q pair)
     [-T <seconds>] Specify number of seconds to run, also 12:34 or 1h23m45s
-    [-E hop | quit] Hop/Quit after outputting successful event(s)
+    [-E hop | quit | wait] Hop/Quit/Wait after outputting successful event(s)
     [-M replay[:N]] to replay file inputs at (N-times) realtime.
 :::

@@ -85,6 +85,10 @@ typedef struct r_cfg {
     int hop_time[MAX_FREQS];
     int hop_rates;                   ///< Number of -s given; more than one pairs a sample rate with each frequency.
     uint32_t hop_rate[MAX_FREQS];    ///< The sample rate for each frequency, if there are too few the last one applies.
+    int hop_gains;                   ///< Number of -g given; more than one pairs a gain with each frequency.
+    char *hop_gain[MAX_FREQS];       ///< The gain for each frequency, if there are too few the last one applies.
+    int hop_events;                  ///< Number of -E given; more than one pairs an action with each frequency.
+    int hop_event[MAX_FREQS];        ///< The action after an event for each frequency, if there are too few the last one applies.
     time_t hop_start_time;
     int duration;
     time_t stop_time;

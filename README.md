@@ -94,7 +94,7 @@ See [CONTRIBUTING.md](./docs/CONTRIBUTING.md).
   [-C native | si | customary] Convert units in decoded output (default: native).
   [-n <value>] Specify number of samples to take (each sample is an I/Q pair)
   [-T <seconds>] Specify number of seconds to run, also 12:34 or 1h23m45s (default: run until stopped)
-  [-E hop | quit] Hop/Quit after outputting successful event(s)
+  [-E hop | quit | wait] Hop/Quit/Wait after outputting successful event(s)
   [-h] Output this usage help and exit
        Use -d, -g, -R, -X, -F, -M, -r, -w, or -W without argument for more help
 
