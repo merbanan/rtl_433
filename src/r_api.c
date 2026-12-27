@@ -1355,10 +1355,10 @@ void reopen_dumpers(struct r_cfg *cfg)
             if (dumper->container == FILEFMT_SIGMF) {
                 sigmf_t *sigmf =(sigmf_t *)dumper->file_aux;
                 sigmf_writer_close(sigmf);
+                dumper->file = NULL;
                 int r = sigmf_writer_open(sigmf, dumper_path, 0);
                 if (r) {
                     fprintf(stderr, "Failed to open %s\n", dumper_path);
-                    dumper->file = NULL;
                     return;
                 }
                 dumper->file = sigmf->mtar.stream;
@@ -1432,7 +1432,6 @@ void add_dumper(r_cfg_t *cfg, char const *spec, int overwrite)
     if (!dumper) {
         FATAL_CALLOC("add_dumper()");
     }
-    list_push(&cfg->demod->dumper, dumper);
 
     file_info_parse_filename(dumper, spec);
 
@@ -1481,8 +1480,8 @@ void add_dumper(r_cfg_t *cfg, char const *spec, int overwrite)
             fprintf(stderr, "Failed to open %s\n", dumper->path);
             sigmf_free_items(sigmf);
             free(sigmf);
-            dumper->file_aux = NULL;
-            exit(1);
+            free(dumper);
+            return;
         }
         dumper->file = sigmf->mtar.stream;
         dumper->file_aux = sigmf;
@@ -1513,6 +1512,7 @@ void add_dumper(r_cfg_t *cfg, char const *spec, int overwrite)
     if (dumper->format == PULSE_OOK) {
         pulse_data_print_pulse_header(dumper->file);
     }
+    list_push(&cfg->demod->dumper, dumper);
 }
 
 void add_infile(r_cfg_t *cfg, char *in_file)
