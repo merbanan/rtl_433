@@ -168,7 +168,10 @@ static int json_parse(sigmf_t *sigmf, char const *json)
 
     // Loop over all keys of the root object
     for (int obj0_items = t[i].size; obj0_items > 0; obj0_items--) {
-        i++;
+        if (++i >= r) {
+            print_log(LOG_WARNING, __func__, "Unexpected end of JSON tokens");
+            return -1;
+        }
         //print_logf(LOG_WARNING, __func__, "0 PARSING: %.*s", t[i].end - t[i].start, json + t[i].start);
         if (jsoneq(json, &t[i], "global") == 0) {
             i++;
@@ -179,16 +182,25 @@ static int json_parse(sigmf_t *sigmf, char const *json)
             }
             // Loop over all keys of the global object
             for (int obj1_items = t[i].size; obj1_items > 0; obj1_items--) {
-                i++;
+                if (++i >= r) {
+                    print_log(LOG_WARNING, __func__, "Unexpected end of JSON tokens");
+                    return -1;
+                }
                 //print_logf(LOG_WARNING, __func__, "1 PARSING: %.*s", t[i].end - t[i].start, json + t[i].start);
                 if (jsoneq(json, &t[i], "core:datatype") == 0) {
-                    i++;
+                    if (++i >= r) {
+                        print_log(LOG_WARNING, __func__, "Unexpected end of JSON tokens");
+                        return -1;
+                    }
                     free(sigmf->datatype);
                     sigmf->datatype = jsondup(json, &t[i]);
                     printf("SigMF datatype: %s\n", sigmf->datatype);
                 }
                 else if (jsoneq(json, &t[i], "core:sample_rate") == 0) {
-                    i++;
+                    if (++i >= r) {
+                        print_log(LOG_WARNING, __func__, "Unexpected end of JSON tokens");
+                        return -1;
+                    }
                     char *endptr = NULL;
                     double val = strtod(json + t[i].start, &endptr);
                     // compare endptr to t[i].end
@@ -196,19 +208,28 @@ static int json_parse(sigmf_t *sigmf, char const *json)
                     printf("SigMF sample_rate: %u\n", sigmf->sample_rate);
                 }
                 else if (jsoneq(json, &t[i], "core:recorder") == 0) {
-                    i++;
+                    if (++i >= r) {
+                        print_log(LOG_WARNING, __func__, "Unexpected end of JSON tokens");
+                        return -1;
+                    }
                     free(sigmf->recorder);
                     sigmf->recorder = jsondup(json, &t[i]);
                     printf("SigMF recorder: %s\n", sigmf->recorder);
                 }
                 else if (jsoneq(json, &t[i], "core:description") == 0) {
-                    i++;
+                    if (++i >= r) {
+                        print_log(LOG_WARNING, __func__, "Unexpected end of JSON tokens");
+                        return -1;
+                    }
                     free(sigmf->description);
                     sigmf->description = jsondup(json, &t[i]);
                     printf("SigMF description: %s\n", sigmf->description);
                 }
                 else if (jsoneq(json, &t[i], "core:version") == 0) {
-                    i++;
+                    if (++i >= r) {
+                        print_log(LOG_WARNING, __func__, "Unexpected end of JSON tokens");
+                        return -1;
+                    }
                     if (jsoneq(json, &t[i], "1.0.0") != 0) {
                         print_logf(LOG_WARNING, __func__, "Expected version 1.0.0 but found: %.*s", t[i].end - t[i].start, json + t[i].start);
                     }
@@ -235,9 +256,15 @@ static int json_parse(sigmf_t *sigmf, char const *json)
                 }
                 // Loop over all keys of a capture object
                 for (int obj2_items = t[i].size; obj2_items > 0; obj2_items--) {
-                    i++;
+                    if (++i >= r) {
+                        print_log(LOG_WARNING, __func__, "Unexpected end of JSON tokens");
+                        return -1;
+                    }
                     if (jsoneq(json, &t[i], "core:sample_start") == 0) {
-                        i++;
+                        if (++i >= r) {
+                            print_log(LOG_WARNING, __func__, "Unexpected end of JSON tokens");
+                            return -1;
+                        }
                         char *endptr = NULL;
                         uint32_t val   = strtoul(json + t[i].start, &endptr, 10);
                         // compare endptr to t[i].end
@@ -245,10 +272,16 @@ static int json_parse(sigmf_t *sigmf, char const *json)
                         printf("SigMF first_sample_start: %u\n", sigmf->first_sample_start);
                     }
                     else if (jsoneq(json, &t[i], "core:global_index") == 0) {
-                        i++; // skip value
+                        if (++i >= r) { // skip value
+                            print_log(LOG_WARNING, __func__, "Unexpected end of JSON tokens");
+                            return -1;
+                        }
                     }
                     else if (jsoneq(json, &t[i], "core:frequency") == 0) {
-                        i++;
+                        if (++i >= r) {
+                            print_log(LOG_WARNING, __func__, "Unexpected end of JSON tokens");
+                            return -1;
+                        }
                         char *endptr = NULL;
                         double val   = strtod(json + t[i].start, &endptr);
                         // compare endptr to t[i].end
@@ -256,10 +289,16 @@ static int json_parse(sigmf_t *sigmf, char const *json)
                         printf("SigMF first_frequency: %u\n", sigmf->first_frequency);
                     }
                     else if (jsoneq(json, &t[i], "core:datetime") == 0) {
-                        i++; // skip value
+                        if (++i >= r) { // skip value
+                            print_log(LOG_WARNING, __func__, "Unexpected end of JSON tokens");
+                            return -1;
+                        }
                     }
                     else if (jsoneq(json, &t[i], "core:header_bytes") == 0) {
-                        i++; // skip value
+                        if (++i >= r) { // skip value
+                            print_log(LOG_WARNING, __func__, "Unexpected end of JSON tokens");
+                            return -1;
+                        }
                     }
                     else {
                         print_logf(LOG_WARNING, __func__, "Unexpected key: %.*s", t[i].end - t[i].start, json + t[i].start);
@@ -284,7 +323,10 @@ static int json_parse(sigmf_t *sigmf, char const *json)
                 }
                 // Loop over all keys of a annotation object
                 for (int obj2_items = t[i].size; obj2_items > 0; obj2_items--) {
-                    i++;
+                    if (++i >= r) {
+                        print_log(LOG_WARNING, __func__, "Unexpected end of JSON tokens");
+                        return -1;
+                    }
                     // core:sample_start
                     // core:sample_count
                     // core:freq_lower_edge
@@ -293,7 +335,10 @@ static int json_parse(sigmf_t *sigmf, char const *json)
                     // core:generator
                     // core:comment
                     // core:uuid
-                    i++; // TODO: implement value reader...
+                    if (++i >= r) { // TODO: implement value reader...
+                        print_log(LOG_WARNING, __func__, "Unexpected end of JSON tokens");
+                        return -1;
+                    }
                 }
             }
         }
@@ -392,6 +437,9 @@ int sigmf_reader_open(sigmf_t *sigmf, char const *path)
             if (r != MTAR_ESUCCESS) {
                 print_logf(LOG_FATAL, "Input", "SigMF input file %s failed to read records (%s), aborting", path, mtar_strerror(r));
                 free(stream_name);
+                mtar_close(&sigmf->mtar);
+                sigmf->mtar.stream = NULL;
+                sigmf_free_items(sigmf);
                 return -1;
             }
             continue;
@@ -405,6 +453,9 @@ int sigmf_reader_open(sigmf_t *sigmf, char const *path)
             if (r != MTAR_ESUCCESS) {
                 print_logf(LOG_FATAL, "Input", "SigMF input file %s failed to read records (%s), aborting", path, mtar_strerror(r));
                 free(stream_name);
+                mtar_close(&sigmf->mtar);
+                sigmf->mtar.stream = NULL;
+                sigmf_free_items(sigmf);
                 return -1;
             }
             continue;
@@ -436,6 +487,9 @@ int sigmf_reader_open(sigmf_t *sigmf, char const *path)
                 if (!p) {
                     WARN_MALLOC("sigmf_reader_open()");
                     free(stream_name);
+                    mtar_close(&sigmf->mtar);
+                    sigmf->mtar.stream = NULL;
+                    sigmf_free_items(sigmf);
                     return -1;
                 }
                 mtar_read_data(&sigmf->mtar, p, h.size);
@@ -452,12 +506,18 @@ int sigmf_reader_open(sigmf_t *sigmf, char const *path)
         if (r != MTAR_ESUCCESS) {
             print_logf(LOG_FATAL, "Input", "SigMF input file %s failed to read records (%s), aborting", path, mtar_strerror(r));
             free(stream_name);
+            mtar_close(&sigmf->mtar);
+            sigmf->mtar.stream = NULL;
+            sigmf_free_items(sigmf);
             return -1;
         }
     }
 
     if (!stream_name) {
         print_logf(LOG_ERROR, "Input", "SigMF input file with no streams");
+        mtar_close(&sigmf->mtar);
+        sigmf->mtar.stream = NULL;
+        sigmf_free_items(sigmf);
         return -1;
     }
 
@@ -476,6 +536,9 @@ int sigmf_reader_open(sigmf_t *sigmf, char const *path)
     if (r != MTAR_ESUCCESS) {
         print_logf(LOG_ERROR, "Input", "SigMF input file with no stream data (%s)", mtar_strerror(r));
         free(stream_name);
+        mtar_close(&sigmf->mtar);
+        sigmf->mtar.stream = NULL;
+        sigmf_free_items(sigmf);
         return -1;
     }
     free(stream_name);
@@ -484,6 +547,9 @@ int sigmf_reader_open(sigmf_t *sigmf, char const *path)
     size_t sizeof_mtar_raw_header_t = 512; // sizeof(mtar_raw_header_t)
     int err = mtar_seek(&sigmf->mtar, sigmf->mtar.pos + sizeof_mtar_raw_header_t);
     if (err != MTAR_ESUCCESS) {
+        mtar_close(&sigmf->mtar);
+        sigmf->mtar.stream = NULL;
+        sigmf_free_items(sigmf);
         return err;
     }
 
@@ -517,12 +583,18 @@ int sigmf_writer_open(sigmf_t *sigmf, char const *path, int overwrite)
     int r = sigmf_write_meta(sigmf, &sigmf->mtar);
     if (r != MTAR_ESUCCESS) {
         print_log(LOG_CRITICAL, "Output", "SigMF output file failed to write meta data, aborting");
+        mtar_close(&sigmf->mtar);
+        sigmf->mtar.stream = NULL;
+        sigmf_free_items(sigmf);
         return r;
     }
 
     r = mtar_write_file_header(&sigmf->mtar, "foobar.sigmf-data", sigmf->data_len, sigmf->mtime);
     if (r != MTAR_ESUCCESS) {
         print_log(LOG_CRITICAL, "Output", "SigMF output file failed to write data header, aborting");
+        mtar_close(&sigmf->mtar);
+        sigmf->mtar.stream = NULL;
+        sigmf_free_items(sigmf);
         return r;
     }
     //mtar_write_data(&sigmf->mtar, data, size);
@@ -539,13 +611,18 @@ int sigmf_writer_open(sigmf_t *sigmf, char const *path, int overwrite)
 
 int sigmf_writer_close(sigmf_t *sigmf)
 {
+    if (!sigmf || !sigmf->mtar.stream) {
+        return 0;
+    }
     char const padding[512] = {0};
     long f_pos = ftell(sigmf->mtar.stream);
     if (f_pos < 0) {
         print_logf(LOG_CRITICAL, "Output", "SigMF output file failed to report size, aborting");
 
         // return mtar_close(&sigmf->mtar);
-        return fclose(sigmf->mtar.stream);
+        int ret = fclose(sigmf->mtar.stream);
+        sigmf->mtar.stream = NULL;
+        return ret;
     }
     long d_len = f_pos - sigmf->data_offset;
     /* Write padding if needed */
@@ -571,11 +648,16 @@ int sigmf_writer_close(sigmf_t *sigmf)
     }
 
     // return mtar_close(&sigmf->mtar);
-    return fclose(sigmf->mtar.stream);
+    int ret = fclose(sigmf->mtar.stream);
+    sigmf->mtar.stream = NULL;
+    return ret;
 }
 
 int sigmf_free_items(sigmf_t *sigmf)
 {
+    if (!sigmf) {
+        return 0;
+    }
     // TODO: check if base tar file is free
     //sigmf->mtar...
     free(sigmf->datatype);
