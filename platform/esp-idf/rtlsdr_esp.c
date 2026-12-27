@@ -90,6 +90,8 @@ static int driver_install(void)
         config.pull_ring_bytes = app->usb_ring_bytes;
     if (app->usb_task_priority)
         config.usb_task_priority = app->usb_task_priority;
+    if (app->usb_task_core)
+        config.usb_task_core_id = app->usb_task_core - 1;
     config.event_cb      = driver_event;
     config.delivery_mode = ESP_RTL_SDR_DELIVERY_READ;
 
@@ -100,6 +102,22 @@ static int driver_install(void)
         return -1;
     }
     return 0;
+}
+
+int rtl_433_esp_get_stats(rtl_433_esp_stats_t *out)
+{
+    esp_rtl_sdr_metrics_t m;
+    if (!driver || driver_broken || esp_rtl_sdr_get_metrics(driver, &m) != ESP_OK)
+        return 0;
+    *out = (rtl_433_esp_stats_t) {
+            .effective_sps = m.effective_sps,
+            .sample_rate   = m.sample_rate_sps,
+            .frequency     = m.frequency_hz,
+            .overruns      = m.overruns,
+            .ring_overruns = m.ring_overrun_bytes,
+            .bytes_total   = m.bytes_total,
+    };
+    return 1;
 }
 
 /* Devices */
@@ -280,6 +298,11 @@ int rtlsdr_set_offset_tuning(rtlsdr_dev_t *dev, int on)
 
 /* Stream */
 
+// Failed starts in a row back off (1 s, 2 s, 4 s ... 30 s): rtl_433 restarts the input about every 1.5 s,
+// and a dongle that keeps failing is not sent the whole init sequence each time. Kept over rtlsdr_open().
+static unsigned start_failures;
+static TickType_t start_not_before;
+
 static void check(char const *what, esp_err_t err)
 {
     if (err != ESP_OK)
@@ -309,16 +332,22 @@ static int stream_apply(settings_t const *have, settings_t const *want)
             err = esp_rtl_sdr_start_hz(driver, want->freq, want->rate);
         }
         if (err != ESP_OK) {
-            ESP_LOGE(TAG, "starting at %u Hz, %u S/s failed: %s",
-                    (unsigned)want->freq, (unsigned)want->rate, esp_rtl_sdr_err_to_name(err));
+            unsigned wait_s  = start_failures < 5 ? 1u << start_failures : 30;
+            start_not_before = xTaskGetTickCount() + pdMS_TO_TICKS(wait_s * 1000);
+            start_failures++;
+            ESP_LOGE(TAG, "starting at %u Hz, %u S/s failed: %s (attempt %u, next in %u s)",
+                    (unsigned)want->freq, (unsigned)want->rate, esp_rtl_sdr_err_to_name(err), start_failures, wait_s);
             return -1;
         }
+        start_failures = 0;
     }
     else if (have->freq != want->freq) {
         esp_err_t err = esp_rtl_sdr_set_center_freq(driver, want->freq);
-        if (err != ESP_OK && err != ESP_RTL_SDR_ERR_BAD_FREQ)
-            return -1; // still on the old frequency
-        check("frequency", err);
+        if (err != ESP_OK) {
+            // The driver is still on the old frequency, and sdr.c labels the blocks with the new one
+            ESP_LOGE(TAG, "tuning to %u Hz failed: %s", (unsigned)want->freq, esp_rtl_sdr_err_to_name(err));
+            return -1;
+        }
         retune = 1;
     }
 
@@ -353,6 +382,8 @@ int rtlsdr_reset_buffer(rtlsdr_dev_t *dev)
 int rtlsdr_read_async(rtlsdr_dev_t *dev, rtlsdr_read_async_cb_t cb, void *ctx, uint32_t buf_num, uint32_t buf_len)
 {
     (void)buf_num;
+    if (start_failures && (int32_t)(xTaskGetTickCount() - start_not_before) < 0)
+        return -1; // backing off, a later restart tries again
     uint8_t *buf = malloc(buf_len);
     if (!buf)
         return -1;

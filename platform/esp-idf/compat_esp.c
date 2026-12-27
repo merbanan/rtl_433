@@ -27,6 +27,7 @@
 #include <netinet/in.h>
 #include <netdb.h>
 
+#include "esp_mac.h"
 #include "esp_netif.h"
 #include "sdkconfig.h"
 
@@ -35,6 +36,22 @@ char const *gai_strerror(int ecode)
     static char buf[32];
     snprintf(buf, sizeof(buf), "getaddrinfo error %d", ecode);
     return buf;
+}
+
+// newlib has none, picolibc (the default from ESP-IDF 6) has one that wins over this weak one.
+// Does not normalize or complete @p tm, r_util.c only needs the result.
+__attribute__((weak)) time_t timegm(struct tm *tm)
+{
+    // days from 1970-01-01, see https://howardhinnant.github.io/date_algorithms.html#days_from_civil
+    int y = tm->tm_year + 1900;
+    int m = tm->tm_mon + 1;
+    y -= m <= 2;
+    int era      = (y >= 0 ? y : y - 399) / 400;
+    int yoe      = y - era * 400;
+    int doy      = (153 * (m > 2 ? m - 3 : m + 9) + 2) / 5 + tm->tm_mday - 1;
+    int doe      = yoe * 365 + yoe / 4 - yoe / 100 + doy;
+    int64_t days = (int64_t)era * 146097 + doe - 719468;
+    return (time_t)(days * 86400 + tm->tm_hour * 3600 + tm->tm_min * 60 + tm->tm_sec);
 }
 
 // rtl_433 sets up SIGINT/SIGTERM handlers; there are no signals here
@@ -64,9 +81,15 @@ int gethostname(char *name, size_t len)
         return -1;
     char const *hostname = NULL;
     esp_netif_t *netif   = esp_netif_get_default_netif();
-    if (!netif || esp_netif_get_hostname(netif, &hostname) != ESP_OK || !hostname)
-        hostname = "rtl_433";
-    snprintf(name, len, "%s", hostname);
+    if (netif && esp_netif_get_hostname(netif, &hostname) == ESP_OK && hostname
+            && strcmp(hostname, CONFIG_LWIP_LOCAL_HOSTNAME)) {
+        snprintf(name, len, "%s", hostname);
+        return 0;
+    }
+    // The default name is the same on every chip: two receivers would share an MQTT client id and topic
+    uint8_t mac[6] = {0};
+    esp_efuse_mac_get_default(mac);
+    snprintf(name, len, "rtl433-%02x%02x%02x", mac[3], mac[4], mac[5]);
     return 0;
 }
 

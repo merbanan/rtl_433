@@ -273,7 +273,7 @@ static THREAD_RETURN THREAD_CALL accept_thread(void *arg)
     for (;;) {
         // Accept actual connection from the client
         struct sockaddr_storage addr = {0};
-        unsigned addr_len = sizeof(addr);
+        socklen_t addr_len = sizeof(addr);
         int sock = accept(listen_sock, (struct sockaddr *)&addr, &addr_len);
 
         // TODO: ignore ECONNABORTED (Software caused connection abort)

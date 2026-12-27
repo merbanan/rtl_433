@@ -26,6 +26,7 @@ typedef struct rtl_433_esp_config {
     int priority;               ///< priority of both threads, default from the pthread config
     size_t usb_ring_bytes;      ///< sample buffer of the USB driver
     uint8_t usb_task_priority;  ///< priority of the USB driver's task
+    uint8_t usb_task_core;      ///< core of the USB driver's task plus 1, so 1 or 2
     void (*on_exit)(int code);  ///< called on the ending thread when rtl_433 ends, also with an error
 } rtl_433_esp_config_t;
 
@@ -36,6 +37,20 @@ int rtl_433_esp_start(int argc, char **argv, rtl_433_esp_config_t const *config)
 
 /// The config from the start, never NULL.
 rtl_433_esp_config_t const *rtl_433_esp_config(void);
+
+/// Counters of the USB stream.
+typedef struct rtl_433_esp_stats {
+    uint32_t effective_sps; ///< samples per second that were delivered
+    uint32_t sample_rate;   ///< sample rate that is set
+    uint32_t frequency;     ///< center frequency that is tuned
+    uint32_t overruns;      ///< USB transfers that could not be delivered
+    uint64_t ring_overruns; ///< bytes that were overwritten, because rtl_433 did not read them in time
+    uint64_t bytes_total;   ///< bytes received since the stream started
+} rtl_433_esp_stats_t;
+
+/// Read the counters, from any task. Only with the esp_rtl_sdr driver in the build.
+/// @return 1 with @p out filled, 0 if the USB driver is not started
+int rtl_433_esp_get_stats(rtl_433_esp_stats_t *out);
 
 #ifdef __cplusplus
 }

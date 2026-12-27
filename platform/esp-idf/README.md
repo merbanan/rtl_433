@@ -18,12 +18,18 @@ rtl_433_esp_start(5, argv, NULL);
 
 Start the network first if you use a network output. The options are the same as on the command line.
 An error that ends rtl_433 does not restart the chip, use `on_exit` in the config to get the exit code.
+rtl_433 also ends, with code 2, if the input does not start, for example with no dongle after 15 seconds.
+
+The hostname in the MQTT, syslog and InfluxDB outputs is the one of the default network interface.
+If that is still the ESP-IDF default, it is `rtl433-` and the last three bytes of the MAC address.
 
 ## Input
 
 With the [esp_rtl_sdr](https://github.com/hardcoreerik/esp-rtl-sdr) driver as `components/esp_rtl_sdr`, the RTL-SDR
 dongle on the USB host port of an ESP32-P4 is the default input. Select it with `-d 0` or `-d :<serial>` as usual, and use
 `-D restart` to go on after the dongle was unplugged. Without the driver use `-d rtl_tcp:host:port`.
+A stream that does not start is tried again after 1, 2, 4 and up to 30 seconds.
+`rtl_433_esp_get_stats()` reads the sample rate that is delivered and the overruns of the stream.
 
 esp_rtl_sdr is licensed AGPL-3.0-only. A firmware that links it is licensed AGPL-3.0 as a whole,
 rtl_433 itself stays GPL-2.0-or-later.
@@ -35,4 +41,10 @@ The sample buffers need about 6 MB of PSRAM and come from `malloc()`:
 ```
 CONFIG_SPIRAM=y
 CONFIG_SPIRAM_USE_MALLOC=y
+```
+
+The application is about 1.3 MB, more than the default partition has room for:
+
+```
+CONFIG_PARTITION_TABLE_SINGLE_APP_LARGE=y
 ```
