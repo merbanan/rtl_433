@@ -41,17 +41,15 @@ static int test_jsons_large_report(void)
         exit(1);
     }
     for (int i = 0; i < n; ++i) {
-        objs[i] = data_make(
-                "device",       "", DATA_INT,    i,
-                "name",         "", DATA_STRING, "Some Reasonably Long Decoder Name For A Protocol",
-                "events",       "", DATA_INT,    8256,
-                "abort_length", "", DATA_INT,    8256,
-                NULL);
+        objs[i] = NULL;
+        objs[i] = data_int(objs[i], "device",       "", NULL, i);
+        objs[i] = data_str(objs[i], "name",         "", NULL, "Some Reasonably Long Decoder Name For A Protocol");
+        objs[i] = data_int(objs[i], "events",       "", NULL, 8256);
+        objs[i] = data_int(objs[i], "abort_length", "", NULL, 8256);
     }
-    data_t *data = data_make(
-            "enabled", "", DATA_INT,   n,
-            "stats",   "", DATA_ARRAY, data_array(n, DATA_DATA, objs),
-            NULL);
+    data_t *data = NULL;
+    data = data_int(data, "enabled", "", NULL, n);
+    data = data_ary(data, "stats",   "", NULL, data_array(n, DATA_DATA, objs));
 
     // The grown buffer must hold the whole document: starts with '{', ends with
     // '}', and is far larger than the smallest fixed buffer we test below.
@@ -100,7 +98,7 @@ int main(void)
     data = data_ary(data, "array3",       "Array 3",      NULL, data_array(2, DATA_ARRAY, (data_array_t*[2]){
                                                             data_array(2, DATA_INT, (int[2]){4, 2}),
                                                             data_array(2, DATA_INT, (int[2]){5, 5}) }));
-    data = data_dat(data, "data",         "Data",        NULL, data_make("Hello", "hello", DATA_STRING, "world", NULL));
+    data = data_dat(data, "data",         "Data",        NULL, data_str(NULL, "Hello", "hello", NULL, "world"));
     /* clang-format on */
     const char *fields[] = { "label", "house_code", "temp", "array", "array2", "array3", "data", "house_code" };
 

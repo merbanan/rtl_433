@@ -78,15 +78,44 @@ typedef struct data {
     unsigned    retain; /**< incremented on data_retain, data_free only frees if this is zero */
 } data_t;
 
-/** Constructs a structured data object.
+/** Adds to a structured data object, by prepending data.
 
-    Example:
-    data_make(
-            "key",      "Pretty key",   DATA_INT, 42,
-            "others",   "More data",    DATA_DATA, data_make("foo", DATA_DOUBLE, 42.0, NULL),
-            "zoom",     NULL,           data_array(2, DATA_STRING, (char*[]){"hello", "World"}),
-            "double",   "Double",       DATA_DOUBLE, 10.0/3,
-            NULL);
+    @see data_make()
+*/
+R_API data_t *data_prepend(data_t *tail, data_t *head);
+
+/** Creates a new structured data object list by creating an empty head object.
+*/
+R_API data_t *data_new(void);
+
+/** Adds to a structured data object, by appending `int` data.
+
+    @param first An existing object to append to or NULL.
+    @param key Name of the first value to put in.
+    @param pretty_key Pretty name for the key. Use "" to omit pretty label for this field completely,
+                      or NULL if to use the key name for it.
+    @param format An optional format string or NULL.
+    @param val Integer value.
+
+    @return A constructed data_t* object or NULL if there was a memory allocation error.
+*/
+R_API data_t *data_int(data_t *first, char const *key, char const *pretty_key, char const *format, int val);
+
+/** Adds to a structured data object, by appending `double` data.
+
+    @param first An existing object to append to or NULL.
+    @param key Name of the first value to put in.
+    @param pretty_key Pretty name for the key. Use "" to omit pretty label for this field completely,
+                      or NULL if to use the key name for it.
+    @param format An optional format string or NULL.
+    @param val Double value.
+
+    @return A constructed data_t* object or NULL if there was a memory allocation error.
+
+*/
+R_API data_t *data_dbl(data_t *first, char const *key, char const *pretty_key, char const *format, double val);
+
+/** Adds to a structured data object, by appending string data.
 
     Most of the time the function copies perhaps what you expect it to. Things
     it copies:
@@ -101,61 +130,70 @@ typedef struct data {
     and it has a array_elementwise_import in the same structure, then it is
     copied deeply. Otherwise, it is copied shallowly.
 
+    @param first An existing object to append to or NULL.
     @param key Name of the first value to put in.
-    @param pretty_key Pretty name for the key. Use "" if to omit pretty label for this field completely,
-                      or NULL if to use key name for it.
-    @param ... Type and then value of the item to put in, followed by the rest of the
-               key-type-values. The list is terminated with a NULL.
+    @param pretty_key Pretty name for the key. Use "" to omit pretty label for this field completely,
+                      or NULL if to use the key name for it.
+    @param format An optional format string or NULL.
+    @param val String value, will be copied.
 
     @return A constructed data_t* object or NULL if there was a memory allocation error.
-*/
-R_API data_t *data_make(const char *key, const char *pretty_key, ...);
-
-/** Adds to a structured data object, by prepending data.
-
-    @see data_make()
-*/
-R_API data_t *data_prepend(data_t *tail, data_t *head);
-
-/** Creates a new structured data object list by creating an empty head object.
-
-    Type-safe alternative to `data_make()` and `data_append()`.
-*/
-R_API data_t *data_new(void);
-
-/** Adds to a structured data object, by appending `int` data.
-
-    Type-safe alternative to `data_make()` and `data_append()`.
-*/
-R_API data_t *data_int(data_t *first, char const *key, char const *pretty_key, char const *format, int val);
-
-/** Adds to a structured data object, by appending `double` data.
-
-    Type-safe alternative to `data_make()` and `data_append()`.
-*/
-R_API data_t *data_dbl(data_t *first, char const *key, char const *pretty_key, char const *format, double val);
-
-/** Adds to a structured data object, by appending string data.
-
-    Type-safe alternative to `data_make()` and `data_append()`.
 */
 R_API data_t *data_str(data_t *first, char const *key, char const *pretty_key, char const *format, char const *val);
 
 /** Adds to a structured data object, by appending `data_array_t` data.
 
-    Type-safe alternative to `data_make()` and `data_append()`.
+    Most of the time the function copies perhaps what you expect it to. Things
+    it copies:
+    - string contents for keys and values
+    - numerical arrays
+    - string arrays (copied deeply)
+
+    Things it moves:
+    - recursive data_t* and data_array_t* values
+
+    The rule is: if an object is boxed (look at the dmt structure in the data.c)
+    and it has a array_elementwise_import in the same structure, then it is
+    copied deeply. Otherwise, it is copied shallowly.
+
+    @param first An existing object to append to or NULL.
+    @param key Name of the first value to put in.
+    @param pretty_key Pretty name for the key. Use "" to omit pretty label for this field completely,
+                      or NULL if to use the key name for it.
+    @param format An optional format string or NULL.
+    @param val Data Array value, will be moved.
+
+    @return A constructed data_t* object or NULL if there was a memory allocation error.
 */
 R_API data_t *data_ary(data_t *first, char const *key, char const *pretty_key, char const *format, data_array_t *val);
 
 /** Adds to a structured data object, by appending `data_t` data.
 
-    Type-safe alternative to `data_make()` and `data_append()`.
+    Most of the time the function copies perhaps what you expect it to. Things
+    it copies:
+    - string contents for keys and values
+    - numerical arrays
+    - string arrays (copied deeply)
+
+    Things it moves:
+    - recursive data_t* and data_array_t* values
+
+    The rule is: if an object is boxed (look at the dmt structure in the data.c)
+    and it has a array_elementwise_import in the same structure, then it is
+    copied deeply. Otherwise, it is copied shallowly.
+
+    @param first An existing object to append to or NULL.
+    @param key Name of the first value to put in.
+    @param pretty_key Pretty name for the key. Use "" to omit pretty label for this field completely,
+                      or NULL if to use the key name for it.
+    @param format An optional format string or NULL.
+    @param val Data Object value, will be moved.
+
+    @return A constructed data_t* object or NULL if there was a memory allocation error.
 */
 R_API data_t *data_dat(data_t *first, char const *key, char const *pretty_key, char const *format, data_t *val);
 
 /** Adds to a structured data object, by appending hex string data.
-
-    Type-safe alternative to `data_make()` and `data_append()`.
 
     If `format` is NULL or empty then a default of "%02x" is used.
 
