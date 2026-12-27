@@ -554,51 +554,49 @@ static void gray_code_symbols(uint16_t const *symbols, unsigned count,
     }
 }
 
-static int header_checksum_valid(uint8_t const nibbles[5])
-{
-    static uint8_t const matrix[5][12] = {
-            {1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0},
-            {1, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 1},
-            {0, 1, 0, 0, 1, 0, 0, 1, 1, 0, 1, 0},
-            {0, 0, 1, 0, 0, 1, 0, 1, 0, 1, 1, 1},
-            {0, 0, 0, 1, 0, 0, 1, 0, 1, 1, 1, 1},
-    };
-    uint8_t bits[12];
-    for (unsigned nibble = 0; nibble < 3; ++nibble) {
-        for (unsigned bit = 0; bit < 4; ++bit) {
-            bits[nibble * 4 + bit] = nibbles[nibble] >> (3 - bit) & 1;
-        }
-    }
+/// The PHY header at the start of a frame.
+typedef struct {
+    uint8_t payload_len;
+    uint8_t coding_rate;
+    unsigned symbol_count; ///< of the frame, header included
+} lora_header_t;
 
-    uint8_t provided[5] = {
-            nibbles[3] & 1,
-            nibbles[4] >> 3 & 1,
-            nibbles[4] >> 2 & 1,
-            nibbles[4] >> 1 & 1,
-            nibbles[4] & 1,
-    };
-    for (unsigned row = 0; row < 5; ++row) {
-        unsigned parity = 0;
-        for (unsigned bit = 0; bit < 12; ++bit) {
-            parity ^= matrix[row][bit] & bits[bit];
-        }
-        if (parity != provided[row]) {
+/** Decode the header from the first eight Gray coded symbols.
+
+    Returns 0 if the checksum is bad or if there is no payload or no payload
+    CRC. The codewords after the header belong to the payload.
+*/
+static int decode_header(uint16_t const *gray, unsigned spreading_factor,
+        unsigned low_data_rate, uint8_t *codewords, lora_header_t *header)
+{
+    /* The bits of the length, coding rate, and CRC flag in each checksum bit. */
+    static uint16_t const masks[5] = {0xf00, 0x8e1, 0x49a, 0x257, 0x12f};
+
+    deinterleave(gray, 8, spreading_factor - 2, codewords);
+    unsigned value = 0;
+    for (unsigned i = 0; i < 5; ++i) {
+        value = value << 4 | hamming_decode(codewords[i], 8);
+    }
+    unsigned const fields = value >> 8;
+    for (unsigned i = 0; i < 5; ++i) {
+        unsigned const bits = fields & masks[i];
+        if ((unsigned)parity8((uint8_t)(bits >> 8 ^ bits)) != (value >> (4 - i) & 1)) {
             return 0;
         }
     }
-    return 1;
-}
+    header->payload_len = (uint8_t)(fields >> 4);
+    header->coding_rate = fields >> 1 & 7;
+    if (!header->payload_len || !(fields & 1)
+            || header->coding_rate < 1 || header->coding_rate > 4) {
+        return 0;
+    }
 
-static unsigned payload_symbol_count(unsigned payload_len,
-        unsigned spreading_factor, unsigned coding_rate, unsigned has_crc,
-        unsigned low_data_rate)
-{
-    int const numerator = 2 * (int)payload_len - (int)spreading_factor
-            + 7 + 4 * (int)has_crc;
+    int const numerator = 2 * (int)header->payload_len - (int)spreading_factor + 11;
     unsigned const denominator = spreading_factor - 2 * low_data_rate;
     unsigned const blocks = numerator > 0
             ? ((unsigned)numerator + denominator - 1) / denominator : 0;
-    return 8 + (4 + coding_rate) * blocks;
+    header->symbol_count = 8 + (4 + header->coding_rate) * blocks;
+    return 1;
 }
 
 static lora_symbols_result_t lora_decode_symbols_mode(uint16_t const *symbols,
@@ -621,25 +619,13 @@ static lora_symbols_result_t lora_decode_symbols_mode(uint16_t const *symbols,
     gray_code_symbols(symbols, symbol_count, spreading_factor, low_data_rate, gray);
 
     uint8_t codewords[LORA_MAX_SF];
-    uint8_t header[5];
-    deinterleave(gray, 8, spreading_factor - 2, codewords);
-    for (unsigned i = 0; i < 5; ++i) {
-        header[i] = hamming_decode(codewords[i], 8);
-    }
-    if (!header_checksum_valid(header)) {
+    lora_header_t header;
+    if (!decode_header(gray, spreading_factor, low_data_rate, codewords, &header)) {
         return LORA_SYMBOLS_INVALID;
     }
-
-    unsigned const payload_len = header[0] * 16U + header[1];
-    unsigned const has_crc = header[2] & 1;
-    unsigned const coding_rate = header[2] >> 1;
-    if (!payload_len || payload_len > LORA_MAX_PAYLOAD_LEN
-            || coding_rate < 1 || coding_rate > 4 || !has_crc) {
-        return LORA_SYMBOLS_INVALID;
-    }
-
-    unsigned const expected_symbols = payload_symbol_count(payload_len,
-            spreading_factor, coding_rate, has_crc, low_data_rate);
+    unsigned const payload_len = header.payload_len;
+    unsigned const coding_rate = header.coding_rate;
+    unsigned const expected_symbols = header.symbol_count;
     if (expected_symbol_count) {
         *expected_symbol_count = expected_symbols;
     }
@@ -762,28 +748,15 @@ static unsigned payload_fec_errors(uint16_t const *symbols,
 {
     uint16_t gray[LORA_MAX_SYMBOLS];
     uint8_t codewords[LORA_MAX_SF];
-    uint8_t header[5];
+    lora_header_t header;
     gray_code_symbols(symbols, symbol_count, spreading_factor,
             low_data_rate, gray);
-    deinterleave(gray, 8, spreading_factor - 2, codewords);
-    for (unsigned i = 0; i < 5; ++i) {
-        header[i] = hamming_decode(codewords[i], 8);
-    }
-    if (!header_checksum_valid(header)) {
+    if (!decode_header(gray, spreading_factor, low_data_rate, codewords, &header)
+            || header.coding_rate > 2 || symbol_count < header.symbol_count) {
         return UINT_MAX;
     }
-    unsigned const payload_len = header[0] * 16U + header[1];
-    unsigned const has_crc = header[2] & 1;
-    unsigned const coding_rate = header[2] >> 1;
-    if (!payload_len || payload_len > LORA_MAX_PAYLOAD_LEN || !has_crc
-            || coding_rate < 1 || coding_rate > 2) {
-        return UINT_MAX;
-    }
-    unsigned const expected_symbols = payload_symbol_count(payload_len,
-            spreading_factor, coding_rate, has_crc, low_data_rate);
-    if (symbol_count < expected_symbols) {
-        return UINT_MAX;
-    }
+    unsigned const coding_rate = header.coding_rate;
+    unsigned const expected_symbols = header.symbol_count;
 
     unsigned errors = 0;
     unsigned const redundancy = coding_rate + 4;
@@ -1211,24 +1184,12 @@ static enum candidate_result decode_data_at(lora_fft_demod_t *demod,
 
             uint16_t gray[8];
             uint8_t codewords[LORA_MAX_SF];
-            uint8_t header[5];
+            lora_header_t header;
             gray_code_symbols(symbols, 8, spreading_factor, low_data_rate, gray);
-            deinterleave(gray, 8, spreading_factor - 2, codewords);
-            for (unsigned i = 0; i < 5; ++i) {
-                header[i] = hamming_decode(codewords[i], 8);
-            }
-            if (!header_checksum_valid(header)) {
+            if (!decode_header(gray, spreading_factor, low_data_rate, codewords, &header)) {
                 continue;
             }
-            unsigned const payload_len = header[0] * 16U + header[1];
-            unsigned const has_crc = header[2] & 1;
-            unsigned const coding_rate = header[2] >> 1;
-            if (!payload_len || payload_len > LORA_MAX_PAYLOAD_LEN || !has_crc
-                    || coding_rate < 1 || coding_rate > 4) {
-                continue;
-            }
-            unsigned const symbol_count = payload_symbol_count(payload_len,
-                    spreading_factor, coding_rate, has_crc, low_data_rate);
+            unsigned const symbol_count = header.symbol_count;
             if (symbol_count > LORA_MAX_SYMBOLS) {
                 continue;
             }
