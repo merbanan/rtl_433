@@ -54,7 +54,8 @@ static int ert_scm_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     uint32_t consumption_data, ert_id;
     data_t *data;
 
-    if (bitbuffer->bits_per_row[0] != 96)
+    // A message ending in a 0 bit can have a long last pulse, which is sliced as an extra 97th bit
+    if (bitbuffer->bits_per_row[0] < 96 || bitbuffer->bits_per_row[0] > 97)
         return DECODE_ABORT_LENGTH;
 
     b = bitbuffer->bb[0];
