@@ -48,11 +48,14 @@ The payload data of extended packets is 10 bytes:
 - Serial 3
 - Command 1
 - Command 2
-- W6, W7, W8: unknown
+- W6: setpoint in whole degrees
+- W7: room temperature in 1/10 degrees, low byte
+- W8: room temperature in 1/10 degrees, high byte
 - W9: digest over bytes 1, 3, 5, 7
 - W10: digest over bytes 2, 4, 6, 8
 
 The pilot bit is 0 for IPI (intermittent) and 1 for CPI (continuous pilot ignition).
+Bit 2 of command 1 selects the unit of both temperatures: 0 for Celsius, 1 for Fahrenheit.
 
 */
 #include "decoder.h"
@@ -150,6 +153,11 @@ static int proflame2_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     int aux        = (b[4] & 0x08) >> 3;
     int flame      = (b[4] & 0x07);
 
+    // Only in extended packets
+    int fahrenheit    = (b[3] & 0x04) >> 2;
+    float setpoint    = b[5];
+    float temperature = ((b[7] << 8) | b[6]) * 0.1f;
+
     /* clang-format off */
     data_t *data = data_new();
     data_str(data, "model",        "",             NULL,         "Proflame2-Remote");
@@ -162,14 +170,17 @@ static int proflame2_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     if (!extended) {
         data_int(data, "err2",         "Err2",         "%02x",       err2); // add chk then remove this
     }
-    if (extended) {
-        data_int(data, "w6",           "W6",           "%02x",       b[5]);
+    if (extended && !fahrenheit) {
+        data_dbl(data, "setpoint_C",    "Setpoint",     "%.0f C",     setpoint);
     }
-    if (extended) {
-        data_int(data, "w7",           "W7",           "%02x",       b[6]);
+    if (extended && !fahrenheit) {
+        data_dbl(data, "temperature_C", "Temperature",  "%.1f C",     temperature);
     }
-    if (extended) {
-        data_int(data, "w8",           "W8",           "%02x",       b[7]);
+    if (extended && fahrenheit) {
+        data_dbl(data, "setpoint_F",    "Setpoint",     "%.0f F",     setpoint);
+    }
+    if (extended && fahrenheit) {
+        data_dbl(data, "temperature_F", "Temperature",  "%.1f F",     temperature);
     }
     data_int(data, "pilot",        "Pilot",        NULL,         pilot);
     data_int(data, "light",        "Light",        NULL,         light);
@@ -193,9 +204,10 @@ static char const *const output_fields[] = {
         "cmd2",
         "err1",
         "err2",
-        "w6",
-        "w7",
-        "w8",
+        "setpoint_C",
+        "temperature_C",
+        "setpoint_F",
+        "temperature_F",
         "pilot",
         "light",
         "thermostat",
