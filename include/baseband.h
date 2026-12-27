@@ -95,8 +95,7 @@ typedef struct filter_state {
 
 /// FM_Demod state buffer.
 typedef struct demodfm_state {
-    int32_t xr;        ///< Last I/Q sample, real part
-    int32_t xi;        ///< Last I/Q sample, imag part
+    int32_t xp;        ///< Last I/Q sample, phase
     int32_t xf;        ///< Last Instantaneous frequency
     int32_t yf;        ///< Last Instantaneous frequency, low pass filtered
     uint32_t rate;     ///< Current sample rate

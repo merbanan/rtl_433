@@ -31,6 +31,26 @@ static void calc_squares(void)
         scaled_squares[i] = (127 - i) * (127 - i);
 }
 
+/// Phase of each CU8 sample, the index is the I and the Q byte. A full turn is 65536.
+static int16_t phase_cu8[256 * 256];
+
+/// Phase of a CS16 sample in the first quadrant, the index is the ratio (|I| - |Q|) / (|I| + |Q|).
+static int16_t phase_ratio[2 * 1024 + 1];
+
+/// precalculate the phase tables for FM demodulation.
+static void calc_phases(void)
+{
+    if (phase_cu8[0]) {
+        return; // already initialized
+    }
+    for (int i = 0; i < 256 * 256; i++) {
+        phase_cu8[i] = (int16_t)lrint(atan2((i & 0xff) - 128, (i >> 8) - 128) * (32768 / M_PI));
+    }
+    for (int i = 0; i <= 2 * 1024; i++) {
+        phase_ratio[i] = (int16_t)lrint(atan2(2 * 1024 - i, i) * (32768 / M_PI));
+    }
+}
+
 // This will give a noisy envelope of OOK/ASK signals.
 // Subtract the bias (-128) and get an envelope estimation.
 float envelope_detect(uint8_t const *iq_buf, uint16_t *y_buf, uint32_t len)
@@ -163,38 +183,6 @@ void baseband_low_pass_filter(filter_state_t *state, uint16_t const *x_buf, int1
 }
 
 
-/** Integer implementation of atan2() with int16_t normalized output.
-
-    Returns arc tangent of y/x across all quadrants in radians.
-    Error max 0.07 radians.
-    Reference: http://dspguru.com/dsp/tricks/fixed-point-atan2-with-self-normalization
-    @param y Numerator (imaginary value of complex vector)
-    @param x Denominator (real value of complex vector)
-    @return angle in radians (Pi equals INT16_MAX)
-*/
-static int16_t atan2_int16(int32_t y, int32_t x)
-{
-    static int32_t const I_PI_4 = INT16_MAX/4;      // M_PI/4
-    static int32_t const I_3_PI_4 = 3*INT16_MAX/4;  // 3*M_PI/4
-
-    int32_t const abs_y = abs(y);
-    int32_t angle;
-
-    if (!x && !y) return 0; // We would get 8191 with the code below
-
-    if (x >= 0) {    // Quadrant I and IV
-        int32_t denom = (abs_y + x);
-        if (denom == 0) denom = 1;  // Prevent divide by zero
-        angle = I_PI_4 - I_PI_4 * (x - abs_y) / denom;
-    } else {        // Quadrant II and III
-        int32_t denom = (abs_y - x);
-        if (denom == 0) denom = 1;  // Prevent divide by zero
-        angle = I_3_PI_4 - I_PI_4 * (x + abs_y) / denom;
-    }
-    if (y < 0) angle = -angle;    // Negate if in III or IV
-    return angle;
-}
-
 void baseband_demod_FM_reset(demodfm_state_t *demod_fm)
 {
     *demod_fm = (demodfm_state_t){0};
@@ -223,35 +211,25 @@ void baseband_demod_FM(demodfm_state_t *state, uint8_t const *x_buf, int16_t *y_
         state->blp_16[0] = FIX(gain);
         state->blp_16[1] = FIX(gain);
         state->rate      = samp_rate;
+        calc_phases();
     }
     int32_t const *alp = state->alp_16;
     int32_t const *blp = state->blp_16;
 
     // Pre-feed old sample
-    int16_t x0r = state->xr; // IQ sample: x[n], real
-    int16_t x0i = state->xi; // IQ sample: x[n], imag
+    int16_t x0p = state->xp; // Phase
     int16_t x0f = state->xf; // Instantaneous frequency
     int16_t y0f = state->yf; // Instantaneous frequency, low pass filtered
 
     for (unsigned n = 0; n < num_samples; n++) {
-        int16_t x1r, x1i; // Old IQ sample: x[n-1]
-        int16_t x1f, y1f; // Instantaneous frequency, old sample
-        int32_t pr, pi;   // Phase difference vector
-
         // delay old sample
-        x1r = x0r;
-        x1i = x0i;
-        y1f = y0f;
-        x1f = x0f;
-        // get new sample
-        x0r = *x_buf++ - 128;
-        x0i = *x_buf++ - 128;
-        // Calculate phase difference vector: x[n] * conj(x[n-1])
-        pr = x0r * x1r + x0i * x1i; // May exactly overflow an int16_t (-128*-128 + -128*-128)
-        pi = x0i * x1r - x0r * x1i;
-        // xlp = (int16_t)((atan2f(pi, pr) / M_PI) * INT16_MAX); // Floating point implementation
-        x0f = atan2_int16(pi, pr); // Integer implementation
-        // xlp = pi; // Cheat and use only imaginary part (works OK, but is amplitude sensitive)
+        int16_t const x1p = x0p;
+        int16_t const x1f = x0f;
+        int16_t const y1f = y0f;
+        // the frequency is the phase difference, the subtraction wraps to -half..half turn
+        x0p = phase_cu8[x_buf[0] << 8 | x_buf[1]];
+        x0f = (int16_t)(x0p - x1p);
+        x_buf += 2;
         // Low pass filter
         // y0f      = ((alp[1] * y1f >> 1) + (blp[0] * x0f >> 1) + (blp[1] * x1f >> 1)) >> (F_SCALE - 1);
         y0f      = (alp[1] * y1f + blp[0] * (x0f + x1f)) >> (F_SCALE - 1); // note: prescaled, blp[0]==blp[1]
@@ -259,8 +237,7 @@ void baseband_demod_FM(demodfm_state_t *state, uint8_t const *x_buf, int16_t *y_
     }
 
     // Store newest sample for next run
-    state->xr = x0r;
-    state->xi = x0i;
+    state->xp = x0p;
     state->xf = x0f;
     state->yf = y0f;
 }
@@ -271,26 +248,17 @@ void baseband_demod_FM(demodfm_state_t *state, uint8_t const *x_buf, int16_t *y_
 #define S_CONST32 (1 << F_SCALE32)
 #define FIX32(x) ((int)(x * S_CONST32))
 
-/// for evaluation.
-static int32_t atan2_int32(int32_t y, int32_t x)
+/// Phase of a CS16 sample, a full turn is 65536. Without branches, the signs of noise can't be predicted.
+static int phase_cs16(int x, int y)
 {
-    static int64_t const I_PI_4 = INT32_MAX / 4;          // M_PI/4
-    static int64_t const I_3_PI_4 = 3ll * INT32_MAX / 4;  // 3*M_PI/4
-
-    int64_t const abs_y = abs(y);
-    int64_t angle;
-
-    if (x >= 0) { // Quadrant I and IV
-        int64_t denom = (abs_y + x);
-        if (denom == 0) denom = 1; // Prevent divide by zero
-        angle = I_PI_4 - I_PI_4 * (x - abs_y) / denom;
-    } else { // Quadrant II and III
-        int64_t denom = (abs_y - x);
-        if (denom == 0) denom = 1; // Prevent divide by zero
-        angle = I_3_PI_4 - I_PI_4 * (x + abs_y) / denom;
-    }
-    if (y < 0) angle = -angle; // Negate if in III or IV
-    return angle;
+    int const sign_x = -(x < 0);
+    int const sign_y = -(y < 0);
+    int const abs_x  = (x ^ sign_x) - sign_x;
+    int const abs_y  = (y ^ sign_y) - sign_y;
+    int const sum    = abs_x + abs_y;
+    int phase = phase_ratio[1024 + (abs_x - abs_y) * 1024 / (sum + !sum)];
+    phase = (phase ^ sign_x) - sign_x + (sign_x & 32768); // half a turn minus the phase if x is negative
+    return (phase ^ sign_y) - sign_y;
 }
 
 /// Fast Instantaneous frequency and Low Pass filter, CS16 samples.
@@ -316,36 +284,25 @@ void baseband_demod_FM_cs16(demodfm_state_t *state, int16_t const *x_buf, int16_
         state->blp_32[0] = FIX32(gain);
         state->blp_32[1] = FIX32(gain);
         state->rate      = samp_rate;
+        calc_phases();
     }
     int64_t const *alp = state->alp_32;
     int64_t const *blp = state->blp_32;
 
     // Pre-feed old sample
-    int32_t x0r = state->xr; // IQ sample: x[n], real
-    int32_t x0i = state->xi; // IQ sample: x[n], imag
+    int16_t x0p = state->xp; // Phase
     int32_t x0f = state->xf; // Instantaneous frequency
     int32_t y0f = state->yf; // Instantaneous frequency, low pass filtered
 
     for (unsigned n = 0; n < num_samples; n++) {
-        int32_t x1r, x1i; // Old IQ sample: x[n-1]
-        int32_t x1f, y1f; // Instantaneous frequency, old sample
-        int64_t pr, pi;   // Phase difference vector
-
         // delay old sample
-        x1r = x0r;
-        x1i = x0i;
-        y1f = y0f;
-        x1f = x0f;
-        // get new sample
-        x0r = *x_buf++;
-        x0i = *x_buf++;
-        // Calculate phase difference vector: x[n] * conj(x[n-1])
-        pr = (int64_t)x0r * x1r + (int64_t)x0i * x1i; // May exactly overflow an int32_t (-32768*-32768 + -32768*-32768)
-        pi = (int64_t)x0i * x1r - (int64_t)x0r * x1i;
-        // xlp = (int32_t)((atan2f(pi, pr) / M_PI) * INT32_MAX); // Floating point implementation
-        x0f = atan2_int32(pi, pr); // Integer implementation
-        // xlp = atan2_int16(pi >> 16, pr >> 16) << 16; // Integer implementation, truncated
-        // xlp = pi; // Cheat and use only imaginary part (works OK, but is amplitude sensitive)
+        int16_t const x1p = x0p;
+        int32_t const x1f = x0f;
+        int32_t const y1f = y0f;
+        // the frequency is the phase difference, the subtraction wraps to -half..half turn
+        x0p = (int16_t)phase_cs16(x_buf[0], x_buf[1]);
+        x0f = (int16_t)(x0p - x1p) * 65536;
+        x_buf += 2;
         // Low pass filter
         // y0f      = (alp[1] * y1f + blp[0] * x0f + blp[1] * x1f) >> F_SCALE32;
         y0f      = (alp[1] * y1f + blp[0] * ((int64_t)x0f + x1f)) >> F_SCALE32; // note: blp[0]==blp[1]
@@ -353,8 +310,7 @@ void baseband_demod_FM_cs16(demodfm_state_t *state, int16_t const *x_buf, int16_
     }
 
     // Store newest sample for next run
-    state->xr = x0r;
-    state->xi = x0i;
+    state->xp = x0p;
     state->xf = x0f;
     state->yf = y0f;
 }
@@ -362,4 +318,5 @@ void baseband_demod_FM_cs16(demodfm_state_t *state, int16_t const *x_buf, int16_
 void baseband_init(void)
 {
     calc_squares();
+    calc_phases();
 }

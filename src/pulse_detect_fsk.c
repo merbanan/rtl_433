@@ -20,10 +20,10 @@
 #include <string.h>
 
 // FSK adaptive frequency estimator constants
-#define FSK_DEFAULT_FM_DELTA 6000       // Default estimate for frequency delta
+#define FSK_DEFAULT_FM_DELTA 3800       // Default estimate for frequency delta
 #define FSK_EST_SLOW        64          // Constant for slowness of FSK estimators
 #define FSK_EST_FAST        16          // Constant for slowness of FSK estimators
-#define FSK_MINMAX_DECAY    10          // Min/max tracker decay per sample
+#define FSK_MINMAX_DECAY    6           // Min/max tracker decay per sample
 #define FSK_MINMAX_HYSTERESIS_DIVISOR 3 // Hysteresis band as a fraction of the min/max span
 
 // Limits for an FSK burst on a later pulse of the envelope package, e.g. after a
