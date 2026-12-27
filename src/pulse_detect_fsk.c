@@ -25,6 +25,8 @@
 #define FSK_EST_FAST        16          // Constant for slowness of FSK estimators
 #define FSK_MINMAX_DECAY    6           // Min/max tracker decay per sample
 #define FSK_MINMAX_HYSTERESIS_DIVISOR 3 // Hysteresis band as a fraction of the min/max span
+#define FSK_MINMAX_STEP_DIVISOR 32      // Largest step of a settled tracker as a fraction of the min/max span
+#define FSK_MINMAX_SETTLED_SAMPLES 24   // Run length that shows the real level, short runs end in the filter slope
 
 // Limits for an FSK burst on a later pulse of the envelope package, e.g. after a
 // key-up transient or an interferer. Not used for a retry.
@@ -279,6 +281,18 @@ static int16_t median3(pulse_detect_fsk_t *s, int16_t sample)
     return a + b + c - MIN(a, MIN(b, c)) - MAX(a, MAX(b, c));
 }
 
+/// Step of a min/max tracker to a sample that is outside of the span by `over`.
+///
+/// An FM click is a short peak far outside of both levels. A tracker that follows it moves
+/// the midpoint beyond both levels, then there are no more edges and it never decays.
+static int minmax_tracker_step(int over, int span, int settled)
+{
+    if (!settled) {
+        return over;
+    }
+    return MIN(over, MAX(span / FSK_MINMAX_STEP_DIVISOR, 2 * FSK_MINMAX_DECAY));
+}
+
 static void pulse_detect_fsk_minmax_impl(pulse_detect_fsk_t *s, int16_t const *fm_data, unsigned len,
         pulse_data_t *fsk_pulses, int use_hysteresis, int decay, int use_median)
 {
@@ -294,8 +308,13 @@ static void pulse_detect_fsk_minmax_impl(pulse_detect_fsk_t *s, int16_t const *f
          * otherwise the min/max trackers won't converge properly
          */
         if (!s->skip_samples) {
-            s->var_test_max = MAX(fm_n, s->var_test_max);
-            s->var_test_min = MIN(fm_n, s->var_test_min);
+            int const last_span = s->var_test_max - s->var_test_min;
+            if (fm_n > s->var_test_max) {
+                s->var_test_max += minmax_tracker_step(fm_n - s->var_test_max, last_span, s->max_settled);
+            }
+            if (fm_n < s->var_test_min) {
+                s->var_test_min -= minmax_tracker_step(s->var_test_min - fm_n, last_span, s->min_settled);
+            }
             mid = (s->var_test_max + s->var_test_min) / 2;
             if (fm_n > mid) {
                 s->var_test_max -= decay;
@@ -319,6 +338,10 @@ static void pulse_detect_fsk_minmax_impl(pulse_detect_fsk_t *s, int16_t const *f
                 case PD_FSK_STATE_FH:
                     if (fm_n < mid - hyst) {
                         s->fsk_state = PD_FSK_STATE_FL;
+                        // The first pulse and gap can be an unmodulated carrier.
+                        if (fsk_pulses->num_pulses > 0 && s->fsk_pulse_length >= FSK_MINMAX_SETTLED_SAMPLES) {
+                            s->max_settled = 1;
+                        }
                         fsk_pulses->pulse[fsk_pulses->num_pulses] = s->fsk_pulse_length;
                         s->fsk_pulse_length = 0;
                     }
@@ -327,6 +350,9 @@ static void pulse_detect_fsk_minmax_impl(pulse_detect_fsk_t *s, int16_t const *f
                 case PD_FSK_STATE_FL:
                     if (fm_n > mid + hyst) {
                         s->fsk_state = PD_FSK_STATE_FH;
+                        if (fsk_pulses->num_pulses > 0 && s->fsk_pulse_length >= FSK_MINMAX_SETTLED_SAMPLES) {
+                            s->min_settled = 1;
+                        }
                         fsk_pulses->gap[fsk_pulses->num_pulses] = s->fsk_pulse_length;
                         fsk_pulses->num_pulses += 1;
                         s->fsk_pulse_length = 0;

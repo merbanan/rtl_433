@@ -52,9 +52,8 @@ typedef struct {
 
     int16_t var_test_max;
     int16_t var_test_min;
-    int16_t maxx;
-    int16_t minn;
-    int16_t midd;
+    int max_settled; ///< The max tracker has seen a long pulse, its step is limited
+    int min_settled; ///< The min tracker has seen a long gap, its step is limited
     int skip_samples;
     int restarted;        ///< Detection restarted on a later envelope pulse, not as a retry
     unsigned first_pulse; ///< Index of the envelope pulse detection started on

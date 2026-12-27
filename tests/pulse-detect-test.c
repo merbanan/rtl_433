@@ -254,6 +254,21 @@ int main(void)
             check_last_pulse(&d, "FSK trailing short run", 33, 6, 0);
         else
             check_last_pulse(&d, "FSK trailing short run", 32, 64, 68);
+        // A click in the FM samples is a pulse, the FSK pulses after it are still found.
+        for (int sign = -1; sign <= 1; sign += 2) {
+            static result_t result;
+            carrier(2048, 4096, 1);
+            fsk_tail(6144, 10, 0);
+            // Middle of a run at the opposite level
+            unsigned const click = 2048 + (sign > 0 ? 9 : 10) * 64 + 30;
+            for (unsigned i = 0; i < 5; ++i) {
+                fm[click + i] = sign * 30000;
+            }
+            check_chunks(&d, "FSK click", SAMPLES, 1, PULSE_DATA_FSK);
+            run(&d, SAMPLES, SAMPLES, &result);
+            CHECK(result.data[0].num_pulses >= 32);
+            CHECK(result.data[0].pulse[result.data[0].num_pulses - 1] == 64);
+        }
         for (unsigned gap = 1; gap <= 10; ++gap) {
             carrier(2048, 4096, 1);
             memset(am + 4096, 0, gap * sizeof(*am));
