@@ -231,9 +231,8 @@ Use `-Y squelch` to skip frames below estimated noise level to reduce cpu load. 
     [-Y ampest | magest] Choose amplitude or magnitude level estimator.
 :::
 
-The default `lora-fm` mode uses the filtered FM discriminator and fixes its
-low-pass ratio at `0.2` so received and reference chirps have the same filter
-response. `-Y lora-fft` selects the complementary IQ-domain receiver.
+The default `lora-fm` mode uses the same filtered FM samples as the FSK pulse
+detectors, it needs a low-pass ratio of at least `0.05`.
 
 ## Meta-data and data conversion
 

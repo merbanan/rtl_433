@@ -25,12 +25,11 @@ void lora_fm_demod_free(lora_fm_demod_t *demod);
 /// Discard buffered samples and synchronization while retaining workspaces.
 void lora_fm_demod_reset(lora_fm_demod_t *demod);
 
-/** Demodulate LoRa from the filtered FM discriminator used by FSK minmax.
+/** Demodulate LoRa from the filtered FM discriminator used for FSK.
 
-    The input scale is -32768..32767 for -Fs/2..Fs/2 and must use the minmax
-    default low-pass ratio of 0.2. Set SF, bandwidth, and sync word to zero to
-    request analyzer detection. Sample rates and bandwidths must form an
-    integer power-of-two oversampling ratio from 2 through 16.
+    The input scale is -32768..32767 for -Fs/2..Fs/2 with a low-pass ratio of
+    0.05 or more. Set SF, bandwidth, and sync word to zero to detect them.
+    The oversampling ratio must be a power of two from 2 through 16.
 
     Calls may stream consecutive blocks; @p sample_offset must continue from
     the preceding block. A discontinuity or sample-rate change resets buffered
