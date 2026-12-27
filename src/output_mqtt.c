@@ -205,6 +205,9 @@ static void mqtt_client_event(struct mg_connection *nc, int ev, void *ev_data)
         break;
     }
     case MG_EV_MQTT_CONNACK:
+        if (!ctx) {
+            break; // shutting down
+        }
         if (msg->connack_ret_code != MG_EV_MQTT_CONNACK_ACCEPTED) {
             print_logf(LOG_WARNING, "MQTT", "MQTT Connection error: %u", msg->connack_ret_code);
             nc->flags |= MG_F_CLOSE_IMMEDIATELY; // reconnect
@@ -235,6 +238,9 @@ static void mqtt_client_event(struct mg_connection *nc, int ev, void *ev_data)
     // > Publish message (id)
     // < Publish acknowledged (id)
     case MG_EV_MQTT_PUBACK:
+        if (!ctx) {
+            break; // shutting down
+        }
         if (inflight_remove(&ctx->inflight, msg->message_id) >= 0) {
             print_logf(LOG_DEBUG, "MQTT", "MQTT Message publishing acknowledged (msg_id %u)", msg->message_id);
         } else {
@@ -248,6 +254,9 @@ static void mqtt_client_event(struct mg_connection *nc, int ev, void *ev_data)
     // > Publish release (id)
     // < Publish complete (id)
     case MG_EV_MQTT_PUBREC:
+        if (!ctx) {
+            break; // shutting down
+        }
         if (inflight_release(&ctx->inflight, msg->message_id) >= 0) {
             print_logf(LOG_DEBUG, "MQTT", "MQTT Message publishing received (msg_id %u)", msg->message_id);
             mg_mqtt_pubrel(ctx->conn, msg->message_id);
@@ -261,6 +270,9 @@ static void mqtt_client_event(struct mg_connection *nc, int ev, void *ev_data)
         print_logf(LOG_WARNING, "MQTT", "MQTT Incoming release (msg_id %u)", msg->message_id);
         break;
     case MG_EV_MQTT_PUBCOMP:
+        if (!ctx) {
+            break; // shutting down
+        }
         if (inflight_remove(&ctx->inflight, msg->message_id) >= 0) {
             print_logf(LOG_DEBUG, "MQTT", "MQTT Message publishing complete (msg_id %u)", msg->message_id);
         }
@@ -301,6 +313,9 @@ static void mqtt_client_timer(struct mg_connection *nc, int ev, void *ev_data)
 
     switch (ev) {
     case MG_EV_TIMER: {
+        if (!ctx) {
+            break; // shutting down
+        }
         if (!ctx->conn) {
             // Try to reconnect
             char const *error_string = NULL;
