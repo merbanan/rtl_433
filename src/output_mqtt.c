@@ -512,9 +512,10 @@ static void R_API_CALLCONV print_mqtt_array(data_output_t *output, data_array_t 
     data_output_mqtt_t *mqtt = (data_output_mqtt_t *)output;
 
     char *orig = mqtt->topic + strlen(mqtt->topic); // save current topic
+    size_t rem = sizeof(mqtt->topic) - (size_t)(orig - mqtt->topic);
 
     for (int c = 0; c < array->num_values; ++c) {
-        sprintf(orig, "/%d", c);
+        snprintf(orig, rem, "/%d", c);
         print_array_value(output, array, format, c);
     }
     *orig = '\0'; // restore topic
@@ -573,7 +574,9 @@ static void R_API_CALLCONV print_mqtt_data(data_output_t *output, data_t *data, 
             return;
         }
 
-        end = expand_topic_string(mqtt->topic, sizeof (mqtt->topic), mqtt->devices, data, mqtt->hostname, mqtt_sanitize_topic);
+        expand_topic_string(mqtt->topic, sizeof (mqtt->topic), mqtt->devices, data, mqtt->hostname, mqtt_sanitize_topic);
+        mqtt->topic[sizeof (mqtt->topic) - 1] = '\0';
+        end = mqtt->topic + strlen(mqtt->topic);
     }
 
     for (; data; data = data->next) {
@@ -587,8 +590,8 @@ static void R_API_CALLCONV print_mqtt_data(data_output_t *output, data_t *data, 
         }
         else {
             // push topic
-            *end = '/';
-            strcpy(end + 1, data->key); // NOLINT
+            size_t rem = sizeof(mqtt->topic) - (size_t)(end - mqtt->topic);
+            snprintf(end, rem, "/%s", data->key);
             print_value(output, data->type, data->value, data->format);
             *end = '\0'; // pop topic
         }
