@@ -466,7 +466,7 @@ static int secplus_v2_callback(r_device *decoder, bitbuffer_t *bitbuffer)
     int const pin_button = fixed_total >> 32 & 0xf;
     uint32_t pin_data    = 0;
     char pin_str[8]      = "";
-    char data_str[9]     = "";
+    char bytes_str[9]     = "";
     if (is_pin) {
         pin_data        = (uint32_t)data_1 << 16 | data_2;
         unsigned parity = pin_button;
@@ -476,7 +476,7 @@ static int secplus_v2_callback(r_device *decoder, bitbuffer_t *bitbuffer)
         if (parity) {
             return DECODE_FAIL_MIC;
         }
-        snprintf(data_str, sizeof(data_str), "%08x", pin_data);
+        snprintf(bytes_str, sizeof(bytes_str), "%08x", pin_data);
         int const pin = (pin_data >> 16 & 0xff) << 8 | pin_data >> 24;
         if (pin_button == 3) {
             snprintf(pin_str, sizeof(pin_str), "enter");
@@ -507,7 +507,7 @@ static int secplus_v2_callback(r_device *decoder, bitbuffer_t *bitbuffer)
             "fixed",       "Fixed_Code",    DATA_STRING,    fixed_str,
             "rolling",     "Rolling_Code",    DATA_STRING,    rolling_str,
             "pin",         "PIN",    DATA_COND, is_pin, DATA_STRING, pin_str,
-            "data",        "Data",    DATA_COND, is_pin, DATA_STRING, data_str,
+            "data",        "Data",    DATA_COND, is_pin, DATA_STRING, bytes_str,
             NULL);
     /* clang-format on */
 

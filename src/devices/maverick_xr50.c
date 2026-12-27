@@ -142,8 +142,7 @@ static int maverick_xr50_decode(r_device *decoder, bitbuffer_t *bitbuffer)
             "setpoint_high_4_C",    "Setpoint 4 high",  DATA_FORMAT, "%.1f C",  DATA_DOUBLE, p4_set_high,
             "setpoint_low_4_C",     "Setpoint 4 low",   DATA_FORMAT, "%.1f C",  DATA_DOUBLE, p4_set_low,
             "mic",                  "Integrity",        DATA_STRING, "CRC",
-            NULL
-    );
+            NULL);
     /* clang-format on */
 
     decoder_output_data(decoder, data);
