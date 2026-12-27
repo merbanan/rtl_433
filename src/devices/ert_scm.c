@@ -47,41 +47,42 @@ https://web.archive.org/web/20090828043201/http://www.openamr.org/wiki/ItronERTM
 
 static int ert_scm_decode(r_device *decoder, bitbuffer_t *bitbuffer)
 {
-    // TODO: Verify preamble
-    //static const uint8_t ERT_PREAMBLE[]  = {/*0xF*/ 0x2A, 0x60};
-    uint8_t *b;
-    uint8_t physical_tamper, ert_type, encoder_tamper;
-    uint32_t consumption_data, ert_id;
-    data_t *data;
+    uint8_t const sync[] = {0x2a, 0x60}; // the last 16 bits of the sync bit and preamble
 
-    // A message ending in a 0 bit can have a long last pulse, which is sliced as an extra 97th bit
-    if (bitbuffer->bits_per_row[0] < 96 || bitbuffer->bits_per_row[0] > 97)
+    if (bitbuffer->num_rows != 1) {
+        return DECODE_ABORT_EARLY;
+    }
+
+    // The first bits can be missing. A long last pulse, if the last bit is a 0, adds an extra bit.
+    unsigned pos = bitbuffer_search(bitbuffer, 0, 0, sync, 16);
+    if (pos >= bitbuffer->bits_per_row[0]) {
+        return DECODE_ABORT_EARLY;
+    }
+    pos += 11; // start with the last 5 bits of the preamble, all 0, to have full bytes
+    if (pos + 80 > bitbuffer->bits_per_row[0]) {
         return DECODE_ABORT_LENGTH;
+    }
 
-    b = bitbuffer->bb[0];
+    uint8_t b[10];
+    bitbuffer_extract_bytes(bitbuffer, 0, pos, b, 80);
 
-    // No need to decode/extract values for simple test
-    // check id tamper type crc  value not all zero'ed
-    if (!b[0] && !b[1] && !b[2] && !b[3]) {
-        decoder_log(decoder, 2, __func__, "DECODE_FAIL_SANITY data all 0x00");
+    if (crc16(b, 10, 0x6F63, 0)) {
+        return DECODE_FAIL_MIC;
+    }
+
+    int ert_id           = ((b[0] & 0x06) << 23) | (b[5] << 16) | (b[6] << 8) | b[7];
+    int physical_tamper  = (b[1] & 0xC0) >> 6;
+    int ert_type         = (b[1] >> 2) & 0x0F;
+    int encoder_tamper   = b[1] & 0x03;
+    int consumption_data = (b[2] << 16) | (b[3] << 8) | b[4];
+
+    // All zeros has a valid CRC
+    if (ert_id == 0) {
         return DECODE_FAIL_SANITY;
     }
 
-    if (crc16(&b[2], 10, 0x6F63, 0))
-        return DECODE_FAIL_MIC;
-
-    /* Instead of detecting the preamble we rely on the
-     * CRC and extract the parameters from the back */
-
-    /* Extract parameters */
-    physical_tamper = (b[3]&0xC0) >> 6;
-    ert_type = (b[3]>>2) & 0x0F;
-    encoder_tamper = b[3]&0x03;
-    consumption_data = (b[4]<<16) | (b[5]<<8) | b[6];
-    ert_id = ((b[2]&0x06)<<23) | (b[7]<<16) | (b[8]<<8) | b[9];
-
     /* clang-format off */
-    data = data_new();
+    data_t *data = data_new();
     data_str(data, "model",           "",                 NULL,         "ERT-SCM");
     data_int(data, "id",              "Id",               NULL,         ert_id);
     data_int(data, "physical_tamper", "Physical Tamper",  NULL,         physical_tamper);
