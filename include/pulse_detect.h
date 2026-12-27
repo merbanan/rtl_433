@@ -51,6 +51,9 @@ void pulse_detect_free(pulse_detect_t *pulse_detect);
 /// Reset pulse detector to initial values.
 void pulse_detect_reset(pulse_detect_t *pulse_detect);
 
+/// Check that there is no pulse or package in progress, no FM samples are needed until PULSE_DETECT_START.
+int pulse_detect_is_idle(pulse_detect_t const *pulse_detect);
+
 /// Accept a carrier package at PULSE_DETECT_PULSE and end the OOK envelope package.
 /// Preserves level estimates and resumes at the gap boundary in the same buffer.
 /// The pulse data is left unchanged, the pulses before the carrier pulse can still

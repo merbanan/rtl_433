@@ -228,6 +228,11 @@ void pulse_detect_retry_fsk(pulse_detect_t *s)
     }
 }
 
+int pulse_detect_is_idle(pulse_detect_t const *pulse_detect)
+{
+    return pulse_detect->ook_state == PD_OOK_STATE_IDLE;
+}
+
 void pulse_detect_skip_package(pulse_detect_t *s)
 {
     if (s->pending_gap) {

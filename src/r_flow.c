@@ -339,8 +339,32 @@ static void remember_lora_fm_samples(struct dm_state *demod,
     demod->lora_fm_history_end   = sample_offset + count;
 }
 
+/// FM samples before a pulse, for the LoRa segment and to settle the low-pass filter.
+#define FM_LEAD (LORA_FM_SEGMENT_HEAD + 128U)
+
+/// FM demodulate the buffer from FM_LEAD samples before a position to the end, if that is not done yet.
+static void demod_fm_from(struct dm_state *demod, uint8_t const *iq_buf, unsigned position, unsigned n_samples)
+{
+    unsigned const start = position > FM_LEAD ? position - FM_LEAD : 0;
+    if (start >= demod->fm_start) {
+        return;
+    }
+    // Use manual FM low pass value otherwise 0.2 for minmax or 0.1 for classic and auto
+    float fm_low_pass = demod->fm_low_pass != 0.0f ? demod->fm_low_pass
+            : demod->fsk_pulse_detect_mode == FSK_PULSE_DETECT_OLD || demod->fsk_pulse_detect_mode == FSK_PULSE_DETECT_AUTO ? 0.1f : 0.2f;
+    if (start > 0) {
+        baseband_demod_FM_reset(&demod->demod_FM_state); // not continuous with the previous samples
+    }
+    if (demod->sample_size == 2) { // CU8
+        baseband_demod_FM(&demod->demod_FM_state, iq_buf + 2 * start, demod->buf.fm + start, n_samples - start, demod->samp_rate, fm_low_pass);
+    } else { // CS16
+        baseband_demod_FM_cs16(&demod->demod_FM_state, (int16_t const *)iq_buf + 2 * start, demod->buf.fm + start, n_samples - start, demod->samp_rate, fm_low_pass);
+    }
+    demod->fm_start = start;
+}
+
 /// Run the envelope and FSK stages until a package or the buffer end is reached.
-static int detect_package(struct dm_state *demod, unsigned n_samples, lora_fm_segment_context_t *lora_fm)
+static int detect_package(struct dm_state *demod, uint8_t const *iq_buf, unsigned n_samples, lora_fm_segment_context_t *lora_fm)
 {
     unsigned order[FSK_PULSE_DETECTOR_COUNT];
     unsigned const order_len = fsk_detector_order(demod, order);
@@ -349,6 +373,9 @@ static int detect_package(struct dm_state *demod, unsigned n_samples, lora_fm_se
         pulse_detect_span_t span;
         int event = pulse_detect_package(demod->pulse_detect, demod->am_buf, demod->buf.fm,
                 n_samples, demod->samp_rate, demod->input_pos, &demod->pulse_data, &span);
+        if (event == PULSE_DETECT_START && demod->run_fm) {
+            demod_fm_from(demod, iq_buf, n_samples - demod->pulse_data.start_ago, n_samples);
+        }
         if (lora_fm) {
             lora_fm_span(lora_fm, event, &span);
         }
@@ -588,15 +615,11 @@ int push_sdr_flow(r_cfg_t *cfg, unsigned char *iq_buf, uint32_t len)
     }
 
     // FM demodulation
-    if ((demod->enable_FM_demod || run_lora_fm) && process_frame) {
-        // Use manual FM low pass value otherwise 0.2 for minmax or 0.1 for classic and auto
-        float fm_low_pass = demod->fm_low_pass != 0.0f ? demod->fm_low_pass
-                : demod->fsk_pulse_detect_mode == FSK_PULSE_DETECT_OLD || demod->fsk_pulse_detect_mode == FSK_PULSE_DETECT_AUTO ? 0.1f : 0.2f;
-        if (demod->sample_size == 2) { // CU8
-            baseband_demod_FM(&demod->demod_FM_state, iq_buf, demod->buf.fm, n_samples, demod->samp_rate, fm_low_pass);
-        } else { // CS16
-            baseband_demod_FM_cs16(&demod->demod_FM_state, (int16_t *)iq_buf, demod->buf.fm, n_samples, demod->samp_rate, fm_low_pass);
-        }
+    demod->fm_start = n_samples;
+    demod->run_fm   = (demod->enable_FM_demod || run_lora_fm) && process_frame;
+    // Usually only needed from the start of a pulse, see detect_package(). A pulse can continue from the last buffer.
+    if (demod->run_fm && (demod->dumper.len || !iq_input || demod->lora_fm_tail || !pulse_detect_is_idle(demod->pulse_detect))) {
+        demod_fm_from(demod, iq_buf, 0, n_samples);
     }
 
     // Handle special input formats
@@ -685,7 +708,7 @@ int push_sdr_flow(r_cfg_t *cfg, unsigned char *iq_buf, uint32_t len)
         }
         while (package_type && process_frame) {
             int p_events = 0; // Sensor events successfully detected per package
-            package_type = detect_package(demod, n_samples, run_lora_fm ? &lora_fm_context : NULL);
+            package_type = detect_package(demod, iq_buf, n_samples, run_lora_fm ? &lora_fm_context : NULL);
             if (package_type) {
                 // new package: set a first frame start if we are not tracking one already
                 if (!demod->frame_start_ago) {
@@ -824,6 +847,9 @@ int push_sdr_flow(r_cfg_t *cfg, unsigned char *iq_buf, uint32_t len)
 
     d_events += lora_fm_context.events;
 
+    if (demod->run_fm) {
+        demod_fm_from(demod, iq_buf, n_samples, n_samples); // the next buffer continues here
+    }
     if (run_lora_fm && len && process_frame) {
         remember_lora_fm_samples(demod, demod->buf.fm, n_samples, demod->input_pos);
     }

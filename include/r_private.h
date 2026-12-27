@@ -53,6 +53,8 @@ struct dm_state {
     filter_state_t lowpass_filter_state;
     demodfm_state_t demod_FM_state;
     int enable_FM_demod;
+    int run_fm;        ///< FM samples are used for this buffer
+    unsigned fm_start; ///< first FM sample of the buffer that is demodulated
     psk_demod_t *psk_demod; // only allocated if there are PSK decoders
     pulse_data_t psk_pulse_data;
     samp_grab_t *samp_grab;
