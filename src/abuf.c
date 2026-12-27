@@ -89,8 +89,8 @@ int abuf_printf(abuf_t *buf, _Printf_format_string_ char const *restrict format,
     size_t avail = buf->left;
     int n = vsnprintf(buf->tail, buf->left, format, ap);
 
-    if (n > 0) {
-        size_t len = (size_t)n < buf->left ? (size_t)n : buf->left;
+    if (n > 0 && avail > 0) {
+        size_t len = (size_t)n < avail ? (size_t)n : avail - 1;
         buf->tail += len;
         buf->left -= len;
     }
@@ -176,6 +176,53 @@ int main(void)
     fprintf(stderr, "abuf::abuf_cat(): zero-length buffer\n");
     abuf_init(&b, buf, 0);
     ASSERT_EQUALS(abuf_cat(&b, "x"), 1);
+    ASSERT_EQUALS(b.overflow, 1);
+
+    // abuf_printf(): fits
+    fprintf(stderr, "abuf::abuf_printf(): fits\n");
+    abuf_init(&b, buf, sizeof(buf));
+    ASSERT_EQUALS(abuf_printf(&b, "%s", "abc"), 3);
+    ASSERT_STR(buf, "abc");
+    ASSERT_EQUALS(b.left, sizeof(buf) - 3);
+    ASSERT_EQUALS(*b.tail, '\0');
+    ASSERT_EQUALS(b.overflow, 0);
+
+    // abuf_printf(): exact fit (n == avail - 1)
+    fprintf(stderr, "abuf::abuf_printf(): exact fit\n");
+    abuf_init(&b, four, sizeof(four));
+    ASSERT_EQUALS(abuf_printf(&b, "%s", "abc"), 3);
+    ASSERT_STR(four, "abc");
+    ASSERT_EQUALS(b.left, 1);
+    ASSERT_EQUALS(*b.tail, '\0');
+    ASSERT_EQUALS(b.overflow, 0);
+
+    // abuf_printf(): truncation (n >= avail) leaves left == 1, *tail == '\0', overflow == 1
+    fprintf(stderr, "abuf::abuf_printf(): truncation\n");
+    abuf_init(&b, three, sizeof(three));
+    ASSERT_EQUALS(abuf_printf(&b, "%s", "abc"), 3);
+    ASSERT_STR(three, "ab");
+    ASSERT_EQUALS(b.left, 1);
+    ASSERT_EQUALS(*b.tail, '\0');
+    ASSERT_EQUALS(b.overflow, 1);
+
+    // abuf_printf(): subsequent abuf_printf/abuf_cat after truncation do not write past buffer
+    fprintf(stderr, "abuf::abuf_printf(): no append after truncation\n");
+    ASSERT_EQUALS(abuf_printf(&b, "%s", "xyz"), 3);
+    ASSERT_STR(three, "ab");
+    ASSERT_EQUALS(b.left, 1);
+    ASSERT_EQUALS(*b.tail, '\0');
+    ASSERT_EQUALS(b.overflow, 1);
+    ASSERT_EQUALS(abuf_cat(&b, "}"), 1);
+    ASSERT_STR(three, "ab");
+    ASSERT_EQUALS(b.left, 1);
+    ASSERT_EQUALS(*b.tail, '\0');
+    ASSERT_EQUALS(b.overflow, 1);
+
+    // abuf_printf(): zero-length buffer does not underflow left
+    fprintf(stderr, "abuf::abuf_printf(): zero-length buffer\n");
+    abuf_init(&b, buf, 0);
+    ASSERT_EQUALS(abuf_printf(&b, "%s", "x"), 1);
+    ASSERT_EQUALS(b.left, 0);
     ASSERT_EQUALS(b.overflow, 1);
 
     fprintf(stderr, "abuf:: test (%u passed, %u failed)\n", passed, failed);

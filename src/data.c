@@ -607,12 +607,15 @@ static void R_API_CALLCONV format_jsons_double(data_output_t *output, double dat
         abuf_printf(&jsons->msg, "%g", data);
     }
     else {
-        abuf_printf(&jsons->msg, "%.5f", data);
+        size_t avail = jsons->msg.left;
+        int n = abuf_printf(&jsons->msg, "%.5f", data);
         // remove trailing zeros, always keep one digit after the decimal point
-        while (jsons->msg.left > 0 && *(jsons->msg.tail - 1) == '0' && *(jsons->msg.tail - 2) != '.') {
-            jsons->msg.tail--;
-            jsons->msg.left++;
-            *jsons->msg.tail = '\0';
+        if (n > 2 && (size_t)n < avail) {
+            while (*(jsons->msg.tail - 1) == '0' && *(jsons->msg.tail - 2) != '.') {
+                jsons->msg.tail--;
+                jsons->msg.left++;
+                *jsons->msg.tail = '\0';
+            }
         }
     }
 }
