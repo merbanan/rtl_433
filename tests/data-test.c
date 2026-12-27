@@ -74,10 +74,10 @@ static int test_jsons_large_report(void)
 
         // Confirm the failure mode the fix addresses: a fixed buffer that is too
         // small yields a truncated document that does NOT end with '}'.
-        char small[1024];
+        char small[1000];
         size_t w = data_print_jsons(data, small, sizeof(small));
-        if (w > 0 && w <= sizeof(small) && small[w - 1] == '}') {
-            fprintf(stderr, "FAIL: undersized buffer unexpectedly produced a complete object\n");
+        if (w == 0 || w >= sizeof(small) || small[w - 1] == '}') {
+            fprintf(stderr, "FAIL: undersized buffer unexpectedly produced a complete object or overflowed (w=%zu)\n", w);
             failed++;
         }
     }
