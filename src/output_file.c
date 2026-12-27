@@ -636,9 +636,14 @@ static void R_API_CALLCONV data_output_csv_start(struct data_output *output, cha
 alloc_error:
     free(use_count);
     free((void *)allowed);
-    if (csv)
+    if (csv) {
+        if (csv->file && csv->file != stdout && csv->file != stderr) {
+            fclose(csv->file);
+        }
+        csv->file = NULL;
         free((void *)csv->fields);
-    free(csv);
+        csv->fields = NULL;
+    }
 }
 
 static void R_API_CALLCONV print_csv_double(data_output_t *output, double data, char const *format)
@@ -660,6 +665,9 @@ static void R_API_CALLCONV print_csv_int(data_output_t *output, int data, char c
 static void R_API_CALLCONV data_output_csv_print(data_output_t *output, data_t *data)
 {
     data_output_csv_t *csv = (data_output_csv_t *)output;
+
+    if (!csv || !csv->fields || !csv->file)
+        return;
 
     const char **fields = csv->fields;
 
