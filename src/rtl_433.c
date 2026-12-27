@@ -1799,6 +1799,7 @@ int main(int argc, char **argv) {
                 // handle errors
                 if (rc != 0) {
                     print_logf(LOG_ERROR, "Input", "Opening file \"%s\" returned \"%d\"", cfg->in_filename, rc);
+                    sigmf_free_items(&sigmf);
                     continue;
                 }
                 // copy meta
@@ -1806,6 +1807,7 @@ int main(int argc, char **argv) {
                 cfg->samp_rate          = sigmf.sample_rate;
                 cfg->center_frequency   = sigmf.first_frequency;
                 in_file                 = sigmf.mtar.stream;
+                sigmf_free_items(&sigmf);
             }
             else if (strcmp(demod->load_info.path, "-") == 0) { // read samples from stdin
                 in_file = stdin;

@@ -1358,6 +1358,7 @@ void reopen_dumpers(struct r_cfg *cfg)
                 int r = sigmf_writer_open(sigmf, dumper_path, 0);
                 if (r) {
                     fprintf(stderr, "Failed to open %s\n", dumper_path);
+                    dumper->file = NULL;
                     return;
                 }
                 dumper->file = sigmf->mtar.stream;
@@ -1478,7 +1479,10 @@ void add_dumper(r_cfg_t *cfg, char const *spec, int overwrite)
         int r = sigmf_writer_open(sigmf, dumper->path, overwrite);
         if (r) {
             fprintf(stderr, "Failed to open %s\n", dumper->path);
-            return;
+            sigmf_free_items(sigmf);
+            free(sigmf);
+            dumper->file_aux = NULL;
+            exit(1);
         }
         dumper->file = sigmf->mtar.stream;
         dumper->file_aux = sigmf;
