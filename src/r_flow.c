@@ -106,7 +106,6 @@ void reset_sdr_flow(r_cfg_t *cfg)
     for (unsigned i = 0; i < FSK_PULSE_DETECTOR_COUNT; ++i) {
         pulse_detect_fsk_init(&demod->pulse_detect_fsk[i]);
     }
-    lora_fft_demod_reset(demod->lora_fft_demod);
     lora_fm_demod_reset(demod->lora_fm_demod);
 }
 
@@ -655,33 +654,6 @@ int push_sdr_flow(r_cfg_t *cfg, unsigned char *iq_buf, uint32_t len)
         }
         else {
             process_lora_fm_tail(&lora_fm_context, n_samples);
-        }
-    }
-    // The IQ/FFT analyzer is the CPU intensive opt-in alternative to filtered FM (-Y lora-fft).
-    if (demod->lora_fft_demod && len && process_frame && iq_input) {
-        unsigned spreading_factor;
-        uint32_t bandwidth;
-        unsigned sync_word;
-        if (get_lora_params(&demod->r_devs, &spreading_factor, &bandwidth, &sync_word)) {
-            lora_packet_t packets[8];
-            int packet_count;
-            if (demod->sample_size == 2) {
-                packet_count = lora_fft_demod_process_cu8(demod->lora_fft_demod, iq_buf,
-                        n_samples, demod->input_pos, demod->samp_rate,
-                        spreading_factor, bandwidth, sync_word, packets, 8);
-            }
-            else {
-                packet_count = lora_fft_demod_process_cs16(demod->lora_fft_demod,
-                        (int16_t const *)iq_buf, n_samples, demod->input_pos,
-                        demod->samp_rate, spreading_factor, bandwidth,
-                        sync_word, packets, 8);
-            }
-
-            if (packet_count < 0) {
-                print_logf(LOG_WARNING, "LoRa FFT", "No supported SF/BW candidates at %u samples per second",
-                        demod->samp_rate);
-            }
-            d_events += dispatch_lora_packets(demod, packets, packet_count, n_samples);
         }
     }
     if (demod->psk_demod && iq_input && process_frame) {

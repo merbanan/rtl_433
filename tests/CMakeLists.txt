@@ -31,9 +31,6 @@ endif()
 add_test(decoder-fuzz-test decoder-fuzz-test ${CMAKE_CURRENT_SOURCE_DIR}/decoder-fuzz-codes.txt 20)
 set_tests_properties(decoder-fuzz-test PROPERTIES ENVIRONMENT "UBSAN_OPTIONS=halt_on_error=1:print_stacktrace=1")
 
-add_executable(fft-test fft-test.c ../src/fft.c)
-add_test(fft-test fft-test)
-
 add_executable(baseband-test baseband-test.c ../src/baseband.c ../src/logger.c)
 
 if(UNIX)
@@ -56,7 +53,7 @@ foreach(testSrc bitbuffer.c fileformat.c optparse.c bit_util.c r_util.c abuf.c a
     add_test(${testName}_test test_${testName})
 endforeach(testSrc)
 
-# lora.c has a test main but uses the production FFT and CRC helpers.
+# lora.c has a test main but uses the production CRC helpers.
 target_link_libraries(test_lora r_433)
 
 add_executable(test_lora_fm lora-fm-test.c)
@@ -67,7 +64,6 @@ add_test(lora_fm_test test_lora_fm)
 # Define integration tests
 ########################################################################
 add_test(rtl_433_help ../src/rtl_433 -h)
-add_test(lora_fft_demod_option ../src/rtl_433 -Y lora-fft -h)
 add_test(lora_fm_demod_option ../src/rtl_433 -Y lora-fm -h)
 add_test(flex_decoder_help ../src/rtl_433 -X)
 # Flex spec keys that need a value are rejected without one.

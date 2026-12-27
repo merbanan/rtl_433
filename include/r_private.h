@@ -43,8 +43,7 @@ struct dm_state {
     int sample_size; // CU8: 2, CS16: 4
     pulse_detect_t *pulse_detect;
     pulse_detect_fsk_t pulse_detect_fsk[FSK_PULSE_DETECTOR_COUNT];
-    lora_fft_demod_t *lora_fft_demod; // allocated only with -Y lora-fft
-    lora_fm_demod_t *lora_fm_demod; // default LoRa demodulator
+    lora_fm_demod_t *lora_fm_demod;
     int16_t lora_fm_history[512]; // discriminator pre-roll across input blocks
     size_t lora_fm_history_count;
     uint64_t lora_fm_history_end;

@@ -135,7 +135,7 @@ static void usage(int exit_code)
             "       Specify a negative number to disable a device decoding protocol (can be used multiple times)\n"
             "  [-X <spec> | help] Add a general purpose decoder (prepend -R 0 to disable all decoders)\n"
             "  [-Y auto | classic | minmax | hysteresis | median] FSK pulse detector mode.\n"
-            "  [-Y lora-fm | lora-fft] LoRa (FM default); needs 1000k/2000k.\n"
+            "  [-Y lora-fm=0] Disable LoRa demodulation (needs 1000k or 2000k).\n"
             "  [-Y level=<dB level>] Manual detection level used to determine pulses (-1.0 to -30.0) (0=auto).\n"
             "  [-Y minlevel=<dB level>] Manual minimum detection level used to determine pulses (-1.0 to -99.0).\n"
             "  [-Y minsnr=<dB level>] Minimum SNR to determine pulses (1.0 to 99.0).\n"
@@ -979,21 +979,6 @@ static void parse_conf_option(r_cfg_t *cfg, int opt, char *arg)
             else if (kwargs_match(p, "median", &val)) {
                 cfg->fsk_pulse_detect_mode = FSK_PULSE_DETECT_MEDIAN;
             }
-            else if (kwargs_match(p, "lora-fft", &val)) {
-                int const enabled = atobv(val, 1);
-                if (enabled && !cfg->demod->lora_fft_demod) {
-                    cfg->demod->lora_fft_demod = lora_fft_demod_create();
-                    if (!cfg->demod->lora_fft_demod) {
-                        FATAL_CALLOC("lora_fft_demod_create()");
-                    }
-                    lora_fm_demod_free(cfg->demod->lora_fm_demod);
-                    cfg->demod->lora_fm_demod = NULL;
-                }
-                else if (!enabled && cfg->demod->lora_fft_demod) {
-                    lora_fft_demod_free(cfg->demod->lora_fft_demod);
-                    cfg->demod->lora_fft_demod = NULL;
-                }
-            }
             else if (kwargs_match(p, "lora-fm", &val)) {
                 int const enabled = atobv(val, 1);
                 if (enabled && !cfg->demod->lora_fm_demod) {
@@ -1001,8 +986,6 @@ static void parse_conf_option(r_cfg_t *cfg, int opt, char *arg)
                     if (!cfg->demod->lora_fm_demod) {
                         FATAL_CALLOC("lora_fm_demod_create()");
                     }
-                    lora_fft_demod_free(cfg->demod->lora_fft_demod);
-                    cfg->demod->lora_fft_demod = NULL;
                 }
                 else if (!enabled && cfg->demod->lora_fm_demod) {
                     lora_fm_demod_free(cfg->demod->lora_fm_demod);

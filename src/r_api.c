@@ -240,8 +240,6 @@ void r_free_cfg(r_cfg_t *cfg)
     psk_demod_free(cfg->demod->psk_demod);
     cfg->demod->psk_demod = NULL;
 
-    lora_fft_demod_free(cfg->demod->lora_fft_demod);
-    cfg->demod->lora_fft_demod = NULL;
     lora_fm_demod_free(cfg->demod->lora_fm_demod);
     cfg->demod->lora_fm_demod = NULL;
 
