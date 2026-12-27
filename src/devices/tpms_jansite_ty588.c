@@ -56,17 +56,18 @@ least be told apart by their consistently-differing raw bytes.
 
 static int tpms_jansite_ty588_decode(r_device *decoder, bitbuffer_t *bitbuffer, unsigned row, unsigned bitpos)
 {
-    bitbuffer_t packet_bits = {0};
+    uint8_t packet_bits[8] = {0};
+    unsigned packet_bits_len = 0;
     uint8_t *b;
 
     // Preamble is 44 raw bits ("99aa5a6a9aa"); Manchester data follows.
     // Decode 64 output bits: 7 data bytes (B0-B6) + 1 tail byte (B7 = B0).
-    bitbuffer_manchester_decode(bitbuffer, row, bitpos + 44, &packet_bits, 64);
+    bitbuffer_manchester_decode(bitbuffer, row, bitpos + 44, packet_bits, &packet_bits_len, 64);
 
-    if (packet_bits.bits_per_row[0] < 64) {
+    if (packet_bits_len < 64) {
         return DECODE_ABORT_LENGTH;
     }
-    b = packet_bits.bb[0];
+    b = packet_bits;
 
     // Tail byte must equal B0; this is the only integrity check available.
     if (b[7] != b[0]) {

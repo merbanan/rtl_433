@@ -55,14 +55,15 @@ Packet nibbles:
 
 static int tpms_ford_decode(r_device *decoder, bitbuffer_t *bitbuffer, unsigned row, unsigned bitpos)
 {
-    bitbuffer_t packet_bits = {0};
-    bitbuffer_manchester_decode(bitbuffer, row, bitpos, &packet_bits, 160);
+    uint8_t packet_bits[20] = {0};
+    unsigned packet_bits_len = 0;
+    bitbuffer_manchester_decode(bitbuffer, row, bitpos, packet_bits, &packet_bits_len, 160);
 
     // require 64 data bits
-    if (packet_bits.bits_per_row[0] < 64) {
+    if (packet_bits_len < 64) {
         return 0;
     }
-    uint8_t *b = packet_bits.bb[0];
+    uint8_t *b = packet_bits;
 
     if (((b[0] + b[1] + b[2] + b[3] + b[4] + b[5] + b[6]) & 0xff) != b[7]) {
         return 0;

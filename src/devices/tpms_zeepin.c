@@ -47,12 +47,13 @@ static int tpms_zeepin_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     }
     pos += sizeof(preamble) * 8;
 
-    bitbuffer_t packet = {0};
-    bitbuffer_manchester_decode(bitbuffer, 0, pos, &packet, 8 * 8);
-    if (packet.bits_per_row[0] < 8 * 8) {
+    uint8_t packet[8] = {0};
+    unsigned packet_len = 0;
+    bitbuffer_manchester_decode(bitbuffer, 0, pos, packet, &packet_len, 8 * 8);
+    if (packet_len < 8 * 8) {
         return DECODE_ABORT_LENGTH;
     }
-    uint8_t *b = packet.bb[0];
+    uint8_t *b = packet;
 
     uint8_t key = b[0];
     if (b[1] != key || b[7] != key) {

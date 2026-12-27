@@ -52,13 +52,14 @@ Preamble is 111 0001 0101 0101 (0x7155).
 
 static int tpms_elantra2012_decode(r_device *decoder, bitbuffer_t *bitbuffer, unsigned row, unsigned bitpos)
 {
-    bitbuffer_t packet_bits = {0};
-    bitbuffer_manchester_decode(bitbuffer, row, bitpos, &packet_bits, 64);
+    uint8_t packet_bits[8] = {0};
+    unsigned packet_bits_len = 0;
+    bitbuffer_manchester_decode(bitbuffer, row, bitpos, packet_bits, &packet_bits_len, 64);
     // require 64 data bits
-    if (packet_bits.bits_per_row[0] < 64) {
+    if (packet_bits_len < 64) {
         return DECODE_ABORT_LENGTH;
     }
-    uint8_t *b = packet_bits.bb[0];
+    uint8_t *b = packet_bits;
 
     if (crc8(b, 8, 0x07, 0x00)) {
         return DECODE_FAIL_MIC;

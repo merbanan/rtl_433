@@ -55,14 +55,15 @@ static int hormann_bisecur_decode(r_device *decoder, bitbuffer_t *bitbuffer)
         return DECODE_ABORT_LENGTH;
     }
 
-    bitbuffer_t msg = {0};
-    bitbuffer_manchester_decode(bitbuffer, 0, pos, &msg, 176);
-    if (msg.bits_per_row[0] < 175) {
+    uint8_t msg[22] = {0};
+    unsigned msg_len = 0;
+    bitbuffer_manchester_decode(bitbuffer, 0, pos, msg, &msg_len, 176);
+    if (msg_len < 175) {
         return DECODE_ABORT_LENGTH;
     }
-    bitbuffer_invert(&msg);
+    bitrow_invert(msg, msg_len);
 
-    uint8_t *b = msg.bb[0];
+    uint8_t *b = msg;
 
     int type = b[0];
     int crc;
@@ -77,7 +78,7 @@ static int hormann_bisecur_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     }
 
     // The last half-bit can merge with the end of the message, the last CRC bit is then unknown
-    int mask = msg.bits_per_row[0] == 175 ? 0xfe : 0xff;
+    int mask = msg_len == 175 ? 0xfe : 0xff;
     if ((crc ^ b[21]) & mask) {
         decoder_log_bitrow(decoder, 1, __func__, b, 176, "CRC error");
         return DECODE_FAIL_MIC;

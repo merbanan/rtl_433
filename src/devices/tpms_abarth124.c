@@ -70,7 +70,8 @@ Data layout (nibbles):
 
 static int tpms_abarth124_decode(r_device *decoder, bitbuffer_t *bitbuffer, unsigned row, unsigned bitpos, int type)
 {
-    bitbuffer_t packet_bits = {0};
+    uint8_t packet_bits[12] = {0};
+    unsigned packet_bits_len = 0;
     char id_str[4 * 2 + 1];
     char flags[1 * 2 + 1];
     int data_len;
@@ -86,15 +87,15 @@ static int tpms_abarth124_decode(r_device *decoder, bitbuffer_t *bitbuffer, unsi
         return 0; //return 0 instead of DECODE_ABORT_LENGTH, to avoid exit error : gave invalid return value -x: notify maintainer;
     }
 
-    bitbuffer_manchester_decode(bitbuffer, row, bitpos, &packet_bits, data_len);
+    bitbuffer_manchester_decode(bitbuffer, row, bitpos, packet_bits, &packet_bits_len, data_len);
 
     // make sure we decoded the expected number of bits
-    if (packet_bits.bits_per_row[0] < data_len) {
+    if ((int)packet_bits_len < data_len) {
         decoder_log(decoder, 2, __func__, "Packet too short");
         return 0; //DECODE_FAIL_SANITY;
     }
 
-    uint8_t *b = packet_bits.bb[0];
+    uint8_t *b = packet_bits;
 
     // check checksum (checksum8 xor) same for both type model
     int checksum = xor_bytes(b, 9);

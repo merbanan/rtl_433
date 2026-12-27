@@ -35,13 +35,14 @@ Could be that the 4th/5th bit encode a pressure alert and the 10th bit indicates
 */
 static int tpms_renault_decode(r_device *decoder, bitbuffer_t *bitbuffer, unsigned row, unsigned bitpos)
 {
-    bitbuffer_t packet_bits = {0};
-    bitbuffer_manchester_decode(bitbuffer, row, bitpos, &packet_bits, 160);
+    uint8_t packet_bits[20] = {0};
+    unsigned packet_bits_len = 0;
+    bitbuffer_manchester_decode(bitbuffer, row, bitpos, packet_bits, &packet_bits_len, 160);
     // require 72 data bits
-    if (packet_bits.bits_per_row[0] < 72) {
+    if (packet_bits_len < 72) {
         return 0; // DECODE_ABORT_LENGTH
     }
-    uint8_t *b = packet_bits.bb[0];
+    uint8_t *b = packet_bits;
 
     // 0x83; 0x107 FOP-8; ATM-8; CRC-8P
     if (crc8(b, 8, 0x07, 0x00) != b[8]) {

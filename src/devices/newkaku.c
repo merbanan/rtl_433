@@ -37,16 +37,17 @@ static int newkaku_callback(r_device *decoder, bitbuffer_t *bitbuffer)
         b[6] &= 0xfe; // change DIM to ON to use Manchester
     }
 
-    bitbuffer_t databits = {0};
+    uint8_t databits[10] = {0};
+    unsigned databits_len = 0;
     // note: not manchester encoded but actually ternary
-    unsigned pos = bitbuffer_manchester_decode(bitbuffer, 0, 0, &databits, 80);
-    bitbuffer_invert(&databits);
+    unsigned pos = bitbuffer_manchester_decode(bitbuffer, 0, 0, databits, &databits_len, 80);
+    bitrow_invert(databits, databits_len);
 
     /* Reject codes when Manchester decoding fails */
     if (pos != 64 && pos != 72)
         return DECODE_ABORT_LENGTH;
 
-    b = databits.bb[0];
+    b = databits;
 
     uint32_t id        = (b[0] << 18) | (b[1] << 10) | (b[2] << 2) | (b[3] >> 6); // ID 26 bits
     uint32_t group_cmd = (b[3] >> 5) & 1;

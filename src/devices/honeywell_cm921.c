@@ -91,22 +91,21 @@ static void decode_device_id(const uint8_t device_id[3], char *buf, size_t buf_s
 }
 */
 
-static int parse_msg(bitbuffer_t *bmsg, int row, message_t *msg)
+static int parse_msg(uint8_t const *bb, unsigned num_bits, message_t *msg)
 {
-    if (!bmsg || row >= bmsg->num_rows || bmsg->bits_per_row[row] < 8) {
+    if (num_bits < 8) {
         return DECODE_ABORT_LENGTH;
     }
 
-    unsigned num_bytes = bmsg->bits_per_row[0] / 8;
+    unsigned num_bytes = num_bits / 8;
     unsigned ipos      = 0;
-    const uint8_t *bb  = bmsg->bb[row];
 
     *msg = (message_t){0};
 
     // Checksum: All bytes add up to 0.
     int bsum = add_bytes(bb, num_bytes) & 0xff;
     int checksum_ok = bsum == 0;
-    msg->crc = bitrow_get_byte(bb, bmsg->bits_per_row[row] - 8);
+    msg->crc = bitrow_get_byte(bb, num_bits - 8);
 
     if (!checksum_ok) {
         return DECODE_FAIL_MIC;
@@ -211,8 +210,9 @@ static int honeywell_cm921_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     unsigned num_bits   = end_byte - first_byte;
     //unsigned num_bytes = num_bits/8 / 2;
 
-    bitbuffer_t packet = {0};
-    unsigned fpos = bitbuffer_manchester_decode(&bytes, row, first_byte, &packet, num_bits);
+    uint8_t packet[256] = {0};
+    unsigned packet_len = 0;
+    unsigned fpos = bitbuffer_manchester_decode(&bytes, row, first_byte, packet, &packet_len, sizeof(packet) * 8);
     unsigned man_errors = num_bits - (fpos - first_byte - 2);
 
 #ifndef _DEBUG
@@ -223,7 +223,7 @@ static int honeywell_cm921_decode(r_device *decoder, bitbuffer_t *bitbuffer)
 
     message_t msg;
 
-    int pr = parse_msg(&packet, 0, &msg);
+    int pr = parse_msg(packet, packet_len, &msg);
 
     if (pr <= 0) {
         return pr;
@@ -409,7 +409,7 @@ static int honeywell_cm921_decode(r_device *decoder, bitbuffer_t *bitbuffer)
 
 #ifdef _DEBUG
     char tstr[256];
-    data = data_hex(data, "Packet", "", NULL, packet.bb[row], packet.bits_per_row[row] / 8, tstr);
+    data = data_hex(data, "Packet", "", NULL, packet, packet_len / 8, tstr);
     data = data_hex(data, "Header", "", NULL, &msg.header, 1, tstr);
     uint8_t cmd[2] = {msg.command >> 8, msg.command & 0x00FF};
     data = data_hex(data, "Command", "", NULL, cmd, 2, tstr);

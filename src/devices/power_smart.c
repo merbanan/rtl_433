@@ -48,15 +48,16 @@ static int power_smart_decode(r_device *decoder, bitbuffer_t *bitbuffer)
         unsigned len = bitbuffer->bits_per_row[row];
         unsigned pos = 0;
         while ((pos = bitbuffer_search(bitbuffer, row, pos, preamble, 16)) + 128 <= len) {
-            bitbuffer_t mc = {0};
-            bitbuffer_manchester_decode(bitbuffer, row, pos, &mc, 64);
+            uint8_t mc[8] = {0};
+            unsigned mc_len = 0;
+            bitbuffer_manchester_decode(bitbuffer, row, pos, mc, &mc_len, 64);
             pos += 2;
-            if (mc.bits_per_row[0] < 64) {
+            if (mc_len < 64) {
                 ret = DECODE_ABORT_LENGTH;
                 continue;
             }
-            bitbuffer_invert(&mc);
-            uint8_t *b = mc.bb[0];
+            bitrow_invert(mc, mc_len);
+            uint8_t *b = mc;
 
             if (b[0] != 0xfd || b[4] != 0xaa) {
                 ret = DECODE_FAIL_SANITY;

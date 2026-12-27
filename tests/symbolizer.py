@@ -226,10 +226,11 @@ def process_source(path, name):
 
             # static int foo_callback(r_device *decoder, bitbuffer_t *bitbuffer)
             # static int foo_callback(r_device *decoder, bitbuffer_t *bitbuffer, ...
+            # static int foo_callback(r_device *decoder, uint8_t const *bits, ...
             # static int
             # foo_callback(r_device *decoder, bitbuffer_t *bitbuffer)
             m = re.match(
-                r'(?:\s*static\s*int\s*)?([a-zA-Z0-9_]+)\(\s*r_device\s+\*\s*[a-z]+\s*,\s*bitbuffer_t\s+\*\s*[a-z]+', line)
+                r'(?:\s*static\s*int\s*)?([a-zA-Z0-9_]+)\(\s*r_device\s+\*\s*[a-z]+\s*,\s*(?:bitbuffer_t|uint8_t\s+const)\s+\*\s*[a-z]+', line)
             if m:
                 # print(m.group(1))
                 fName = m.group(1)

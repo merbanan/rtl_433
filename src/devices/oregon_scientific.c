@@ -148,6 +148,7 @@ static uint64_t cm180_total(uint8_t const *msg)
     return val;
 }
 
+/** Check the nibble sum of a message, returns 0 if it is correct. */
 static int validate_os_checksum(r_device *decoder, uint8_t const *msg, int checksum_nibble_idx)
 {
     // Oregon Scientific v2.1 and v3 checksum is a    1 byte    'sum of nibbles' checksum.
@@ -177,6 +178,7 @@ static int validate_os_checksum(r_device *decoder, uint8_t const *msg, int check
     }
 }
 
+/** Check the length and the checksum of a v2.1 message, returns 0 if both are correct. */
 static int validate_os_v2_message(r_device *decoder, uint8_t const *msg, int bits_expected, int msg_bits,
         int nibbles_in_checksum)
 {
@@ -206,8 +208,9 @@ static int oregon_scientific_v2_1_decode(r_device *decoder, bitbuffer_t *bitbuff
         return DECODE_ABORT_EARLY;
     }
 
-    bitbuffer_t databits = {0};
-    uint8_t const *msg = databits.bb[0];
+    uint8_t databits[22] = {0};
+    unsigned databits_len = 0;
+    uint8_t const *msg = databits;
 
     // Possible    v2.1 Protocol message
     unsigned int sync_test_val = ((unsigned)b[3] << 24) | (b[4] << 16) | (b[5] << 8) | (b[6]);
@@ -229,13 +232,13 @@ static int oregon_scientific_v2_1_decode(r_device *decoder, bitbuffer_t *bitbuff
         decoder_logf(decoder, 1, __func__, "OS v2.1 sync %08x found, decode at bit %d", sync_test_val, pattern_index);
 
         //decoder_log_bitrow(decoder, 0, __func__, b, bitbuffer->bits_per_row[0], "Raw OS v2 bits");
-        bitbuffer_manchester_decode(bitbuffer, 0, pattern_index + 40, &databits, 173);
-        reflect_nibbles(databits.bb[0], (databits.bits_per_row[0]+7)/8);
-        //decoder_logf_bitbuffer(decoder, 0, __func__, &databits, "MC OS v2 bits (from %d+40)", pattern_index);
+        bitbuffer_manchester_decode(bitbuffer, 0, pattern_index + 40, databits, &databits_len, 173);
+        reflect_nibbles(databits, (databits_len+7)/8);
+        //decoder_logf_bitrow(decoder, 0, __func__, databits, databits_len, "MC OS v2 bits (from %d+40)", pattern_index);
 
         break;
     }
-    int msg_bits = databits.bits_per_row[0];
+    int msg_bits = databits_len;
 
     int sensor_id   = (msg[0] << 8) | msg[1];
     int channel     = (msg[2] >> 4) & 0x0f;

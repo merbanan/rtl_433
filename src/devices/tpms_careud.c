@@ -50,19 +50,20 @@ static int tpms_careud_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     }
     pos += sizeof(sync) * 8;
 
-    bitbuffer_t packet = {0};
-    bitbuffer_manchester_decode(bitbuffer, 0, pos, &packet, 9 * 8);
-    bitbuffer_invert(&packet);
-    uint8_t *b = packet.bb[0];
+    uint8_t packet[9] = {0};
+    unsigned packet_len = 0;
+    bitbuffer_manchester_decode(bitbuffer, 0, pos, packet, &packet_len, 9 * 8);
+    bitrow_invert(packet, packet_len);
+    uint8_t *b = packet;
 
     int data_len;
-    if (packet.bits_per_row[0] >= 7 * 8 && crc16(b, 7, 0x8005, 0) == 0) {
+    if (packet_len >= 7 * 8 && crc16(b, 7, 0x8005, 0) == 0) {
         data_len = 5;
     }
-    else if (packet.bits_per_row[0] >= 9 * 8 && crc16(b, 9, 0x8005, 0) == 0) {
+    else if (packet_len >= 9 * 8 && crc16(b, 9, 0x8005, 0) == 0) {
         data_len = 7;
     }
-    else if (packet.bits_per_row[0] < 7 * 8) {
+    else if (packet_len < 7 * 8) {
         return DECODE_ABORT_LENGTH;
     }
     else {

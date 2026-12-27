@@ -81,7 +81,8 @@ Audi Pressure Alert:
 
 static int tpms_bmw_decode(r_device *decoder, bitbuffer_t *bitbuffer)
 {
-    bitbuffer_t decoded = { 0 };
+    uint8_t decoded[11] = {0};
+    unsigned decoded_len = 0;
     uint8_t *b;
     // preamble is aa59
     uint8_t const preamble_pattern[] = {0xaa, 0x59};
@@ -105,13 +106,13 @@ static int tpms_bmw_decode(r_device *decoder, bitbuffer_t *bitbuffer)
 
     decoder_log_bitrow(decoder, 2, __func__, bitbuffer->bb[0], bitbuffer->bits_per_row[0], "MSG");
 
-    bitbuffer_manchester_decode(bitbuffer, 0, pos + sizeof(preamble_pattern) * 8, &decoded, len_msg * 8);
+    bitbuffer_manchester_decode(bitbuffer, 0, pos + sizeof(preamble_pattern) * 8, decoded, &decoded_len, len_msg * 8);
 
-    decoder_log_bitrow(decoder, 2, __func__, decoded.bb[0], decoded.bits_per_row[0], "MC");
+    decoder_log_bitrow(decoder, 2, __func__, decoded, decoded_len, "MC");
 
-    if (decoded.bits_per_row[0] < 88) {
+    if (decoded_len < 88) {
         // Check if Audi
-        if (decoded.bits_per_row[0] >= 64 ) {
+        if (decoded_len >= 64 ) {
             len_msg = 8;
         }
         else {
@@ -120,11 +121,11 @@ static int tpms_bmw_decode(r_device *decoder, bitbuffer_t *bitbuffer)
         }
     }
 
-    bitbuffer_invert(&decoded); // MC Zerobit
-    decoder_log_bitrow(decoder, 2, __func__, decoded.bb[0], decoded.bits_per_row[0], "MC inverted");
-    b = decoded.bb[0];
+    bitrow_invert(decoded, decoded_len); // MC Zerobit
+    decoder_log_bitrow(decoder, 2, __func__, decoded, decoded_len, "MC inverted");
+    b = decoded;
     if (crc8(b, len_msg, 0x2f, 0xaa)) {
-        decoder_logf(decoder, 1, __func__, "crc error, expected %02x, calculated %02x", b[11], crc8(b, len_msg, 0x2f, 0xaa));
+        decoder_logf(decoder, 1, __func__, "crc error, expected %02x, calculated %02x", b[len_msg - 1], crc8(b, len_msg - 1, 0x2f, 0xaa));
         return DECODE_FAIL_MIC; // crc mismatch
     }
     decoder_log(decoder, 2, __func__, "BMW or Audi found");

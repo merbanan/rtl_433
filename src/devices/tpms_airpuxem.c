@@ -36,18 +36,19 @@ Data layout (nibbles):
 
 static int tpms_airpuxem_decode(r_device *decoder, bitbuffer_t *bitbuffer, unsigned row, unsigned bitpos)
 {
-    bitbuffer_t dec = {0};
+    uint8_t dec[45] = {0};
+    unsigned dec_len = 0;
     uint8_t *b;
 
     // Decode up to ~200 bits of Manchester into a temp buffer
-    bitbuffer_manchester_decode(bitbuffer, row, bitpos, &dec, 354);
-    if (dec.bits_per_row[0] < 84) {  // need at least 4 ("FIVE") + 64 (CRC'ed data) + 8 (CRC) + 8 (CRC again) = 84 bits
+    bitbuffer_manchester_decode(bitbuffer, row, bitpos, dec, &dec_len, 354);
+    if (dec_len < 84) {  // need at least 4 ("FIVE") + 64 (CRC'ed data) + 8 (CRC) + 8 (CRC again) = 84 bits
         return DECODE_FAIL_SANITY;
     }
 
-    b = dec.bb[0];
+    b = dec;
 
-    unsigned nbits  = dec.bits_per_row[0];
+    unsigned nbits  = dec_len;
 
     // Basic structural checks
     if ((b[0] >> 4) != 0x5) {
@@ -56,12 +57,12 @@ static int tpms_airpuxem_decode(r_device *decoder, bitbuffer_t *bitbuffer, unsig
 
     // Compute CRC over 84 bits starting right after the 4-bit constant header (FIVE)
     uint8_t payload[16] = {0};
-    bitbuffer_extract_bytes(&dec, 0, 4, payload, 64);
+    bitrow_extract_bytes(dec, dec_len, 4, payload, 64);
     uint8_t crc_calc = crc8(payload, 8, 0x2f, 0xaa);
 
     // Extract two CRC bytes following the 4+64-bit payload
     uint8_t crcs[2] = {0};
-    bitbuffer_extract_bytes(&dec, 0, 4 + 64, crcs, 16);
+    bitrow_extract_bytes(dec, dec_len, 4 + 64, crcs, 16);
     if (crcs[0] != crc_calc) {
         decoder_logf(decoder, 2, __func__, "CRC mismatch calc=%02x exp0=%02x exp1=%02x len=%u", crc_calc, crcs[0], crcs[1], nbits);
         return DECODE_FAIL_MIC;
@@ -69,7 +70,7 @@ static int tpms_airpuxem_decode(r_device *decoder, bitbuffer_t *bitbuffer, unsig
 
     // Extract bitstream starting at bit offset 4
     uint8_t id_bytes[10] = {0};
-    bitbuffer_extract_bytes(&dec, 0, 4, id_bytes, 10 * 8);
+    bitrow_extract_bytes(dec, dec_len, 4, id_bytes, 10 * 8);
     unsigned id = ((unsigned)id_bytes[0] << 24) | (id_bytes[1] << 16) | (id_bytes[2] << 8) | id_bytes[3];
 
 

@@ -98,12 +98,13 @@ static int oria_wa150km_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     bitbuffer_invert(bitbuffer);
 
     // Manchester decode the row
-    bitbuffer_t manchester_buffer = {0};
-    bitbuffer_manchester_decode(bitbuffer, r, 0, &manchester_buffer, ORIA_WA150KM_BITLEN);
+    uint8_t manchester_buffer[29] = {0};
+    unsigned manchester_buffer_len = 0;
+    bitbuffer_manchester_decode(bitbuffer, r, 0, manchester_buffer, &manchester_buffer_len, ORIA_WA150KM_BITLEN);
 
     // Checksum: Oregon Scientific v3 style nibble checksum, computed
     // before reflect_bytes() (see file doc comment).
-    uint8_t *m = manchester_buffer.bb[0];
+    uint8_t *m = manchester_buffer;
     int sum = 0;
     for (int i = 0; i < 15; i++) {
         sum += oria_reflect4(oria_nibble(m, 7 + i));
@@ -116,9 +117,9 @@ static int oria_wa150km_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     }
 
     // Reflect bits in each byte
-    reflect_bytes(manchester_buffer.bb[0], (manchester_buffer.bits_per_row[0] + 7) / 8);
+    reflect_bytes(manchester_buffer, (manchester_buffer_len + 7) / 8);
 
-    b = manchester_buffer.bb[0];
+    b = manchester_buffer;
 
     // Extract channel (upper nibble + 1)
     uint8_t channel = ((b[5] >> 4) & 0x0F) + 1;

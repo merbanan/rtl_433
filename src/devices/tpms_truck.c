@@ -51,15 +51,16 @@ Example data:
 
 static int tpms_truck_decode(r_device *decoder, bitbuffer_t *bitbuffer, unsigned row, unsigned bitpos)
 {
-    bitbuffer_t packet_bits = {0};
-    bitbuffer_manchester_decode(bitbuffer, row, bitpos, &packet_bits, 76);
+    uint8_t packet_bits[10] = {0};
+    unsigned packet_bits_len = 0;
+    bitbuffer_manchester_decode(bitbuffer, row, bitpos, packet_bits, &packet_bits_len, 76);
 
-    if (packet_bits.bits_per_row[row] < 76) {
+    if (packet_bits_len < 76) {
         return 0; // DECODE_FAIL_SANITY;
     }
 
     uint8_t b[9] = {0};
-    bitbuffer_extract_bytes(&packet_bits, 0, 4, b, 72);
+    bitrow_extract_bytes(packet_bits, packet_bits_len, 4, b, 72);
 
     // reject all-zero data, the XOR checksum can't catch it
     if (!b[0] && !b[1] && !b[2] && !b[3]) {

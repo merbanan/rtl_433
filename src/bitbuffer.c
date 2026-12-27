@@ -132,19 +132,23 @@ void bitbuffer_add_sync(bitbuffer_t *bits)
     bits->syncs_before_row[bits->num_rows - 1]++;
 }
 
+void bitrow_invert(uint8_t *bitrow, unsigned bit_len)
+{
+    if (bit_len == 0) {
+        return;
+    }
+    unsigned const last_col  = (bit_len - 1) / 8;
+    unsigned const last_bits = ((bit_len - 1) % 8) + 1;
+    for (unsigned col = 0; col <= last_col; ++col) {
+        bitrow[col] = ~bitrow[col]; // Invert
+    }
+    bitrow[last_col] ^= 0xFF >> last_bits; // Re-invert unused bits in last byte
+}
+
 void bitbuffer_invert(bitbuffer_t *bits)
 {
     for (unsigned row = 0; row < bits->num_rows; ++row) {
-        if (bits->bits_per_row[row] > 0) {
-            uint8_t *b = bits->bb[row];
-
-            unsigned const last_col  = (bits->bits_per_row[row] - 1) / 8;
-            unsigned const last_bits = ((bits->bits_per_row[row] - 1) % 8) + 1;
-            for (unsigned col = 0; col <= last_col; ++col) {
-                b[col] = ~b[col]; // Invert
-            }
-            b[last_col] ^= 0xFF >> last_bits; // Re-invert unused bits in last byte
-        }
+        bitrow_invert(bits->bb[row], bits->bits_per_row[row]);
     }
 }
 
@@ -188,7 +192,7 @@ void bitbuffer_nrzm_decode(bitbuffer_t *bits)
     }
 }
 
-unsigned bitbuffer_extract_bytes(bitbuffer_t const *bitbuffer, unsigned row,
+unsigned bitrow_extract_bytes(uint8_t const *bitrow, unsigned bit_len,
         unsigned pos, uint8_t *out, unsigned len)
 {
     if (len == 0) {
@@ -197,15 +201,8 @@ unsigned bitbuffer_extract_bytes(bitbuffer_t const *bitbuffer, unsigned row,
     // Decoders rely on zero padding if the row is too short
     memset(out, 0, (len + 7) / 8);
 
-    if (row >= bitbuffer->num_rows) {
-        // we could report a decoder error here
-        return 0; // Given row is out of bounds
-    }
-
-    uint8_t const *bits       = bitbuffer->bb[row];
-    unsigned const bits_len   = bitbuffer->bits_per_row[row];
     // Remaining bits after pos
-    unsigned const bits_avail = pos <= bits_len ? bits_len - pos : 0;
+    unsigned const bits_avail = pos <= bit_len ? bit_len - pos : 0;
     // Requested bits bounded by available bits after pos
     unsigned const len_avail  = len <= bits_avail ? len : bits_avail;
 
@@ -213,7 +210,7 @@ unsigned bitbuffer_extract_bytes(bitbuffer_t const *bitbuffer, unsigned row,
         return 0; // Given pos is out of bounds
     }
     if ((pos & 7) == 0) {
-        memcpy(out, bits + (pos / 8), (len_avail + 7) / 8);
+        memcpy(out, bitrow + (pos / 8), (len_avail + 7) / 8);
     }
     else {
         unsigned shift = 8 - (pos & 7);
@@ -223,12 +220,12 @@ unsigned bitbuffer_extract_bytes(bitbuffer_t const *bitbuffer, unsigned row,
         uint16_t word;
         pos = pos >> 3; // Convert to bytes
 
-        word = bits[pos];
+        word = bitrow[pos];
 
         while (bytes--) {
             word <<= 8;
             if (++pos <= last) {
-                word |= bits[pos];
+                word |= bitrow[pos];
             }
             *(p++) = word >> shift;
         }
@@ -237,6 +234,14 @@ unsigned bitbuffer_extract_bytes(bitbuffer_t const *bitbuffer, unsigned row,
         out[(len_avail - 1) / 8] &= 0xff00 >> (len_avail & 7); // mask off bottom bits
     }
     return len_avail;
+}
+
+unsigned bitbuffer_extract_bytes(bitbuffer_t const *bitbuffer, unsigned row,
+        unsigned pos, uint8_t *out, unsigned len)
+{
+    // a row out of bounds is the same as an empty row, we could report a decoder error here
+    unsigned const bit_len = row < bitbuffer->num_rows ? bitbuffer->bits_per_row[row] : 0;
+    return bitrow_extract_bytes(bitbuffer->bb[bit_len ? row : 0], bit_len, pos, out, len);
 }
 
 // If we make this an inline function instead of a macro, it means we don't
@@ -273,14 +278,26 @@ unsigned bitbuffer_search(bitbuffer_t *bitbuffer, unsigned row, unsigned start,
     return len;
 }
 
-unsigned bitbuffer_manchester_decode(bitbuffer_t *inbuf, unsigned row, unsigned start,
-        bitbuffer_t *outbuf, unsigned max)
+/// Append a bit to a zeroed row if there is space left.
+static inline void append_bit(uint8_t *bitrow, unsigned *bit_len, unsigned max, int bit)
 {
-    uint8_t *bits     = inbuf->bb[row];
-    unsigned int len  = inbuf->bits_per_row[row];
-    unsigned int ipos = start;
+    if (*bit_len < max) {
+        bitrow[*bit_len / 8] |= bit << (7 - *bit_len % 8);
+        *bit_len += 1;
+    }
+}
 
-    if (max && len > start + (max * 2)) {
+unsigned bitbuffer_manchester_decode(bitbuffer_t const *inbuf, unsigned row, unsigned start,
+        uint8_t *out, unsigned *out_len, unsigned max)
+{
+    uint8_t const *bits = inbuf->bb[row];
+    unsigned len        = inbuf->bits_per_row[row];
+    unsigned ipos       = start;
+
+    *out_len = 0;
+    memset(out, 0, (max + 7) / 8);
+
+    if (len > start + (max * 2)) {
         len = start + (max * 2);
     }
 
@@ -294,21 +311,24 @@ unsigned bitbuffer_manchester_decode(bitbuffer_t *inbuf, unsigned row, unsigned 
             break;
         }
 
-        bitbuffer_add_bit(outbuf, bit2);
+        append_bit(out, out_len, max, bit2);
     }
 
     return ipos;
 }
 
-unsigned bitbuffer_differential_manchester_decode(bitbuffer_t *inbuf, unsigned row, unsigned start,
-        bitbuffer_t *outbuf, unsigned max)
+unsigned bitbuffer_differential_manchester_decode(bitbuffer_t const *inbuf, unsigned row, unsigned start,
+        uint8_t *out, unsigned *out_len, unsigned max)
 {
-    uint8_t *bits     = inbuf->bb[row];
-    unsigned int len  = inbuf->bits_per_row[row];
-    unsigned int ipos = start;
+    uint8_t const *bits = inbuf->bb[row];
+    unsigned len        = inbuf->bits_per_row[row];
+    unsigned ipos       = start;
     uint8_t bit1, bit2 = 0;
 
-    if (max && len > start + (max * 2)) {
+    *out_len = 0;
+    memset(out, 0, (max + 7) / 8);
+
+    if (len > start + (max * 2)) {
         len = start + (max * 2);
     }
 
@@ -321,7 +341,7 @@ unsigned bitbuffer_differential_manchester_decode(bitbuffer_t *inbuf, unsigned r
 
         if (bit1 != bit2) {
             if (bit2 != bit3) {
-                bitbuffer_add_bit(outbuf, 0);
+                append_bit(out, out_len, max, 0);
             }
             else {
                 bit2 = bit1;
@@ -344,10 +364,10 @@ unsigned bitbuffer_differential_manchester_decode(bitbuffer_t *inbuf, unsigned r
         bit2 = bit_at(bits, ipos++);
 
         if (bit1 == bit2) {
-            bitbuffer_add_bit(outbuf, 1);
+            append_bit(out, out_len, max, 1);
         }
         else {
-            bitbuffer_add_bit(outbuf, 0);
+            append_bit(out, out_len, max, 0);
         }
     }
 

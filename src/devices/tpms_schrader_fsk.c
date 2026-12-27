@@ -79,16 +79,17 @@ static int tpms_schrader_fsk_decode(r_device *decoder, bitbuffer_t *bitbuffer)
         return DECODE_ABORT_LENGTH;
     }
 
-    bitbuffer_t decoded = {0};
-    bitbuffer_manchester_decode(bitbuffer, 0, pos, &decoded, 72);
-    if (decoded.bits_per_row[0] < 72) {
-        decoder_logf(decoder, 2, __func__, "Manchester decode stopped after %u bits", decoded.bits_per_row[0]);
+    uint8_t decoded[9] = {0};
+    unsigned decoded_len = 0;
+    bitbuffer_manchester_decode(bitbuffer, 0, pos, decoded, &decoded_len, 72);
+    if (decoded_len < 72) {
+        decoder_logf(decoder, 2, __func__, "Manchester decode stopped after %u bits", decoded_len);
         return DECODE_FAIL_SANITY;
     }
 
     // This sensor uses the opposite polarity to rtl_433's Manchester decoder.
-    bitbuffer_invert(&decoded);
-    uint8_t *b = decoded.bb[0];
+    bitrow_invert(decoded, decoded_len);
+    uint8_t *b = decoded;
 
     // An idle signal decodes to all zeros, which passes the checksum.
     if (!b[0] && !b[1] && !b[2] && !b[3]) {

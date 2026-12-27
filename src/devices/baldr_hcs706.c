@@ -69,15 +69,15 @@ static int baldr_hcs706_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     // There might be extra bits before the sync byte,
     // try start offsets until sync and checksum line up.
     uint8_t *b = NULL;
-    bitbuffer_t decoded = {0};
+    uint8_t decoded[28] = {0};
+    unsigned decoded_len = 0;
     for (int start = 0; start <= 4; ++start) {
-        bitbuffer_clear(&decoded);
-        bitbuffer_manchester_decode(bitbuffer, row, start, &decoded, 14 * 2 * 8);
-        bitbuffer_invert(&decoded);
-        if (decoded.bits_per_row[0] < 14 * 8) {
+        bitbuffer_manchester_decode(bitbuffer, row, start, decoded, &decoded_len, 14 * 2 * 8);
+        bitrow_invert(decoded, decoded_len);
+        if (decoded_len < 14 * 8) {
             continue;
         }
-        b = decoded.bb[0];
+        b = decoded;
         reflect_bytes(b, 14);
         if (b[0] != 0x55) { // Header sync word
             continue;

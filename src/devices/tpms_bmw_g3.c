@@ -51,7 +51,8 @@ Data layout {81} 10 x 8 (Gen2):
 
 static int tpms_bmwg3_decode(r_device *decoder, bitbuffer_t *bitbuffer)
 {
-    bitbuffer_t decoded = { 0 };
+    uint8_t decoded[11] = {0};
+    unsigned decoded_len = 0;
     uint8_t *b;
     // preamble = 0xcccd
     uint8_t const preamble_pattern[] = {0xcc, 0xcd};
@@ -70,12 +71,12 @@ static int tpms_bmwg3_decode(r_device *decoder, bitbuffer_t *bitbuffer)
 
     decoder_log_bitrow(decoder, 1, __func__, bitbuffer->bb[0], bitbuffer->bits_per_row[0], "MSG");
 
-    bitbuffer_differential_manchester_decode(bitbuffer, 0, pos + sizeof(preamble_pattern) * 8, &decoded, 88); // 11 * 8
+    bitbuffer_differential_manchester_decode(bitbuffer, 0, pos + sizeof(preamble_pattern) * 8, decoded, &decoded_len, 88); // 11 * 8
 
-    decoder_log_bitrow(decoder, 2, __func__, decoded.bb[0], decoded.bits_per_row[0], "DMC");
+    decoder_log_bitrow(decoder, 2, __func__, decoded, decoded_len, "DMC");
 
     // Based on the length decide if Gen2 (10 bytes, 81 bits) or Gen3 (11 bytes, 89 bits).
-    int msg_len = decoded.bits_per_row[0];
+    int msg_len = decoded_len;
     int is_gen2 = 0;
 
     if (80 <= msg_len && msg_len < 88 ) { // could be Gen2
@@ -86,7 +87,7 @@ static int tpms_bmwg3_decode(r_device *decoder, bitbuffer_t *bitbuffer)
         return DECODE_ABORT_LENGTH;
     }
 
-    b = decoded.bb[0];
+    b = decoded;
 
     if (crc16(b, 11 - is_gen2, 0x1021, 0x0000)) {
         decoder_logf(decoder, 1, __func__, "crc error, expected %02x%02x, calculated %04x", b[9 - is_gen2], b[10 - is_gen2], crc16(b, 11 - is_gen2, 0x1021, 0x0000));

@@ -51,12 +51,13 @@ static int twogig_key2e_decode(r_device *decoder, bitbuffer_t *bitbuffer)
         return DECODE_ABORT_EARLY;
     }
 
-    bitbuffer_t decoded = {0};
-    bitbuffer_manchester_decode(bitbuffer, row, raw_pos + 24, &decoded, 72);
-    if (decoded.bits_per_row[0] < 72) {
+    uint8_t decoded[9] = {0};
+    unsigned decoded_len = 0;
+    bitbuffer_manchester_decode(bitbuffer, row, raw_pos + 24, decoded, &decoded_len, 72);
+    if (decoded_len < 72) {
         return DECODE_ABORT_LENGTH;
     }
-    memcpy(b, decoded.bb[0], 9);
+    memcpy(b, decoded, 9);
 
     if (b[4] != 0x25) {
         return DECODE_ABORT_EARLY;

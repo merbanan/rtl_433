@@ -265,15 +265,16 @@ static int schrader_SMD3MA4_family_decode(r_device *decoder, bitbuffer_t *bitbuf
     }
 
     // Check and decode the Manchester bits
-    bitbuffer_t decoded = {0};
+    uint8_t decoded[(NUM_BITS_DATA + 7) / 8] = {0};
+    unsigned decoded_len = 0;
     unsigned ret = bitbuffer_manchester_decode(bitbuffer, 0, bitpos,
-            &decoded, NUM_BITS_DATA);
+            decoded, &decoded_len, NUM_BITS_DATA);
     if (ret != bitpos + NUM_BITS_DATA * 2) {
         decoder_log(decoder, 2, __func__, "invalid Manchester data");
         return DECODE_FAIL_MIC;
     }
-    bitbuffer_invert(&decoded);
-    uint8_t *b = decoded.bb[0];
+    bitrow_invert(decoded, decoded_len);
+    uint8_t *b = decoded;
 
     // reject all-zero data
     if (!b[0] && !b[1] && !b[2] && !b[3]) {

@@ -32,16 +32,17 @@ Packet nibbles:
 
 static int tpms_ave_decode(r_device *decoder, bitbuffer_t *bitbuffer, unsigned row, unsigned bitpos)
 {
-    bitbuffer_t packet_bits = {0};
+    uint8_t packet_bits[20] = {0};
+    unsigned packet_bits_len = 0;
 
-    bitbuffer_differential_manchester_decode(bitbuffer, row, bitpos, &packet_bits, 160);
+    bitbuffer_differential_manchester_decode(bitbuffer, row, bitpos, packet_bits, &packet_bits_len, 160);
 
-    if (packet_bits.bits_per_row[row] < 64) {
+    if (packet_bits_len < 64) {
         return DECODE_ABORT_LENGTH; // too short to be a whole packet
     }
-    decoder_log_bitbuffer(decoder, 1, __func__, &packet_bits, "");
+    decoder_log_bitrow(decoder, 1, __func__, packet_bits, packet_bits_len, "");
 
-    uint8_t *b = packet_bits.bb[row];
+    uint8_t *b = packet_bits;
 
     if (crc8(b, 8, 0x31, 0xff) != 0) {
         return DECODE_FAIL_MIC; // bad checksum
@@ -123,8 +124,8 @@ static int tpms_ave_callback(r_device *decoder, bitbuffer_t *bitbuffer)
     for (row = 0; row < bitbuffer->num_rows; ++row) {
         bitpos = 0;
         // Find a preamble with enough bits after it that it could be a complete packet
-        while ((bitpos = bitbuffer_search(bitbuffer, 0, bitpos, preamble_pattern, 32)) + 132 <=
-                bitbuffer->bits_per_row[0]) {
+        while ((bitpos = bitbuffer_search(bitbuffer, row, bitpos, preamble_pattern, 32)) + 132 <=
+                bitbuffer->bits_per_row[row]) {
             ret = tpms_ave_decode(decoder, bitbuffer, row, bitpos + 32);
             if (ret > 0) {
                 events += ret;
