@@ -103,15 +103,14 @@ static int cavius_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     }
 
     /* clang-format off */
-    data_t *data = data_make(
-            "model",        "",             DATA_STRING, "Cavius-Security",
-            "id",           "Device ID",    DATA_INT,    sender_id,
-            "battery_ok",   "Battery",      DATA_INT,    !batt_low,
-            "net_id",       "Net ID",       DATA_INT,    net_id,
-            "message",      "Message",      DATA_INT,    message,
-            "text",         "Description",  DATA_STRING, text,
-            "mic",          "Integrity",    DATA_STRING, "CRC",
-            NULL);
+    data_t *data = data_new();
+    data_str(data, "model",        "",             NULL,         "Cavius-Security");
+    data_int(data, "id",           "Device ID",    NULL,         sender_id);
+    data_int(data, "battery_ok",   "Battery",      NULL,         !batt_low);
+    data_int(data, "net_id",       "Net ID",       NULL,         net_id);
+    data_int(data, "message",      "Message",      NULL,         message);
+    data_str(data, "text",         "Description",  NULL,         text);
+    data_str(data, "mic",          "Integrity",    NULL,         "CRC");
     /* clang-format on */
 
     decoder_output_data(decoder, data);
@@ -204,13 +203,12 @@ static int cavius_door_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     snprintf(id_str, sizeof(id_str), "%02x%02x%02x%02x%02x%02x", b[1], b[2], b[3], b[4], b[5], b[6]);
 
     /* clang-format off */
-    data_t *data = data_make(
-            "model",    "",             DATA_STRING, "Cavius-Door",
-            "id",       "",             DATA_STRING, id_str,
-            "state",    "",             DATA_STRING, state,
-            "counter",  "",             DATA_INT,    b[0],
-            "mic",      "",             DATA_STRING, "CRC",
-            NULL);
+    data_t *data = data_new();
+    data_str(data, "model",    "",             NULL,         "Cavius-Door");
+    data_str(data, "id",       "",             NULL,         id_str);
+    data_str(data, "state",    "",             NULL,         state);
+    data_int(data, "counter",  "",             NULL,         b[0]);
+    data_str(data, "mic",      "",             NULL,         "CRC");
     /* clang-format on */
 
     decoder_output_data(decoder, data);

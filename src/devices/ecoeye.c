@@ -86,12 +86,11 @@ static int ecoeye_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     int used = (msg[2] << 8) | msg[3];
 
     /* clang-format off */
-    data_t *data = data_make(
-            "model",            "",             DATA_STRING, "EcoEye",
-            "current_used_A",   "Used",         DATA_FORMAT, "%.2f A", DATA_DOUBLE, used * 0.01f,
-            "current_pv_A",     "PV",           DATA_FORMAT, "%.2f A", DATA_DOUBLE, pv * 0.01f,
-            "mic",              "Integrity",    DATA_STRING, "CHECKSUM",
-            NULL);
+    data_t *data = data_new();
+    data_str(data, "model",            "",             NULL,         "EcoEye");
+    data_dbl(data, "current_used_A",   "Used",         "%.2f A",     used * 0.01f);
+    data_dbl(data, "current_pv_A",     "PV",           "%.2f A",     pv * 0.01f);
+    data_str(data, "mic",              "Integrity",    NULL,         "CHECKSUM");
     /* clang-format on */
 
     decoder_output_data(decoder, data);

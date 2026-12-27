@@ -155,17 +155,20 @@ static int shenzhen_wale_wl_th6r_decode(r_device *decoder, bitbuffer_t *bitbuffe
     decoder_logf(decoder, 2, __func__, "Row index %d is valid", row);
 
     /* clang-format off */
-    data_t *data = data_make(
-            "model",            "Model",            DATA_STRING,    "WL-TH6R",
-            "id",               "Sensor ID",        DATA_FORMAT,    "%06X", DATA_INT, sensor_id,
-            "battery_ok",       "Battery",          DATA_COND,      battery_pct < 20, DATA_INT, 0, // The mobile app sends a low battery notification below 20%
-            "battery_pct",      "Battery level",    DATA_FORMAT,    "%d %%", DATA_INT, battery_pct, // Note: this might change with #3103
-            "temperature_C",    "Temperature",      DATA_FORMAT,    "%.1f C", DATA_DOUBLE, temp_c,
-            "humidity",         "Humidity",         DATA_FORMAT,    "%d %%", DATA_INT, humidity_pct,
-            "pairing",          "Pairing?",         DATA_COND,      pairing, DATA_INT, pairing,
-            "cycle",            "Cycle",            DATA_INT,       cycle,
-            "mic",              "Integrity",        DATA_STRING,    "CHECKSUM", // With a very loose definition of "checksum"
-            NULL);
+    data_t *data = data_new();
+    data_str(data, "model",            "Model",            NULL,         "WL-TH6R");
+    data_int(data, "id",               "Sensor ID",        "%06X",       sensor_id);
+    if (battery_pct < 20) {
+        data_int(data, "battery_ok",       "Battery",          NULL,         0); // The mobile app sends a low battery notification below 20%
+    }
+    data_int(data, "battery_pct",      "Battery level",    "%d %%",      battery_pct); // Note: this might change with #3103
+    data_dbl(data, "temperature_C",    "Temperature",      "%.1f C",     temp_c);
+    data_int(data, "humidity",         "Humidity",         "%d %%",      humidity_pct);
+    if (pairing) {
+        data_int(data, "pairing",          "Pairing?",         NULL,         pairing);
+    }
+    data_int(data, "cycle",            "Cycle",            NULL,         cycle);
+    data_str(data, "mic",              "Integrity",        NULL,         "CHECKSUM"); // With a very loose definition of "checksum"
     /* clang-format on */
 
     decoder_output_data(decoder, data);

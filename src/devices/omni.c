@@ -152,15 +152,14 @@ static int omni_decode(r_device *decoder, bitbuffer_t *bitbuffer)
         float volts   = ((float)(b[8])) * 0.01 + 3.00;
         // Make the data descriptor
         /* clang-format off */
-        data = data_make(
-            "model",           "",                                               DATA_STRING, "Omni-Multisensor",
-            "id",              "Id",                                             DATA_INT,     id,
-            "channel",         "Format",                                         DATA_INT,     message_fmt,
-            "temperature_C"  , "Core Temperature",   DATA_FORMAT, "%.2f ˚C",     DATA_DOUBLE,  itemp_c,
-            "voltage_V",       "VCC voltage",        DATA_FORMAT, "%.2f V",      DATA_DOUBLE,  volts,
-            "payload",         "Payload",                                        DATA_STRING,  hexstring,
-            "mic",             "Integrity",                                      DATA_STRING,  "CRC",
-            NULL);
+        data = data_new();
+        data_str(data, "model",           "",                                               NULL,         "Omni-Multisensor");
+        data_int(data, "id",              "Id",                                             NULL,         id);
+        data_int(data, "channel",         "Format",                                         NULL,         message_fmt);
+        data_dbl(data, "temperature_C"  , "Core Temperature",   "%.2f ˚C",   itemp_c);
+        data_dbl(data, "voltage_V",       "VCC voltage",        "%.2f V",     volts);
+        data_str(data, "payload",         "Payload",                                        NULL,         hexstring);
+        data_str(data, "mic",             "Integrity",                                      NULL,         "CRC");
         /* clang-format on */
         break;
 
@@ -173,18 +172,17 @@ static int omni_decode(r_device *decoder, bitbuffer_t *bitbuffer)
         volts         = ((float)(b[8])) * 0.01 + 3.00;
         // Make the data descriptor
         /* clang-format off */
-        data = data_make(
-            "model",           "",                                               DATA_STRING, "Omni-Multisensor",
-            "id",              "Id",                                             DATA_INT,     id,
-            "channel",         "Format",                                         DATA_INT,     message_fmt,
-            "temperature_C"  , "Indoor Temperature", DATA_FORMAT, "%.2f ˚C",     DATA_DOUBLE,  itemp_c,
-            "temperature_2_C", "Outdoor Temperature",DATA_FORMAT, "%.2f ˚C",     DATA_DOUBLE,  otemp_c,
-            "humidity",        "Indoor Humidity",    DATA_FORMAT, "%.0f %%",     DATA_DOUBLE,  ihum,
-            "light_pct",       "Light",              DATA_FORMAT, "%.0f %%",     DATA_DOUBLE,  light,
-            "pressure_hPa",    "BarometricPressure", DATA_FORMAT, "%.1f hPa",    DATA_DOUBLE,  press,
-            "voltage_V",       "VCC voltage",        DATA_FORMAT, "%.2f V",      DATA_DOUBLE,  volts,
-            "mic",             "Integrity",                                      DATA_STRING,  "CRC",
-            NULL);
+        data = data_new();
+        data_str(data, "model",           "",                                               NULL,         "Omni-Multisensor");
+        data_int(data, "id",              "Id",                                             NULL,         id);
+        data_int(data, "channel",         "Format",                                         NULL,         message_fmt);
+        data_dbl(data, "temperature_C"  , "Indoor Temperature", "%.2f ˚C",   itemp_c);
+        data_dbl(data, "temperature_2_C", "Outdoor Temperature","%.2f ˚C",   otemp_c);
+        data_dbl(data, "humidity",        "Indoor Humidity",    "%.0f %%",    ihum);
+        data_dbl(data, "light_pct",       "Light",              "%.0f %%",    light);
+        data_dbl(data, "pressure_hPa",    "BarometricPressure", "%.1f hPa",   press);
+        data_dbl(data, "voltage_V",       "VCC voltage",        "%.2f V",     volts);
+        data_str(data, "mic",             "Integrity",                                      NULL,         "CRC");
         /* clang-format on */
         break;
 
@@ -196,13 +194,12 @@ static int omni_decode(r_device *decoder, bitbuffer_t *bitbuffer)
             ptr += sprintf(ptr, "%02x", b[ij]);
         }
         // Make the data descriptor
-        data = data_make(
-            "model",   "",          DATA_STRING, "Omni-Multisensor",
-            "id",      "Id",        DATA_INT,     id,
-            "channel", "Format",    DATA_INT,     message_fmt,
-            "payload", "Payload",   DATA_STRING,  hexstring,
-            "mic",     "Integrity", DATA_STRING,  "CRC",
-            NULL);
+        data = data_new();
+        data_str(data, "model",   "",          NULL,         "Omni-Multisensor");
+        data_int(data, "id",      "Id",        NULL,         id);
+        data_int(data, "channel", "Format",    NULL,         message_fmt);
+        data_str(data, "payload", "Payload",   NULL,         hexstring);
+        data_str(data, "mic",     "Integrity", NULL,         "CRC");
         break;
 
         /* New decoders follow here */

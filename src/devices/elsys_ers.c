@@ -181,16 +181,25 @@ static int elsys_ers_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     char counter[11];
     lorawan_format_reverse(dev_addr, &bitbuffer->bb[0][1], 4);
     snprintf(counter, sizeof(counter), "%u", frame.fcnt);
-    data_t *data = data_make(
-            "model",    "",        DATA_COND, eye, DATA_STRING, "ELSYS-ERSEye",
-            "model",    "",        DATA_COND, voc, DATA_STRING, "ELSYS-ERSVOC",
-            "model",    "",        DATA_COND, sound, DATA_STRING, "ELSYS-ERSSound",
-            "model",    "",        DATA_COND, co2, DATA_STRING, "ELSYS-ERSCO2",
-            "model",    "",        DATA_COND, other, DATA_STRING, "ELSYS-ERS",
-            "id",       "DevAddr", DATA_STRING, dev_addr,
-            "fport",    "FPort",   DATA_INT, frame.fport,
-            "fcnt",     "FCnt",    DATA_STRING, counter,
-            NULL);
+    data_t *data = data_new();
+    if (eye) {
+        data_str(data, "model",    "",        NULL,         "ELSYS-ERSEye");
+    }
+    if (voc) {
+        data_str(data, "model",    "",        NULL,         "ELSYS-ERSVOC");
+    }
+    if (sound) {
+        data_str(data, "model",    "",        NULL,         "ELSYS-ERSSound");
+    }
+    if (co2) {
+        data_str(data, "model",    "",        NULL,         "ELSYS-ERSCO2");
+    }
+    if (other) {
+        data_str(data, "model",    "",        NULL,         "ELSYS-ERS");
+    }
+    data_str(data, "id",       "DevAddr", NULL,         dev_addr);
+    data_int(data, "fport",    "FPort",   NULL,         frame.fport);
+    data_str(data, "fcnt",     "FCnt",    NULL,         counter);
     if (measurements[0x01].present) {
         int16_t const raw = (int16_t)read_be16(measurements[0x01].value);
         float const value = raw * 0.1f;

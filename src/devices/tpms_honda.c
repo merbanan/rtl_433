@@ -90,15 +90,14 @@ static int tpms_honda_callback(r_device *decoder, bitbuffer_t *bitbuffer)
     snprintf(id_str, sizeof(id_str), "%08x", id);
 
     /* clang-format off */
-    data_t *data = data_make(
-            "model",            "",             DATA_STRING, "Honda-TRW",
-            "type",             "",             DATA_STRING, "TPMS",
-            "id",               "",             DATA_STRING, id_str,
-            "pressure_PSI",     "Pressure",     DATA_FORMAT, "%.1f PSI", DATA_DOUBLE, (double)pressure_psi,
-            "temperature_C",    "Temperature",  DATA_FORMAT, "%d C", DATA_INT, temperature_C,
-            "flags",            "Flags",        DATA_FORMAT, "%02x", DATA_INT, flags,
-            "mic",              "Integrity",    DATA_STRING, "CRC",
-            NULL);
+    data_t *data = data_new();
+    data_str(data, "model",            "",             NULL,         "Honda-TRW");
+    data_str(data, "type",             "",             NULL,         "TPMS");
+    data_str(data, "id",               "",             NULL,         id_str);
+    data_dbl(data, "pressure_PSI",     "Pressure",     "%.1f PSI",   (double)pressure_psi);
+    data_int(data, "temperature_C",    "Temperature",  "%d C",       temperature_C);
+    data_int(data, "flags",            "Flags",        "%02x",       flags);
+    data_str(data, "mic",              "Integrity",    NULL,         "CRC");
     /* clang-format on */
 
     decoder_output_data(decoder, data);

@@ -91,14 +91,13 @@ static int tpms_jansite_ty588_decode(r_device *decoder, bitbuffer_t *bitbuffer, 
             b[0], b[1], b[2], b[3], b[4], b[5], b[6]);
 
     /* clang-format off */
-    data_t *data = data_make(
-            "model",         "",            DATA_STRING, "Jansite-TY588",
-            "type",          "",            DATA_STRING, "TPMS",
-            "pressure_kPa",  "Pressure",    DATA_FORMAT, "%.1f kPa", DATA_DOUBLE, (double)pressure_raw * 2.5,
-            "temperature_C", "Temperature", DATA_FORMAT, "%.0f C",   DATA_DOUBLE, (double)temperature,
-            "code",          "",            DATA_STRING, code_str,
-            "mic",           "Integrity",   DATA_STRING, "CHECKSUM",
-            NULL);
+    data_t *data = data_new();
+    data_str(data, "model",         "",            NULL,         "Jansite-TY588");
+    data_str(data, "type",          "",            NULL,         "TPMS");
+    data_dbl(data, "pressure_kPa",  "Pressure",    "%.1f kPa",   (double)pressure_raw * 2.5);
+    data_dbl(data, "temperature_C", "Temperature", "%.0f C",     (double)temperature);
+    data_str(data, "code",          "",            NULL,         code_str);
+    data_str(data, "mic",           "Integrity",   NULL,         "CHECKSUM");
     /* clang-format on */
 
     decoder_output_data(decoder, data);

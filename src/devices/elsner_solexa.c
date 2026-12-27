@@ -267,15 +267,20 @@ static int elsner_solexa_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     }
 
     /* clang-format off */
-    data_t *data = data_make(
-            "model",    "",             DATA_STRING, "Elsner-Solexa",
-            "id",       "Sync/ID",      DATA_STRING, id_str,
-            "rolling",  "Rolling state", DATA_COND, param_ok, DATA_STRING, rolling_str,
-            "counter",  "Counter",      DATA_COND, param_ok, DATA_INT, counter,
-            "command",  "Command",      DATA_COND, command != NULL, DATA_STRING, command ? command : "",
-            "data",     "Data",         DATA_STRING, payload_str,
-            "mic",      "Integrity",    DATA_STRING, "CRC",
-            NULL);
+    data_t *data = data_new();
+    data_str(data, "model",    "",             NULL,         "Elsner-Solexa");
+    data_str(data, "id",       "Sync/ID",      NULL,         id_str);
+    if (param_ok) {
+        data_str(data, "rolling",  "Rolling state", NULL,         rolling_str);
+    }
+    if (param_ok) {
+        data_int(data, "counter",  "Counter",      NULL,         counter);
+    }
+    if (command != NULL) {
+        data_str(data, "command",  "Command",      NULL,         command ? command : "");
+    }
+    data_str(data, "data",     "Data",         NULL,         payload_str);
+    data_str(data, "mic",      "Integrity",    NULL,         "CRC");
     /* clang-format on */
 
     decoder_output_data(decoder, data);

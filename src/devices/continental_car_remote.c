@@ -103,15 +103,14 @@ static int continental_car_remote_decode(r_device *decoder, bitbuffer_t *bitbuff
     /* clang-format on */
 
     /* clang-format off */
-    data_t *data = data_make(
-            "model",       "model",       DATA_STRING, "Continental-KR5V2X",
-            "id",          "ID",          DATA_STRING, id_str,
-            "encrypted",   "",            DATA_STRING, encrypted_str,
-            "sequence",    "Sequence",    DATA_INT,    sequence,
-            "button_code", "Button Code", DATA_INT,    button,
-            "button_str",  "Button",      DATA_STRING, button_str,
-            "mic",         "Integrity",   DATA_STRING, "CHECKSUM",
-            NULL);
+    data_t *data = data_new();
+    data_str(data, "model",       "model",       NULL,         "Continental-KR5V2X");
+    data_str(data, "id",          "ID",          NULL,         id_str);
+    data_str(data, "encrypted",   "",            NULL,         encrypted_str);
+    data_int(data, "sequence",    "Sequence",    NULL,         sequence);
+    data_int(data, "button_code", "Button Code", NULL,         button);
+    data_str(data, "button_str",  "Button",      NULL,         button_str);
+    data_str(data, "mic",         "Integrity",   NULL,         "CHECKSUM");
     /* clang-format on */
 
     decoder_output_data(decoder, data);
@@ -214,14 +213,13 @@ static int honda_keyfob_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     /* clang-format on */
 
     /* clang-format off */
-    data_t *data = data_make(
-            "model",       "model",     DATA_STRING, "Honda-KR5V2X1X",
-            "id",          "Device ID", DATA_FORMAT, "%08x", DATA_INT, device_id,
-            "event",       "Event",     DATA_STRING, event_str,
-            "counter",     "Counter",   DATA_FORMAT, "%06x", DATA_INT, device_counter,
-            "code",        "Code",      DATA_FORMAT, "%08x", DATA_INT, rolling_code,
-            "mic",         "Integrity", DATA_STRING, "CRC",
-            NULL);
+    data_t *data = data_new();
+    data_str(data, "model",       "model",     NULL,         "Honda-KR5V2X1X");
+    data_int(data, "id",          "Device ID", "%08x",       device_id);
+    data_str(data, "event",       "Event",     NULL,         event_str);
+    data_int(data, "counter",     "Counter",   "%06x",       device_counter);
+    data_int(data, "code",        "Code",      "%08x",       rolling_code);
+    data_str(data, "mic",         "Integrity", NULL,         "CRC");
     /* clang-format on */
 
     decoder_output_data(decoder, data);

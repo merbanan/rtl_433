@@ -85,15 +85,14 @@ static int baldr_therm_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     int startup  = (b[6] & 0x08);
 
     /* clang-format off */
-    data_t *data = data_make(
-            "model",            "",             DATA_STRING, "Baldr-E0666TH",
-            "id",               "ID",           DATA_INT,    id,
-            "channel",          "Channel",      DATA_INT,    channel,
-            "battery_ok",       "Battery",      DATA_INT,    !!battery,
-            "temperature_C",    "Temperature",  DATA_FORMAT, "%.1f C", DATA_DOUBLE, temp_c,
-            "humidity",         "Humidity",     DATA_FORMAT, "%u %%", DATA_INT, humidity,
-            "startup",          "Startup",      DATA_INT,    !!startup,
-            NULL);
+    data_t *data = data_new();
+    data_str(data, "model",            "",             NULL,         "Baldr-E0666TH");
+    data_int(data, "id",               "ID",           NULL,         id);
+    data_int(data, "channel",          "Channel",      NULL,         channel);
+    data_int(data, "battery_ok",       "Battery",      NULL,         !!battery);
+    data_dbl(data, "temperature_C",    "Temperature",  "%.1f C",     temp_c);
+    data_int(data, "humidity",         "Humidity",     "%u %%",      humidity);
+    data_int(data, "startup",          "Startup",      NULL,         !!startup);
     /* clang-format on */
 
     decoder_output_data(decoder, data);

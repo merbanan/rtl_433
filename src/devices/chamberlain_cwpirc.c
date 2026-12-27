@@ -217,13 +217,12 @@ static int chamberlain_cwpirc_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     snprintf(id_str, sizeof(id_str), "%010llx", (long long unsigned)canonical_id);
 
     /* clang-format off */
-    data_t *data = data_make(
-        "model",       "Model",     DATA_STRING,   "Chamberlain-CWPIRC",
-        "id",          "",          DATA_STRING,   id_str,
-        "battery_ok",  "Battery",   DATA_INT,      !battery_low,
-        "rolling",     "Rolling",   DATA_INT,      (int)rolling,
-        "mic",         "Integrity", DATA_STRING,   "CRC",
-        NULL);
+    data_t *data = data_new();
+    data_str(data, "model",       "Model",     NULL,         "Chamberlain-CWPIRC");
+    data_str(data, "id",          "",          NULL,         id_str);
+    data_int(data, "battery_ok",  "Battery",   NULL,         !battery_low);
+    data_int(data, "rolling",     "Rolling",   NULL,         (int)rolling);
+    data_str(data, "mic",         "Integrity", NULL,         "CRC");
     /* clang-format on */
 
     decoder_output_data(decoder, data);

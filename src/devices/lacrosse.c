@@ -143,24 +143,24 @@ static int lacrossetx_decode(r_device *decoder, bitbuffer_t *bitbuffer)
         if (msg_type == 0x00) {
             float temp_c = msg_value - 50.0f;
             /* clang-format off */
-            data_t *data = data_make(
-                    "model",            "",             DATA_STRING, "LaCrosse-TX",
-                    "id",               "",             DATA_INT,    sensor_id,
-                    "temperature_C",    "Temperature",  DATA_FORMAT, "%.1f C", DATA_DOUBLE, temp_c,
-                    "mic",              "Integrity",    DATA_STRING, "PARITY",
-                    NULL);
+            data_t *data = data_new();
+            data_str(data, "model",            "",             NULL,         "LaCrosse-TX");
+            data_int(data, "id",               "",             NULL,         sensor_id);
+            data_dbl(data, "temperature_C",    "Temperature",  "%.1f C",     temp_c);
+            data_str(data, "mic",              "Integrity",    NULL,         "PARITY");
             /* clang-format on */
             decoder_output_data(decoder, data);
             events++;
         }
         else if (msg_type == 0x0E) {
             /* clang-format off */
-            data_t *data = data_make(
-                    "model",            "",             DATA_STRING, "LaCrosse-TX",
-                    "id",               "",             DATA_INT,    sensor_id,
-                    "humidity",         "Humidity",     DATA_COND,   msg_value_raw != 0xff, DATA_FORMAT, "%.1f %%", DATA_DOUBLE, msg_value,
-                    "mic",              "Integrity",    DATA_STRING, "PARITY",
-                    NULL);
+            data_t *data = data_new();
+            data_str(data, "model",            "",             NULL,         "LaCrosse-TX");
+            data_int(data, "id",               "",             NULL,         sensor_id);
+            if (msg_value_raw != 0xff) {
+                data_dbl(data, "humidity",         "Humidity",     "%.1f %%",    msg_value);
+            }
+            data_str(data, "mic",              "Integrity",    NULL,         "PARITY");
             /* clang-format on */
             decoder_output_data(decoder, data);
             events++;
@@ -168,13 +168,12 @@ static int lacrossetx_decode(r_device *decoder, bitbuffer_t *bitbuffer)
         else if (msg_type == 0x0A) {
             float rain_in = msg_value_raw * 0.0105f;
             /* clang-format off */
-            data_t *data = data_make(
-                    "model",            "",             DATA_STRING, "LaCrosse-TX5U",
-                    "id",               "",             DATA_INT,    sensor_id,
-                    "rain_in",          "Total rain",   DATA_FORMAT, "%.4f in", DATA_DOUBLE, rain_in,
-                    "rain_raw",         "Raw rain",     DATA_INT,    msg_value_raw,
-                    "mic",              "Integrity",    DATA_STRING, "PARITY",
-                    NULL);
+            data_t *data = data_new();
+            data_str(data, "model",            "",             NULL,         "LaCrosse-TX5U");
+            data_int(data, "id",               "",             NULL,         sensor_id);
+            data_dbl(data, "rain_in",          "Total rain",   "%.4f in",    rain_in);
+            data_int(data, "rain_raw",         "Raw rain",     NULL,         msg_value_raw);
+            data_str(data, "mic",              "Integrity",    NULL,         "PARITY");
             /* clang-format on */
             decoder_output_data(decoder, data);
             events++;

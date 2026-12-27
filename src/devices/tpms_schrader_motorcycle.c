@@ -95,14 +95,13 @@ static int tpms_schrader_motorcycle_decode(r_device *decoder, bitbuffer_t *bitbu
     float temperature_C     = (b[5] - 50);
 
     /* clang-format off */
-    data_t *data = data_make(
-            "model",               "",                DATA_STRING, "Schrader-Motorcycle",
-            "type",                "",                DATA_STRING, "TPMS",
-            "id",                  "",                DATA_FORMAT, "%u", DATA_INT, id,
-            "pressure_kPa",        "Pressure",        DATA_FORMAT, "%.1f kPa", DATA_DOUBLE, (double)pressure_kPa,
-            "temperature_C",       "Temperature",     DATA_FORMAT, "%.1f C",   DATA_DOUBLE, temperature_C,
-            "mic",                 "Integrity",       DATA_STRING, "CRC",
-            NULL);
+    data_t *data = data_new();
+    data_str(data, "model",               "",                NULL,         "Schrader-Motorcycle");
+    data_str(data, "type",                "",                NULL,         "TPMS");
+    data_int(data, "id",                  "",                "%u",         id);
+    data_dbl(data, "pressure_kPa",        "Pressure",        "%.1f kPa",   (double)pressure_kPa);
+    data_dbl(data, "temperature_C",       "Temperature",     "%.1f C",     temperature_C);
+    data_str(data, "mic",                 "Integrity",       NULL,         "CRC");
     /* clang-format on */
 
     decoder_output_data(decoder, data);

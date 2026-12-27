@@ -99,15 +99,14 @@ static int gm_car_remote_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     /* clang-format on */
 
     /* clang-format off */
-    data_t *data = data_make(
-            "model",       "model",       DATA_STRING, "GM-ABO1502T",
-            "id",          "ID",          DATA_STRING, id_str,
-            "encrypted",   "",            DATA_STRING, encrypted_str,
-            "button_code", "Button Code", DATA_INT,    button,
-            "button_str",  "Button",      DATA_STRING, button_str,
-            "sequence",    "Sequence",    DATA_INT,    sequence,
-            "mic",         "Integrity",   DATA_STRING, "CHECKSUM",
-            NULL);
+    data_t *data = data_new();
+    data_str(data, "model",       "model",       NULL,         "GM-ABO1502T");
+    data_str(data, "id",          "ID",          NULL,         id_str);
+    data_str(data, "encrypted",   "",            NULL,         encrypted_str);
+    data_int(data, "button_code", "Button Code", NULL,         button);
+    data_str(data, "button_str",  "Button",      NULL,         button_str);
+    data_int(data, "sequence",    "Sequence",    NULL,         sequence);
+    data_str(data, "mic",         "Integrity",   NULL,         "CHECKSUM");
     /* clang-format on */
 
     decoder_output_data(decoder, data);

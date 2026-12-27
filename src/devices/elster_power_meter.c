@@ -241,20 +241,31 @@ static int elster_power_meter_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     }
 
     /* clang-format off */
-    data_t *data = data_make(
-            "model",        "",             DATA_STRING, "Elster-PowerMeter",
-            "id",           "Meter ID",     DATA_STRING, src_str,
-            "dst",          "Collector ID (LAN ID)", DATA_STRING, dst_str,
-            "flags",        "Flags",        DATA_FORMAT, "%02x", DATA_INT, flags,
-            "frame_type",   "Frame Type",   DATA_COND, is_beacon,   DATA_STRING, "beacon",
-            "ctr",          "Counter",      DATA_COND, has_hourly,  DATA_INT, ctr,
-            "cur_hour",     "Current Hour", DATA_COND, has_hourly,  DATA_INT, cur_hour,
-            "last_hour",    "Last Hour",    DATA_COND, has_hourly,  DATA_INT, last_hour,
-            "hourly_kWh",   "Hourly",       DATA_COND, has_hourly,  DATA_STRING, hourly_str,
-            "reading_kWh",  "Reading",      DATA_COND, has_reading, DATA_FORMAT, "%.0f kWh", DATA_DOUBLE, (double)meter_kwh,
-            "data_raw",     "Undecoded data", DATA_STRING, data_raw,
-            "mic",          "Integrity",    DATA_STRING, "CRC",
-            NULL);
+    data_t *data = data_new();
+    data_str(data, "model",        "",             NULL,         "Elster-PowerMeter");
+    data_str(data, "id",           "Meter ID",     NULL,         src_str);
+    data_str(data, "dst",          "Collector ID (LAN ID)", NULL,         dst_str);
+    data_int(data, "flags",        "Flags",        "%02x",       flags);
+    if (is_beacon) {
+        data_str(data, "frame_type",   "Frame Type",   NULL,         "beacon");
+    }
+    if (has_hourly) {
+        data_int(data, "ctr",          "Counter",      NULL,         ctr);
+    }
+    if (has_hourly) {
+        data_int(data, "cur_hour",     "Current Hour", NULL,         cur_hour);
+    }
+    if (has_hourly) {
+        data_int(data, "last_hour",    "Last Hour",    NULL,         last_hour);
+    }
+    if (has_hourly) {
+        data_str(data, "hourly_kWh",   "Hourly",       NULL,         hourly_str);
+    }
+    if (has_reading) {
+        data_dbl(data, "reading_kWh",  "Reading",      "%.0f kWh",   (double)meter_kwh);
+    }
+    data_str(data, "data_raw",     "Undecoded data", NULL,         data_raw);
+    data_str(data, "mic",          "Integrity",    NULL,         "CRC");
     /* clang-format on */
 
     decoder_output_data(decoder, data);
@@ -394,19 +405,28 @@ static int elster_power_meter2_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     }
 
     /* clang-format off */
-    data_t *data = data_make(
-            "model",    "",                      DATA_STRING, "Elster-PowerMeter2",
-            "id",       "Meter ID",              DATA_STRING, src_str,
-            "dst",      "Destination ID",        DATA_STRING, dst_str,
-            "mesh",     "Mesh Frame",            DATA_INT,    is_mesh,
-            "msg",      "Message Class",         DATA_COND, msg >= 0, DATA_STRING, msg_str,
-            "nbr_ids",  "Neighbour IDs",         DATA_COND, nbr_ids[0] != '\0', DATA_STRING, nbr_ids,
-            "timestamp", "Timestamp",            DATA_COND, has_reading, DATA_STRING, timestamp,
-            "energy_import_kWh", "Import Energy", DATA_COND, has_reading, DATA_FORMAT, "%.3f kWh", DATA_DOUBLE, (double)import_kwh,
-            "energy_export_kWh", "Export Energy", DATA_COND, has_reading, DATA_FORMAT, "%.3f kWh", DATA_DOUBLE, (double)export_kwh,
-            "data_raw", "Raw data",              DATA_STRING, data_raw,
-            "mic",      "Integrity",             DATA_STRING, "CRC",
-            NULL);
+    data_t *data = data_new();
+    data_str(data, "model",    "",                      NULL,         "Elster-PowerMeter2");
+    data_str(data, "id",       "Meter ID",              NULL,         src_str);
+    data_str(data, "dst",      "Destination ID",        NULL,         dst_str);
+    data_int(data, "mesh",     "Mesh Frame",            NULL,         is_mesh);
+    if (msg >= 0) {
+        data_str(data, "msg",      "Message Class",         NULL,         msg_str);
+    }
+    if (nbr_ids[0] != '\0') {
+        data_str(data, "nbr_ids",  "Neighbour IDs",         NULL,         nbr_ids);
+    }
+    if (has_reading) {
+        data_str(data, "timestamp", "Timestamp",            NULL,         timestamp);
+    }
+    if (has_reading) {
+        data_dbl(data, "energy_import_kWh", "Import Energy", "%.3f kWh",   (double)import_kwh);
+    }
+    if (has_reading) {
+        data_dbl(data, "energy_export_kWh", "Export Energy", "%.3f kWh",   (double)export_kwh);
+    }
+    data_str(data, "data_raw", "Raw data",              NULL,         data_raw);
+    data_str(data, "mic",      "Integrity",             NULL,         "CRC");
     /* clang-format on */
 
     decoder_output_data(decoder, data);

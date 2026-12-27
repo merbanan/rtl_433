@@ -121,12 +121,15 @@ static int lacrossews_callback(r_device *decoder, bitbuffer_t *bitbuffer)
                 temp_c = (msg_value_bcd - 300) * 0.1f;
 
             /* clang-format off */
-            data = data_make(
-                    "model",            "",             DATA_COND, ws_id == 0x6, DATA_STRING, "LaCrosse-WS3600",
-                    "model",            "",             DATA_COND, ws_id != 0x6, DATA_STRING, "LaCrosse-WS2310",
-                    "id",               "",             DATA_INT,    sensor_id,
-                    "temperature_C",    "Temperature",  DATA_FORMAT, "%.1f C", DATA_DOUBLE, temp_c,
-                    NULL);
+            data = data_new();
+            if (ws_id == 0x6) {
+                data_str(data, "model",            "",             NULL,         "LaCrosse-WS3600");
+            }
+            if (ws_id != 0x6) {
+                data_str(data, "model",            "",             NULL,         "LaCrosse-WS2310");
+            }
+            data_int(data, "id",               "",             NULL,         sensor_id);
+            data_dbl(data, "temperature_C",    "Temperature",  "%.1f C",     temp_c);
             /* clang-format on */
 
             decoder_output_data(decoder, data);
@@ -141,12 +144,15 @@ static int lacrossews_callback(r_device *decoder, bitbuffer_t *bitbuffer)
             }
 
             /* clang-format off */
-            data = data_make(
-                    "model",            "",             DATA_COND, ws_id == 0x6, DATA_STRING, "LaCrosse-WS3600",
-                    "model",            "",             DATA_COND, ws_id != 0x6, DATA_STRING, "LaCrosse-WS2310",
-                    "id",               "",             DATA_INT,    sensor_id,
-                    "humidity",         "Humidity",     DATA_INT,    msg_value_bcd2,
-                    NULL);
+            data = data_new();
+            if (ws_id == 0x6) {
+                data_str(data, "model",            "",             NULL,         "LaCrosse-WS3600");
+            }
+            if (ws_id != 0x6) {
+                data_str(data, "model",            "",             NULL,         "LaCrosse-WS2310");
+            }
+            data_int(data, "id",               "",             NULL,         sensor_id);
+            data_int(data, "humidity",         "Humidity",     NULL,         msg_value_bcd2);
             /* clang-format on */
 
             decoder_output_data(decoder, data);
@@ -157,12 +163,15 @@ static int lacrossews_callback(r_device *decoder, bitbuffer_t *bitbuffer)
             rain_mm = 0.5180f * msg_value_bin;
 
             /* clang-format off */
-            data = data_make(
-                    "model",            "",             DATA_COND, ws_id == 0x6, DATA_STRING, "LaCrosse-WS3600",
-                    "model",            "",             DATA_COND, ws_id != 0x6, DATA_STRING, "LaCrosse-WS2310",
-                    "id",               "",             DATA_INT,    sensor_id,
-                    "rain_mm",          "Rainfall",     DATA_FORMAT, "%.2f mm", DATA_DOUBLE, rain_mm,
-                    NULL);
+            data = data_new();
+            if (ws_id == 0x6) {
+                data_str(data, "model",            "",             NULL,         "LaCrosse-WS3600");
+            }
+            if (ws_id != 0x6) {
+                data_str(data, "model",            "",             NULL,         "LaCrosse-WS2310");
+            }
+            data_int(data, "id",               "",             NULL,         sensor_id);
+            data_dbl(data, "rain_mm",          "Rainfall",     "%.2f mm",    rain_mm);
             /* clang-format on */
 
             decoder_output_data(decoder, data);
@@ -181,14 +190,21 @@ static int lacrossews_callback(r_device *decoder, bitbuffer_t *bitbuffer)
             }
 
             /* clang-format off */
-            data = data_make(
-                    "model",            "",             DATA_COND, ws_id == 0x6, DATA_STRING, "LaCrosse-WS3600",
-                    "model",            "",             DATA_COND, ws_id != 0x6, DATA_STRING, "LaCrosse-WS2310",
-                    "id",               "",             DATA_INT,    sensor_id,
-                    "wind_avg_m_s",     "Wind speed",   DATA_COND,   msg_type == 3, DATA_FORMAT, "%.1f m/s", DATA_DOUBLE, wind_spd,
-                    "wind_max_m_s",     "Gust speed",   DATA_COND,   msg_type != 3, DATA_FORMAT, "%.1f m/s", DATA_DOUBLE, wind_spd,
-                    "wind_dir_deg",     "Direction",    DATA_DOUBLE, wind_dir,
-                    NULL);
+            data = data_new();
+            if (ws_id == 0x6) {
+                data_str(data, "model",            "",             NULL,         "LaCrosse-WS3600");
+            }
+            if (ws_id != 0x6) {
+                data_str(data, "model",            "",             NULL,         "LaCrosse-WS2310");
+            }
+            data_int(data, "id",               "",             NULL,         sensor_id);
+            if (msg_type == 3) {
+                data_dbl(data, "wind_avg_m_s",     "Wind speed",   "%.1f m/s",   wind_spd);
+            }
+            if (msg_type != 3) {
+                data_dbl(data, "wind_max_m_s",     "Gust speed",   "%.1f m/s",   wind_spd);
+            }
+            data_dbl(data, "wind_dir_deg",     "Direction",    NULL,         wind_dir);
             /* clang-format on */
 
             decoder_output_data(decoder, data);

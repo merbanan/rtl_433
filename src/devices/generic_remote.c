@@ -58,12 +58,11 @@ static int generic_remote_callback(r_device *decoder, bitbuffer_t *bitbuffer)
     *p = '\0';
 
     /* clang-format off */
-    data = data_make(
-            "model",        "",             DATA_STRING, "Generic-Remote",
-            "id",           "House Code",   DATA_INT, id_16b,
-            "cmd",          "Command",      DATA_INT, cmd_8b,
-            "tristate",     "Tri-State",    DATA_STRING, tristate,
-            NULL);
+    data = data_new();
+    data_str(data, "model",        "",             NULL,         "Generic-Remote");
+    data_int(data, "id",           "House Code",   NULL,         id_16b);
+    data_int(data, "cmd",          "Command",      NULL,         cmd_8b);
+    data_str(data, "tristate",     "Tri-State",    NULL,         tristate);
     /* clang-format on */
 
     decoder_output_data(decoder, data);

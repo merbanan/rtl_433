@@ -84,13 +84,12 @@ static int alps_fwb1u545_car_remote_decode(r_device *decoder, bitbuffer_t *bitbu
     /* clang-format on */
 
     /* clang-format off */
-    data_t *data = data_make(
-            "model",       "model",       DATA_STRING, "Alps-FWB1U545",
-            "id",          "ID",          DATA_STRING, id_str,
-            "button_code", "Button Code", DATA_INT,    button,
-            "button_str",  "Button",      DATA_STRING, button_str,
-            "sequence",    "Sequence",    DATA_INT,    sequence,
-            NULL);
+    data_t *data = data_new();
+    data_str(data, "model",       "model",       NULL,         "Alps-FWB1U545");
+    data_str(data, "id",          "ID",          NULL,         id_str);
+    data_int(data, "button_code", "Button Code", NULL,         button);
+    data_str(data, "button_str",  "Button",      NULL,         button_str);
+    data_int(data, "sequence",    "Sequence",    NULL,         sequence);
     /* clang-format on */
 
     decoder_output_data(decoder, data);

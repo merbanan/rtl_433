@@ -90,13 +90,12 @@ static int martec_mplcd_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     int speed = (bytes[1] & 0x03);
 
     /* clang-format off */
-    data_t *data = data_make(
-            "model",            "",     DATA_STRING,    "Martec-MPLCD",
-            "id",               "",     DATA_INT,       channel,
-            "dimmer",           "",     DATA_INT,       dimmer,
-            "speed",            "",     DATA_STRING,    speed_names[speed],
-            "mic",              "",     DATA_STRING,    "CHECKSUM",
-            NULL);
+    data_t *data = data_new();
+    data_str(data, "model",            "",     NULL,         "Martec-MPLCD");
+    data_int(data, "id",               "",     NULL,         channel);
+    data_int(data, "dimmer",           "",     NULL,         dimmer);
+    data_str(data, "speed",            "",     NULL,         speed_names[speed]);
+    data_str(data, "mic",              "",     NULL,         "CHECKSUM");
     /* clang-format on */
 
     decoder_output_data(decoder, data);

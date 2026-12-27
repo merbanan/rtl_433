@@ -73,12 +73,11 @@ static int twogig_key2e_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     snprintf(enc_status, sizeof(enc_status), "%02x%02x", b[5], b[6]);
 
     /* clang-format off */
-    data_t *data = data_make(
-            "model",            "",             DATA_STRING, "TwoGig-KEY2E345",
-            "encrypted_id",     "Encrypted ID", DATA_STRING, enc_id,
-            "encrypted_status", "Encrypted Status", DATA_STRING, enc_status,
-            "mic",              "Integrity",    DATA_STRING, "CRC",
-            NULL);
+    data_t *data = data_new();
+    data_str(data, "model",            "",             NULL,         "TwoGig-KEY2E345");
+    data_str(data, "encrypted_id",     "Encrypted ID", NULL,         enc_id);
+    data_str(data, "encrypted_status", "Encrypted Status", NULL,         enc_status);
+    data_str(data, "mic",              "Integrity",    NULL,         "CRC");
     /* clang-format on */
 
     decoder_output_data(decoder, data);

@@ -84,18 +84,17 @@ static int tpms_jeep_decode(r_device *decoder, bitbuffer_t *bitbuffer, unsigned 
     snprintf(id_str, sizeof(id_str), "%08x", id);
 
     /* clang-format off */
-    data_t *data = data_make(
-            "model",            "",             DATA_STRING, "Jeep",
-            "type",             "",             DATA_STRING, "TPMS",
-            "id",               "",             DATA_STRING, id_str,
-            "state",            "",             DATA_STRING, state_str,
-            "flags",            "",             DATA_INT,    flags,
-            "repeat",           "",             DATA_INT,    repeat,
-            "pressure_kPa",     "Pressure",     DATA_FORMAT, "%.0f kPa", DATA_DOUBLE, (double)pressure * 2.728,
-            "temperature_C",    "Temperature",  DATA_FORMAT, "%.0f C", DATA_DOUBLE, (double)temperature - 50.0,
-            "maybe_battery",    "",             DATA_INT,    maybe_battery,
-            "mic",              "Integrity",    DATA_STRING, "CHECKSUM",
-            NULL);
+    data_t *data = data_new();
+    data_str(data, "model",            "",             NULL,         "Jeep");
+    data_str(data, "type",             "",             NULL,         "TPMS");
+    data_str(data, "id",               "",             NULL,         id_str);
+    data_str(data, "state",            "",             NULL,         state_str);
+    data_int(data, "flags",            "",             NULL,         flags);
+    data_int(data, "repeat",           "",             NULL,         repeat);
+    data_dbl(data, "pressure_kPa",     "Pressure",     "%.0f kPa",   (double)pressure * 2.728);
+    data_dbl(data, "temperature_C",    "Temperature",  "%.0f C",     (double)temperature - 50.0);
+    data_int(data, "maybe_battery",    "",             NULL,         maybe_battery);
+    data_str(data, "mic",              "Integrity",    NULL,         "CHECKSUM");
     /* clang-format on */
 
     decoder_output_data(decoder, data);

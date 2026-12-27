@@ -76,14 +76,13 @@ static int solight_te44_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     float temp_c = (temp_raw >> 4) * 0.1f;
 
     /* clang-format off */
-    data_t *data = data_make(
-            "model",            "",             DATA_STRING, "Solight-TE44",
-            "id",               "Id",           DATA_INT,    id,
-            "channel",          "Channel",      DATA_INT,    channel + 1,
+    data_t *data = data_new();
+    data_str(data, "model",            "",             NULL,         "Solight-TE44");
+    data_int(data, "id",               "Id",           NULL,         id);
+    data_int(data, "channel",          "Channel",      NULL,         channel + 1);
 //            "battery_ok",       "Battery",      DATA_INT,    !!battery,
-            "temperature_C",    "Temperature",  DATA_FORMAT, "%.2f C", DATA_DOUBLE, temp_c,
-            "mic",              "Integrity",    DATA_STRING, "CRC",
-            NULL);
+    data_dbl(data, "temperature_C",    "Temperature",  "%.2f C",     temp_c);
+    data_str(data, "mic",              "Integrity",    NULL,         "CRC");
     /* clang-format on */
 
     decoder_output_data(decoder, data);

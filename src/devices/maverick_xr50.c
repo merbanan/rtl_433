@@ -122,27 +122,34 @@ static int maverick_xr50_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     float p4_set_low  = (p_4_low_raw - 500) * 0.1f;
 
     /* clang-format off */
-   data_t *data = data_make(
-            "model",                "",                 DATA_STRING, "Maverick-XR50",
-            "id",                   "",                 DATA_FORMAT, "%04x",    DATA_INT, id,
-            "probe_1_flags",        "Flags Probe 1",    DATA_FORMAT, "%1x",     DATA_INT, p_1_flags,
-            "temperature_1_C",      "Temperature 1",    DATA_COND, p_1_temp_raw != 0, DATA_FORMAT, "%.1f C", DATA_DOUBLE, p1_temp,
-            "setpoint_high_1_C",    "Setpoint 1 high",  DATA_FORMAT, "%.1f C",  DATA_DOUBLE, p1_set_high,
-            "setpoint_low_1_C",     "Setpoint 1 low",   DATA_FORMAT, "%.1f C",  DATA_DOUBLE, p1_set_low,
-            "probe_2_flags",        "Flags Probe 2",    DATA_FORMAT, "%1x",     DATA_INT, p_2_flags,
-            "temperature_2_C",      "Temperature 2",    DATA_COND, p_2_temp_raw != 0, DATA_FORMAT, "%.1f C", DATA_DOUBLE, p2_temp,
-            "setpoint_high_2_C",    "Setpoint 2 high",  DATA_FORMAT, "%.1f C",  DATA_DOUBLE, p2_set_high,
-            "setpoint_low_2_C",     "Setpoint 2 low",   DATA_FORMAT, "%.1f C",  DATA_DOUBLE, p2_set_low,
-            "probe_3_flags",        "Flags Probe 3",    DATA_FORMAT, "%1x",     DATA_INT, p_3_flags,
-            "temperature_3_C",      "Temperature 3",    DATA_COND, p_3_temp_raw != 0, DATA_FORMAT, "%.1f C", DATA_DOUBLE, p3_temp,
-            "setpoint_high_3_C",    "Setpoint 3 high",  DATA_FORMAT, "%.1f C",  DATA_DOUBLE, p3_set_high,
-            "setpoint_low_3_C",     "Setpoint 3 low",   DATA_FORMAT, "%.1f C",  DATA_DOUBLE, p3_set_low,
-            "probe_4_flags",        "Flags Probe 4",    DATA_FORMAT, "%1x",     DATA_INT, p_4_flags,
-            "temperature_4_C",      "Temperature 4",    DATA_COND, p_4_temp_raw != 0, DATA_FORMAT, "%.1f C", DATA_DOUBLE, p4_temp,
-            "setpoint_high_4_C",    "Setpoint 4 high",  DATA_FORMAT, "%.1f C",  DATA_DOUBLE, p4_set_high,
-            "setpoint_low_4_C",     "Setpoint 4 low",   DATA_FORMAT, "%.1f C",  DATA_DOUBLE, p4_set_low,
-            "mic",                  "Integrity",        DATA_STRING, "CRC",
-            NULL);
+   data_t *data = data_new();
+   data_str(data, "model",                "",                 NULL,         "Maverick-XR50");
+   data_int(data, "id",                   "",                 "%04x",       id);
+   data_int(data, "probe_1_flags",        "Flags Probe 1",    "%1x",        p_1_flags);
+   if (p_1_temp_raw != 0) {
+       data_dbl(data, "temperature_1_C",      "Temperature 1",    "%.1f C",     p1_temp);
+   }
+   data_dbl(data, "setpoint_high_1_C",    "Setpoint 1 high",  "%.1f C",     p1_set_high);
+   data_dbl(data, "setpoint_low_1_C",     "Setpoint 1 low",   "%.1f C",     p1_set_low);
+   data_int(data, "probe_2_flags",        "Flags Probe 2",    "%1x",        p_2_flags);
+   if (p_2_temp_raw != 0) {
+       data_dbl(data, "temperature_2_C",      "Temperature 2",    "%.1f C",     p2_temp);
+   }
+   data_dbl(data, "setpoint_high_2_C",    "Setpoint 2 high",  "%.1f C",     p2_set_high);
+   data_dbl(data, "setpoint_low_2_C",     "Setpoint 2 low",   "%.1f C",     p2_set_low);
+   data_int(data, "probe_3_flags",        "Flags Probe 3",    "%1x",        p_3_flags);
+   if (p_3_temp_raw != 0) {
+       data_dbl(data, "temperature_3_C",      "Temperature 3",    "%.1f C",     p3_temp);
+   }
+   data_dbl(data, "setpoint_high_3_C",    "Setpoint 3 high",  "%.1f C",     p3_set_high);
+   data_dbl(data, "setpoint_low_3_C",     "Setpoint 3 low",   "%.1f C",     p3_set_low);
+   data_int(data, "probe_4_flags",        "Flags Probe 4",    "%1x",        p_4_flags);
+   if (p_4_temp_raw != 0) {
+       data_dbl(data, "temperature_4_C",      "Temperature 4",    "%.1f C",     p4_temp);
+   }
+   data_dbl(data, "setpoint_high_4_C",    "Setpoint 4 high",  "%.1f C",     p4_set_high);
+   data_dbl(data, "setpoint_low_4_C",     "Setpoint 4 low",   "%.1f C",     p4_set_low);
+   data_str(data, "mic",                  "Integrity",        NULL,         "CRC");
     /* clang-format on */
 
     decoder_output_data(decoder, data);

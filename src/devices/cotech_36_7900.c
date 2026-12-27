@@ -74,12 +74,11 @@ static int cotech_36_7900_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     int rain_raw = (b[6] << 4) | (b[7] >> 4);
 
     /* clang-format off */
-    data_t *data = data_make(
-            "model",            "",             DATA_STRING, "Cotech-367900",
-            "id",               "ID",           DATA_FORMAT, "%04x", DATA_INT, id,
-            "temperature_C",    "Temperature",  DATA_FORMAT, "%.1f C", DATA_DOUBLE, (double)temperature_c,
-            "rain_raw",         "Rain",         DATA_INT,    rain_raw,
-            NULL);
+    data_t *data = data_new();
+    data_str(data, "model",            "",             NULL,         "Cotech-367900");
+    data_int(data, "id",               "ID",           "%04x",       id);
+    data_dbl(data, "temperature_C",    "Temperature",  "%.1f C",     (double)temperature_c);
+    data_int(data, "rain_raw",         "Rain",         NULL,         rain_raw);
     /* clang-format on */
 
     decoder_output_data(decoder, data);

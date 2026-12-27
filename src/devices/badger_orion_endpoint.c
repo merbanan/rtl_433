@@ -188,17 +188,18 @@ static int orion_endpoint_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     }
 
     /* clang-format off */
-    data_t *data = data_make(
-            "model",             "",                    DATA_STRING, "Orion-Endpoint",
-            "id",                "",                    DATA_INT,    id,
-            "endpoint_model",    "Endpoint Model",      DATA_STRING, endpoint_model,
-            "leaking",           "Leaking",             DATA_INT,    leaking,
-            "reading",           "Reading",             DATA_INT,    reading_raw,
-            "daily_reading",     "Daily Reading",       DATA_COND,   daily_raw, DATA_INT, daily_raw,
-            "flags_1",           "Flags-1",             DATA_FORMAT, "%06x",    DATA_INT, flags_1,
-            "flags_2",           "Flags-2",             DATA_FORMAT, "%02x",    DATA_INT, flags_2,
-            "mic",               "Integrity",           DATA_STRING, "CRC",
-            NULL);
+    data_t *data = data_new();
+    data_str(data, "model",             "",                    NULL,         "Orion-Endpoint");
+    data_int(data, "id",                "",                    NULL,         id);
+    data_str(data, "endpoint_model",    "Endpoint Model",      NULL,         endpoint_model);
+    data_int(data, "leaking",           "Leaking",             NULL,         leaking);
+    data_int(data, "reading",           "Reading",             NULL,         reading_raw);
+    if (daily_raw) {
+        data_int(data, "daily_reading",     "Daily Reading",       NULL,         daily_raw);
+    }
+    data_int(data, "flags_1",           "Flags-1",             "%06x",       flags_1);
+    data_int(data, "flags_2",           "Flags-2",             "%02x",       flags_2);
+    data_str(data, "mic",               "Integrity",           NULL,         "CRC");
     /* clang-format on */
 
     decoder_output_data(decoder, data);

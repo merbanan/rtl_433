@@ -111,50 +111,47 @@ static int esa_cost_callback(r_device *decoder, bitbuffer_t *bitbuffer)
 
         if (b[3] == 0x01) {
             /* clang-format off */
-            data = data_make(
-                    "model",            "Model",            DATA_STRING, "ESAx000WZ",
-                    "id",               "Id",               DATA_INT, deviceid,
-                    "impulses",         "Impulses",         DATA_INT, impulses_val,
-                    "impulses_total",   "Impulses Total",   DATA_INT, impulses_total,
-                    "impulse_constant", "Impulse Constant", DATA_INT, impulse_constant,
-                    "total_kWh",        "Energy Total",     DATA_DOUBLE, energy_total_val,
-                    "impulse_kWh",      "Energy Impulse",   DATA_DOUBLE, energy_impulse_val,
-                    "sequence_id",      "Sequence ID",      DATA_INT, sequence_id,
-                    "is_retry",         "Is Retry",         DATA_INT, is_retry,
-                    "mic",              "Integrity",        DATA_STRING, "CRC",
-                    NULL);
+            data = data_new();
+            data_str(data, "model",            "Model",            NULL,         "ESAx000WZ");
+            data_int(data, "id",               "Id",               NULL,         deviceid);
+            data_int(data, "impulses",         "Impulses",         NULL,         impulses_val);
+            data_int(data, "impulses_total",   "Impulses Total",   NULL,         impulses_total);
+            data_int(data, "impulse_constant", "Impulse Constant", NULL,         impulse_constant);
+            data_dbl(data, "total_kWh",        "Energy Total",     NULL,         energy_total_val);
+            data_dbl(data, "impulse_kWh",      "Energy Impulse",   NULL,         energy_impulse_val);
+            data_int(data, "sequence_id",      "Sequence ID",      NULL,         sequence_id);
+            data_int(data, "is_retry",         "Is Retry",         NULL,         is_retry);
+            data_str(data, "mic",              "Integrity",        NULL,         "CRC");
             /* clang-format on */
         }
         else if (b[3] == 0x03) {
             /* clang-format off */
-            data = data_make(
-                    "model",            "Model",            DATA_STRING, "ESA1000Z",
-                    "id",               "Id",               DATA_INT, deviceid,
-                    "impulses",         "Impulses",         DATA_INT, impulses_val,
-                    "impulses_total",   "Impulses Total",   DATA_INT, impulses_total,
-                    "impulse_constant", "Impulse Constant", DATA_INT, impulse_constant,
-                    "total_kWh",        "Energy Total",     DATA_DOUBLE, energy_total_val,
-                    "impulse_kWh",      "Energy Impulse",   DATA_DOUBLE, energy_impulse_val,
-                    "sequence_id",      "Sequence ID",      DATA_INT, sequence_id,
-                    "is_retry",         "Is Retry",         DATA_INT, is_retry,
-                    "mic",              "Integrity",        DATA_STRING, "CRC",
-                    NULL);
+            data = data_new();
+            data_str(data, "model",            "Model",            NULL,         "ESA1000Z");
+            data_int(data, "id",               "Id",               NULL,         deviceid);
+            data_int(data, "impulses",         "Impulses",         NULL,         impulses_val);
+            data_int(data, "impulses_total",   "Impulses Total",   NULL,         impulses_total);
+            data_int(data, "impulse_constant", "Impulse Constant", NULL,         impulse_constant);
+            data_dbl(data, "total_kWh",        "Energy Total",     NULL,         energy_total_val);
+            data_dbl(data, "impulse_kWh",      "Energy Impulse",   NULL,         energy_impulse_val);
+            data_int(data, "sequence_id",      "Sequence ID",      NULL,         sequence_id);
+            data_int(data, "is_retry",         "Is Retry",         NULL,         is_retry);
+            data_str(data, "mic",              "Integrity",        NULL,         "CRC");
             /* clang-format on */
         }
         else {
             /* clang-format off */
-            data = data_make(
-                    "model",            "Model",            DATA_STRING, "ESA-unknown",
-                    "id",               "Id",               DATA_INT, deviceid,
-                    "impulses",         "Impulses",         DATA_INT, impulses_val,
-                    "impulses_total",   "Impulses Total",   DATA_INT, impulses_total,
-                    "impulse_constant", "Impulse Constant", DATA_INT, impulse_constant,
-                    "total_kWh",        "Energy Total",     DATA_DOUBLE, energy_total_val,
-                    "impulse_kWh",      "Energy Impulse",   DATA_DOUBLE, energy_impulse_val,
-                    "sequence_id",      "Sequence ID",      DATA_INT, sequence_id,
-                    "is_retry",         "Is Retry",         DATA_INT, is_retry,
-                    "mic",              "Integrity",        DATA_STRING, "CRC",
-                    NULL);
+            data = data_new();
+            data_str(data, "model",            "Model",            NULL,         "ESA-unknown");
+            data_int(data, "id",               "Id",               NULL,         deviceid);
+            data_int(data, "impulses",         "Impulses",         NULL,         impulses_val);
+            data_int(data, "impulses_total",   "Impulses Total",   NULL,         impulses_total);
+            data_int(data, "impulse_constant", "Impulse Constant", NULL,         impulse_constant);
+            data_dbl(data, "total_kWh",        "Energy Total",     NULL,         energy_total_val);
+            data_dbl(data, "impulse_kWh",      "Energy Impulse",   NULL,         energy_impulse_val);
+            data_int(data, "sequence_id",      "Sequence ID",      NULL,         sequence_id);
+            data_int(data, "is_retry",         "Is Retry",         NULL,         is_retry);
+            data_str(data, "mic",              "Integrity",        NULL,         "CRC");
             /* clang-format on */
         }
     }
@@ -171,20 +168,19 @@ static int esa_cost_callback(r_device *decoder, bitbuffer_t *bitbuffer)
         power              = (b[6] << 8) | b[7];
 
         /* clang-format off */
-        data = data_make(
-                "model",            "Model",            DATA_STRING, "Gira-EHZ",
-                "id",               "Id",               DATA_INT, deviceid,
-                "impulses",         "Impulses",         DATA_INT, impulses_val,
-                "impulses_total",   "Impulses Total",   DATA_INT, impulses_total,
-                "impulse_constant", "Impulse Constant", DATA_INT, impulse_constant,
-                "total_kWh",        "Energy Total",     DATA_DOUBLE, energy_total_val,
-                "impulse_kWh",      "Energy Impulse",   DATA_DOUBLE, energy_impulse_val,
-                "sequence_id",      "Sequence ID",      DATA_INT, sequence_id,
-                "is_retry",         "Is Retry",         DATA_INT, is_retry,
-                "status",           "Status/Type",      DATA_INT, status,
-                "power",            "Power",            DATA_INT, power,
-                "mic",              "Integrity",        DATA_STRING, "CRC",
-                NULL);
+        data = data_new();
+        data_str(data, "model",            "Model",            NULL,         "Gira-EHZ");
+        data_int(data, "id",               "Id",               NULL,         deviceid);
+        data_int(data, "impulses",         "Impulses",         NULL,         impulses_val);
+        data_int(data, "impulses_total",   "Impulses Total",   NULL,         impulses_total);
+        data_int(data, "impulse_constant", "Impulse Constant", NULL,         impulse_constant);
+        data_dbl(data, "total_kWh",        "Energy Total",     NULL,         energy_total_val);
+        data_dbl(data, "impulse_kWh",      "Energy Impulse",   NULL,         energy_impulse_val);
+        data_int(data, "sequence_id",      "Sequence ID",      NULL,         sequence_id);
+        data_int(data, "is_retry",         "Is Retry",         NULL,         is_retry);
+        data_int(data, "status",           "Status/Type",      NULL,         status);
+        data_int(data, "power",            "Power",            NULL,         power);
+        data_str(data, "mic",              "Integrity",        NULL,         "CRC");
         /* clang-format on */
     }
     else {

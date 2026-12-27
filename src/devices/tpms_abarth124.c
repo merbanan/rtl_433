@@ -134,20 +134,35 @@ static int tpms_abarth124_decode(r_device *decoder, bitbuffer_t *bitbuffer, unsi
     }
 
     /* clang-format off */
-    data_t *data = data_make(
-            "model",            "",             DATA_COND, type == MODEL_TG1C, DATA_STRING, "Abarth-124Spider",
-            "model",            "",             DATA_COND, type == MODEL_Q85,  DATA_STRING, "Shenzhen-EGQQ85",
-            "type",             "",             DATA_STRING, "TPMS",
-            "id",               "",             DATA_STRING, id_str,
-            "flags",            "",             DATA_STRING, flags,
-            "pressure_kPa",     "Pressure",     DATA_COND, type == MODEL_TG1C, DATA_FORMAT, "%.0f kPa", DATA_DOUBLE, (float)press_raw * 1.38,
-            "pressure_kPa",     "Pressure",     DATA_COND, type == MODEL_Q85,  DATA_FORMAT, "%.0f kPa", DATA_DOUBLE, (float)press_raw * 3,
-            "temperature_C",    "Temperature",  DATA_COND, type == MODEL_TG1C, DATA_FORMAT, "%.0f C", DATA_DOUBLE, (float)temp_raw - 50.0,
-            "temperature_C",    "Temperature",  DATA_COND, type == MODEL_Q85,  DATA_FORMAT, "%.0f C", DATA_DOUBLE, (float)temp_raw - 55.0,
-            "status",           "",             DATA_INT, status,
-            "mic",              "Integrity",    DATA_COND, type == MODEL_TG1C, DATA_STRING, "CHECKSUM",
-            "mic",              "Integrity",    DATA_COND, type == MODEL_Q85,  DATA_STRING, "CRC",
-            NULL);
+    data_t *data = data_new();
+    if (type == MODEL_TG1C) {
+        data_str(data, "model",            "",             NULL,         "Abarth-124Spider");
+    }
+    if (type == MODEL_Q85) {
+        data_str(data, "model",            "",             NULL,         "Shenzhen-EGQQ85");
+    }
+    data_str(data, "type",             "",             NULL,         "TPMS");
+    data_str(data, "id",               "",             NULL,         id_str);
+    data_str(data, "flags",            "",             NULL,         flags);
+    if (type == MODEL_TG1C) {
+        data_dbl(data, "pressure_kPa",     "Pressure",     "%.0f kPa",   (float)press_raw * 1.38);
+    }
+    if (type == MODEL_Q85) {
+        data_dbl(data, "pressure_kPa",     "Pressure",     "%.0f kPa",   (float)press_raw * 3);
+    }
+    if (type == MODEL_TG1C) {
+        data_dbl(data, "temperature_C",    "Temperature",  "%.0f C",     (float)temp_raw - 50.0);
+    }
+    if (type == MODEL_Q85) {
+        data_dbl(data, "temperature_C",    "Temperature",  "%.0f C",     (float)temp_raw - 55.0);
+    }
+    data_int(data, "status",           "",             NULL,         status);
+    if (type == MODEL_TG1C) {
+        data_str(data, "mic",              "Integrity",    NULL,         "CHECKSUM");
+    }
+    if (type == MODEL_Q85) {
+        data_str(data, "mic",              "Integrity",    NULL,         "CRC");
+    }
     /* clang-format on */
 
     decoder_output_data(decoder, data);

@@ -398,16 +398,15 @@ static int govee_h5112_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     }
 
     /* clang-format off */
-    data_t *data = data_make(
-            "model",            "",             DATA_STRING, "Govee-H5112",
-            "id",               "",             DATA_STRING, id_str,
-            "id_wire",          "",             DATA_STRING, id_wire_str,
-            "battery_ok",       "Battery",      DATA_INT,    battery_pct > 0,
-            "battery_pct",      "Battery",      DATA_INT,    battery_pct,
-            "temperature_C",    "Temperature",  DATA_FORMAT, "%.1f C", DATA_DOUBLE, probe1_c,
-            "temperature_2_C",  "Temperature2", DATA_FORMAT, "%.1f C", DATA_DOUBLE, probe2_c,
-            "humidity",         "Humidity",     DATA_FORMAT, "%.1f %%", DATA_DOUBLE, humidity,
-            NULL);
+    data_t *data = data_new();
+    data_str(data, "model",            "",             NULL,         "Govee-H5112");
+    data_str(data, "id",               "",             NULL,         id_str);
+    data_str(data, "id_wire",          "",             NULL,         id_wire_str);
+    data_int(data, "battery_ok",       "Battery",      NULL,         battery_pct > 0);
+    data_int(data, "battery_pct",      "Battery",      NULL,         battery_pct);
+    data_dbl(data, "temperature_C",    "Temperature",  "%.1f C",     probe1_c);
+    data_dbl(data, "temperature_2_C",  "Temperature2", "%.1f C",     probe2_c);
+    data_dbl(data, "humidity",         "Humidity",     "%.1f %%",    humidity);
     /* clang-format on */
     if (has_history) {
         data = data_ary(data, "temperature_C_history",   "Temperature history",  NULL, data_array(GOVEE_H5112_HISTORY_COUNT, DATA_DOUBLE, hist_t1));

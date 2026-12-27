@@ -143,12 +143,11 @@ static int chamberlain_code_decode(r_device *decoder, bitbuffer_t *bitbuffer)
         }
 
         /* clang-format off */
-        data_t *data = data_make(
-                "model",    "",             DATA_STRING, "Chamberlain-Code",
-                "bits",     "Bits",         DATA_INT,    bits,
-                "id",       "",             DATA_FORMAT, "%03x", DATA_INT, code,
-                "dip",      "Dip switches", DATA_STRING, dip,
-                NULL);
+        data_t *data = data_new();
+        data_str(data, "model",    "",             NULL,         "Chamberlain-Code");
+        data_int(data, "bits",     "Bits",         NULL,         bits);
+        data_int(data, "id",       "",             "%03x",       code);
+        data_str(data, "dip",      "Dip switches", NULL,         dip);
         /* clang-format on */
 
         decoder_output_data(decoder, data);

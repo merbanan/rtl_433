@@ -183,14 +183,13 @@ static int tfa_30_3307_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     snprintf(id_str, sizeof(id_str), "%06x%06x", (unsigned)(id >> 24), (unsigned)(id & 0xffffff));
 
     /* clang-format off */
-    data_t *data = data_make(
-            "model",        "",             DATA_STRING, "TFA-303307",
-            "id",           "",             DATA_STRING, id_str,
-            "wind_dir_deg", "Wind Direction", DATA_FORMAT, "%.1f", DATA_DOUBLE, (double)direction,
-            "wind_avg_m_s", "Wind Speed",   DATA_FORMAT, "%.1f m/s", DATA_DOUBLE, (double)speed,
-            "wind_max_m_s", "Wind Gust",    DATA_FORMAT, "%.1f m/s", DATA_DOUBLE, (double)gust,
-            "mic",          "Integrity",    DATA_STRING, "CRC",
-            NULL);
+    data_t *data = data_new();
+    data_str(data, "model",        "",             NULL,         "TFA-303307");
+    data_str(data, "id",           "",             NULL,         id_str);
+    data_dbl(data, "wind_dir_deg", "Wind Direction", "%.1f",       (double)direction);
+    data_dbl(data, "wind_avg_m_s", "Wind Speed",   "%.1f m/s",   (double)speed);
+    data_dbl(data, "wind_max_m_s", "Wind Gust",    "%.1f m/s",   (double)gust);
+    data_str(data, "mic",          "Integrity",    NULL,         "CRC");
     /* clang-format on */
 
     decoder_output_data(decoder, data);

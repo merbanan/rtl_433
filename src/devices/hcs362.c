@@ -178,15 +178,14 @@ static int hcs362_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     snprintf(serial_str, sizeof(serial_str), "%07X", serial);
 
     /* clang-format off */
-    data_t *data = data_make(
-            "model",            "",             DATA_STRING,    "Microchip-HCS362",
-            "id",               "",             DATA_STRING,    serial_str,
-            "battery_ok",       "Battery",      DATA_INT,       !battery_low,
-            "button",           "Button",       DATA_INT,       btn_num,
-            "repeat",           "Repeat",       DATA_INT,       queue,
-            "encrypted",        "",             DATA_STRING,    encrypted_str,
-            "mic",              "Integrity",    DATA_STRING,    "CRC",
-            NULL);
+    data_t *data = data_new();
+    data_str(data, "model",            "",             NULL,         "Microchip-HCS362");
+    data_str(data, "id",               "",             NULL,         serial_str);
+    data_int(data, "battery_ok",       "Battery",      NULL,         !battery_low);
+    data_int(data, "button",           "Button",       NULL,         btn_num);
+    data_int(data, "repeat",           "Repeat",       NULL,         queue);
+    data_str(data, "encrypted",        "",             NULL,         encrypted_str);
+    data_str(data, "mic",              "Integrity",    NULL,         "CRC");
     /* clang-format on */
 
     decoder_output_data(decoder, data);

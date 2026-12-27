@@ -114,15 +114,14 @@ static int oil_watchman_advanced_decode(r_device *decoder, bitbuffer_t *bitbuffe
         sprintf(version, "%u.%u.%u.%u", (b[11] & 0x0f), (b[12] & 0x0f), (b[13] & 0x0f), (b[14] & 0x0f));
 
         /* clang-format off */
-        data_t *data = data_make(
-                "model",                "Model",        DATA_STRING, "Oil-SonicAdv",
-                "id",                   "ID",           DATA_FORMAT, "%08d", DATA_INT, serial,
-                "version",              "Version",      DATA_STRING, version,
-                "temperature_C",        "Temperature",  DATA_FORMAT, "%.1f C", DATA_DOUBLE, temperature,
-                "depth_cm",             "Depth",        DATA_INT,    depth,
-                "status",               "Status",       DATA_FORMAT, "%02x", DATA_INT, status,
-                "mic",                  "Integrity",    DATA_STRING, "CRC",
-                NULL);
+        data_t *data = data_new();
+        data_str(data, "model",                "Model",        NULL,         "Oil-SonicAdv");
+        data_int(data, "id",                   "ID",           "%08d",       serial);
+        data_str(data, "version",              "Version",      NULL,         version);
+        data_dbl(data, "temperature_C",        "Temperature",  "%.1f C",     temperature);
+        data_int(data, "depth_cm",             "Depth",        NULL,         depth);
+        data_int(data, "status",               "Status",       "%02x",       status);
+        data_str(data, "mic",                  "Integrity",    NULL,         "CRC");
         /* clang-format on */
 
         decoder_output_data(decoder, data);

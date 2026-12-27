@@ -496,22 +496,29 @@ static int bresser_garden_decode(r_device *decoder, bitbuffer_t *bitbuffer)
 
         // "Bresser-SoilMoisture" "Bresser-WaterTimer"
         /* clang-format off */
-        data_t *data = data_make(
-                "model",         "",            DATA_COND, model_id == BRESSER_SOILMOISTURE, DATA_STRING, "Bresser-SoilMoisture",
-                "model",         "",            DATA_COND, model_id == BRESSER_WATERTIMER,   DATA_STRING, "Bresser-WaterTimer",
-                "model",         "",            DATA_COND, model_id == BRESSER_GATEWAY,      DATA_STRING, "Bresser-Gateway",
-                "model",         "",            DATA_COND, model_id == BRESSER_UNKNOWN,      DATA_STRING, "Bresser-Garden",
-                "msg_name",      "",            DATA_STRING, "Init Pairing",
-                "id",            "",            DATA_FORMAT, "%u", DATA_INT, source_id,
-                "target_id",     "",            DATA_FORMAT, "%u", DATA_INT, target_id,
-                "msg_counter",   "Msg Counter", DATA_INT,    counter,
-                "device_type",   "",            DATA_FORMAT, "%u", DATA_INT, device_type,
-                "firmware",      "Firmware",    DATA_FORMAT, "%u", DATA_INT, firmware,
-                "msg_type",      "",            DATA_FORMAT, "%X", DATA_INT, msg_type,
-                "msg_length",    "",            DATA_FORMAT, "%02X", DATA_INT, msg_length,
-                "msg",           "",            DATA_STRING, msg,
-                "mic",           "Integrity",   DATA_STRING, "CRC",
-                NULL);
+        data_t *data = data_new();
+        if (model_id == BRESSER_SOILMOISTURE) {
+            data_str(data, "model",         "",            NULL,         "Bresser-SoilMoisture");
+        }
+        if (model_id == BRESSER_WATERTIMER) {
+            data_str(data, "model",         "",            NULL,         "Bresser-WaterTimer");
+        }
+        if (model_id == BRESSER_GATEWAY) {
+            data_str(data, "model",         "",            NULL,         "Bresser-Gateway");
+        }
+        if (model_id == BRESSER_UNKNOWN) {
+            data_str(data, "model",         "",            NULL,         "Bresser-Garden");
+        }
+        data_str(data, "msg_name",      "",            NULL,         "Init Pairing");
+        data_int(data, "id",            "",            "%u",         source_id);
+        data_int(data, "target_id",     "",            "%u",         target_id);
+        data_int(data, "msg_counter",   "Msg Counter", NULL,         counter);
+        data_int(data, "device_type",   "",            "%u",         device_type);
+        data_int(data, "firmware",      "Firmware",    "%u",         firmware);
+        data_int(data, "msg_type",      "",            "%X",         msg_type);
+        data_int(data, "msg_length",    "",            "%02X",       msg_length);
+        data_str(data, "msg",           "",            NULL,         msg);
+        data_str(data, "mic",           "Integrity",   NULL,         "CRC");
         /* clang-format on */
 
         decoder_output_data(decoder, data);
@@ -526,21 +533,28 @@ static int bresser_garden_decode(r_device *decoder, bitbuffer_t *bitbuffer)
 
         // "Bresser-SoilMoisture" "Bresser-WaterTimer"
         /* clang-format off */
-        data_t *data = data_make(
-                "model",           "",            DATA_COND, model_id == BRESSER_SOILMOISTURE, DATA_STRING, "Bresser-SoilMoisture",
-                "model",           "",            DATA_COND, model_id == BRESSER_WATERTIMER,   DATA_STRING, "Bresser-WaterTimer",
-                "model",           "",            DATA_COND, model_id == BRESSER_GATEWAY,      DATA_STRING, "Bresser-Gateway",
-                "model",           "",            DATA_COND, model_id == BRESSER_UNKNOWN,      DATA_STRING, "Bresser-Garden",
-                "msg_name",        "",            DATA_STRING, "Pairing ack",
-                "id",              "",            DATA_FORMAT, "%u", DATA_INT, source_id,
-                "target_id",       "",            DATA_FORMAT, "%u", DATA_INT, target_id,
-                "msg_counter",     "Msg Counter", DATA_INT,    counter,
-                "acknowledgement", "",            DATA_INT,    acknowledgement,
-                "msg_type",        "",            DATA_FORMAT, "%X", DATA_INT, msg_type,
-                "msg_length",      "",            DATA_FORMAT, "%02X", DATA_INT, msg_length,
-                "msg",             "",            DATA_STRING, msg,
-                "mic",             "Integrity",   DATA_STRING, "CRC",
-                NULL);
+        data_t *data = data_new();
+        if (model_id == BRESSER_SOILMOISTURE) {
+            data_str(data, "model",           "",            NULL,         "Bresser-SoilMoisture");
+        }
+        if (model_id == BRESSER_WATERTIMER) {
+            data_str(data, "model",           "",            NULL,         "Bresser-WaterTimer");
+        }
+        if (model_id == BRESSER_GATEWAY) {
+            data_str(data, "model",           "",            NULL,         "Bresser-Gateway");
+        }
+        if (model_id == BRESSER_UNKNOWN) {
+            data_str(data, "model",           "",            NULL,         "Bresser-Garden");
+        }
+        data_str(data, "msg_name",        "",            NULL,         "Pairing ack");
+        data_int(data, "id",              "",            "%u",         source_id);
+        data_int(data, "target_id",       "",            "%u",         target_id);
+        data_int(data, "msg_counter",     "Msg Counter", NULL,         counter);
+        data_int(data, "acknowledgement", "",            NULL,         acknowledgement);
+        data_int(data, "msg_type",        "",            "%X",         msg_type);
+        data_int(data, "msg_length",      "",            "%02X",       msg_length);
+        data_str(data, "msg",             "",            NULL,         msg);
+        data_str(data, "mic",             "Integrity",   NULL,         "CRC");
         /* clang-format on */
 
         decoder_output_data(decoder, data);
@@ -558,23 +572,30 @@ static int bresser_garden_decode(r_device *decoder, bitbuffer_t *bitbuffer)
 
         // "Bresser-SoilMoisture"
         /* clang-format off */
-        data_t *data = data_make(
-                "model",         "",              DATA_COND, model_id == BRESSER_SOILMOISTURE, DATA_STRING, "Bresser-SoilMoisture",
-                "model",         "",              DATA_COND, model_id == BRESSER_WATERTIMER,   DATA_STRING, "Bresser-WaterTimer",
-                "model",         "",              DATA_COND, model_id == BRESSER_GATEWAY,      DATA_STRING, "Bresser-Gateway",
-                "model",         "",              DATA_COND, model_id == BRESSER_UNKNOWN,      DATA_STRING, "Bresser-Garden",
-                "msg_name",      "",              DATA_STRING, "Soil telemetry",
-                "id",            "",              DATA_FORMAT, "%u",   DATA_INT,    source_id,
-                "device_type",   "",              DATA_FORMAT, "%u",   DATA_INT,    device_type,
-                "station_id",    "",              DATA_FORMAT, "%u",   DATA_INT,    target_id,
-                "msg_counter",   "Msg Counter",   DATA_INT,    counter,
-                "msg_type",      "",              DATA_FORMAT, "%02X", DATA_INT,    msg_type,
-                "temperature_F", "Temperature",   DATA_FORMAT, "%.1f F", DATA_DOUBLE, temperature_f * 0.1f,
-                "moisture",      "Moisture",      DATA_FORMAT, "%u %%",DATA_INT,    moisture,
-                "battery_ok",    "Battery OK",    DATA_FORMAT, "%u",   DATA_INT,    !battery_low,
-                "battery_level", "Battery Level", DATA_INT, battery_level,
-                "mic",           "Integrity",     DATA_STRING,    "CRC",
-                NULL);
+        data_t *data = data_new();
+        if (model_id == BRESSER_SOILMOISTURE) {
+            data_str(data, "model",         "",              NULL,         "Bresser-SoilMoisture");
+        }
+        if (model_id == BRESSER_WATERTIMER) {
+            data_str(data, "model",         "",              NULL,         "Bresser-WaterTimer");
+        }
+        if (model_id == BRESSER_GATEWAY) {
+            data_str(data, "model",         "",              NULL,         "Bresser-Gateway");
+        }
+        if (model_id == BRESSER_UNKNOWN) {
+            data_str(data, "model",         "",              NULL,         "Bresser-Garden");
+        }
+        data_str(data, "msg_name",      "",              NULL,         "Soil telemetry");
+        data_int(data, "id",            "",              "%u",         source_id);
+        data_int(data, "device_type",   "",              "%u",         device_type);
+        data_int(data, "station_id",    "",              "%u",         target_id);
+        data_int(data, "msg_counter",   "Msg Counter",   NULL,         counter);
+        data_int(data, "msg_type",      "",              "%02X",       msg_type);
+        data_dbl(data, "temperature_F", "Temperature",   "%.1f F",     temperature_f * 0.1f);
+        data_int(data, "moisture",      "Moisture",      "%u %%",      moisture);
+        data_int(data, "battery_ok",    "Battery OK",    "%u",         !battery_low);
+        data_int(data, "battery_level", "Battery Level", NULL,         battery_level);
+        data_str(data, "mic",           "Integrity",     NULL,         "CRC");
         /* clang-format on */
 
         decoder_output_data(decoder, data);
@@ -589,20 +610,27 @@ static int bresser_garden_decode(r_device *decoder, bitbuffer_t *bitbuffer)
 
         // "Bresser-SoilMoisture" "Bresser-WaterTimer" "Bresser-Gateway"
         /* clang-format off */
-        data_t *data = data_make(
-                "model",         "",              DATA_COND, model_id == BRESSER_SOILMOISTURE, DATA_STRING, "Bresser-SoilMoisture",
-                "model",         "",              DATA_COND, model_id == BRESSER_WATERTIMER,   DATA_STRING, "Bresser-WaterTimer",
-                "model",         "",              DATA_COND, model_id == BRESSER_GATEWAY,      DATA_STRING, "Bresser-Gateway",
-                "model",         "",              DATA_COND, model_id == BRESSER_UNKNOWN,      DATA_STRING, "Bresser-Garden",
-                "msg_name",        "",            DATA_STRING, "Acknowledgement",
-                "id",              "",            DATA_FORMAT, "%u", DATA_INT, source_id,
-                "target_id",       "",            DATA_FORMAT, "%u", DATA_INT, target_id,
-                "msg_counter",     "Msg Counter", DATA_INT,    counter,
-                "acknowledgement", "",            DATA_INT,    acknowledgement,
-                "msg_type",        "",            DATA_FORMAT, "%X", DATA_INT, msg_type,
-                "msg_length",      "",            DATA_FORMAT, "%02X", DATA_INT, msg_length,
-                "mic",             "Integrity",   DATA_STRING, "CRC",
-                NULL);
+        data_t *data = data_new();
+        if (model_id == BRESSER_SOILMOISTURE) {
+            data_str(data, "model",         "",              NULL,         "Bresser-SoilMoisture");
+        }
+        if (model_id == BRESSER_WATERTIMER) {
+            data_str(data, "model",         "",              NULL,         "Bresser-WaterTimer");
+        }
+        if (model_id == BRESSER_GATEWAY) {
+            data_str(data, "model",         "",              NULL,         "Bresser-Gateway");
+        }
+        if (model_id == BRESSER_UNKNOWN) {
+            data_str(data, "model",         "",              NULL,         "Bresser-Garden");
+        }
+        data_str(data, "msg_name",        "",            NULL,         "Acknowledgement");
+        data_int(data, "id",              "",            "%u",         source_id);
+        data_int(data, "target_id",       "",            "%u",         target_id);
+        data_int(data, "msg_counter",     "Msg Counter", NULL,         counter);
+        data_int(data, "acknowledgement", "",            NULL,         acknowledgement);
+        data_int(data, "msg_type",        "",            "%X",         msg_type);
+        data_int(data, "msg_length",      "",            "%02X",       msg_length);
+        data_str(data, "mic",             "Integrity",   NULL,         "CRC");
         /* clang-format on */
 
         decoder_output_data(decoder, data);
@@ -627,25 +655,32 @@ static int bresser_garden_decode(r_device *decoder, bitbuffer_t *bitbuffer)
 
         // "Bresser-WaterTimer"
         /* clang-format off */
-        data_t *data = data_make(
-                "model",         "",              DATA_COND, model_id == BRESSER_SOILMOISTURE, DATA_STRING, "Bresser-SoilMoisture",
-                "model",         "",              DATA_COND, model_id == BRESSER_WATERTIMER,   DATA_STRING, "Bresser-WaterTimer",
-                "model",         "",              DATA_COND, model_id == BRESSER_GATEWAY,      DATA_STRING, "Bresser-Gateway",
-                "model",         "",              DATA_COND, model_id == BRESSER_UNKNOWN,      DATA_STRING, "Bresser-Garden",
-                "msg_name",      "",              DATA_STRING, "Relay telemetry",
-                "id",            "",              DATA_FORMAT, "%u",     DATA_INT,    source_id,
-                "device_type",   "",              DATA_FORMAT, "%u",     DATA_INT,    device_type,
-                "sensor_number", "",              DATA_FORMAT, "%u",     DATA_INT,    sensor_number,
-                "station_id",    "",              DATA_FORMAT, "%u",     DATA_INT,    target_id,
-                "msg_counter",   "Msg Counter",   DATA_INT,    counter,
-                "msg_type",      "",              DATA_FORMAT, "%02X",   DATA_INT,    msg_type,
-                "temperature_F", "Temperature",   DATA_FORMAT, "%.1f F", DATA_DOUBLE, temperature_f * 0.1f,
-                "moisture",      "Moisture",      DATA_FORMAT, "%u %%",  DATA_INT,    moisture,
-                "soil_rssi",     "Soil RSSI",     DATA_INT,    soil_rssi,
-                "battery_ok",    "Battery OK",    DATA_FORMAT, "%u",     DATA_INT,    !battery_low,
-                "battery_level", "Battery Level", DATA_INT,    battery_level,
-                "mic",           "Integrity",     DATA_STRING, "CRC",
-                NULL);
+        data_t *data = data_new();
+        if (model_id == BRESSER_SOILMOISTURE) {
+            data_str(data, "model",         "",              NULL,         "Bresser-SoilMoisture");
+        }
+        if (model_id == BRESSER_WATERTIMER) {
+            data_str(data, "model",         "",              NULL,         "Bresser-WaterTimer");
+        }
+        if (model_id == BRESSER_GATEWAY) {
+            data_str(data, "model",         "",              NULL,         "Bresser-Gateway");
+        }
+        if (model_id == BRESSER_UNKNOWN) {
+            data_str(data, "model",         "",              NULL,         "Bresser-Garden");
+        }
+        data_str(data, "msg_name",      "",              NULL,         "Relay telemetry");
+        data_int(data, "id",            "",              "%u",         source_id);
+        data_int(data, "device_type",   "",              "%u",         device_type);
+        data_int(data, "sensor_number", "",              "%u",         sensor_number);
+        data_int(data, "station_id",    "",              "%u",         target_id);
+        data_int(data, "msg_counter",   "Msg Counter",   NULL,         counter);
+        data_int(data, "msg_type",      "",              "%02X",       msg_type);
+        data_dbl(data, "temperature_F", "Temperature",   "%.1f F",     temperature_f * 0.1f);
+        data_int(data, "moisture",      "Moisture",      "%u %%",      moisture);
+        data_int(data, "soil_rssi",     "Soil RSSI",     NULL,         soil_rssi);
+        data_int(data, "battery_ok",    "Battery OK",    "%u",         !battery_low);
+        data_int(data, "battery_level", "Battery Level", NULL,         battery_level);
+        data_str(data, "mic",           "Integrity",     NULL,         "CRC");
         /* clang-format on */
 
         decoder_output_data(decoder, data);
@@ -664,24 +699,31 @@ static int bresser_garden_decode(r_device *decoder, bitbuffer_t *bitbuffer)
 
         // "Bresser-SoilMoisture"
         /* clang-format off */
-        data_t *data = data_make(
-                "model",         "",              DATA_COND, model_id == BRESSER_SOILMOISTURE, DATA_STRING, "Bresser-SoilMoisture",
-                "model",         "",              DATA_COND, model_id == BRESSER_WATERTIMER,   DATA_STRING, "Bresser-WaterTimer",
-                "model",         "",              DATA_COND, model_id == BRESSER_GATEWAY,      DATA_STRING, "Bresser-Gateway",
-                "model",         "",              DATA_COND, model_id == BRESSER_UNKNOWN,      DATA_STRING, "Bresser-Garden",
-                "msg_name",      "",              DATA_STRING, "Soil telemetry",
-                "id",            "",              DATA_FORMAT, "%u",     DATA_INT,    source_id,
-                "device_type",   "",              DATA_FORMAT, "%u",     DATA_INT,    device_type,
-                "sensor_number", "",              DATA_FORMAT, "%u",     DATA_INT,    sensor_number,
-                "station_id",    "",              DATA_FORMAT, "%u",     DATA_INT,    target_id,
-                "msg_counter",   "Msg Counter",   DATA_INT,    counter,
-                "msg_type",      "",              DATA_FORMAT, "%02X",   DATA_INT,    msg_type,
-                "temperature_F", "Temperature",   DATA_FORMAT, "%.1f F", DATA_DOUBLE, temperature_f * 0.1f,
-                "moisture",      "Moisture",      DATA_FORMAT, "%u %%",  DATA_INT,    moisture,
-                "battery_ok",    "Battery OK",    DATA_FORMAT, "%u",     DATA_INT,    !battery_low,
-                "battery_level", "Battery Level", DATA_INT,    battery_level,
-                "mic",           "Integrity",     DATA_STRING, "CRC",
-                NULL);
+        data_t *data = data_new();
+        if (model_id == BRESSER_SOILMOISTURE) {
+            data_str(data, "model",         "",              NULL,         "Bresser-SoilMoisture");
+        }
+        if (model_id == BRESSER_WATERTIMER) {
+            data_str(data, "model",         "",              NULL,         "Bresser-WaterTimer");
+        }
+        if (model_id == BRESSER_GATEWAY) {
+            data_str(data, "model",         "",              NULL,         "Bresser-Gateway");
+        }
+        if (model_id == BRESSER_UNKNOWN) {
+            data_str(data, "model",         "",              NULL,         "Bresser-Garden");
+        }
+        data_str(data, "msg_name",      "",              NULL,         "Soil telemetry");
+        data_int(data, "id",            "",              "%u",         source_id);
+        data_int(data, "device_type",   "",              "%u",         device_type);
+        data_int(data, "sensor_number", "",              "%u",         sensor_number);
+        data_int(data, "station_id",    "",              "%u",         target_id);
+        data_int(data, "msg_counter",   "Msg Counter",   NULL,         counter);
+        data_int(data, "msg_type",      "",              "%02X",       msg_type);
+        data_dbl(data, "temperature_F", "Temperature",   "%.1f F",     temperature_f * 0.1f);
+        data_int(data, "moisture",      "Moisture",      "%u %%",      moisture);
+        data_int(data, "battery_ok",    "Battery OK",    "%u",         !battery_low);
+        data_int(data, "battery_level", "Battery Level", NULL,         battery_level);
+        data_str(data, "mic",           "Integrity",     NULL,         "CRC");
         /* clang-format on */
 
         decoder_output_data(decoder, data);
@@ -700,24 +742,31 @@ static int bresser_garden_decode(r_device *decoder, bitbuffer_t *bitbuffer)
 
         // "Bresser-WaterTimer"
         /* clang-format off */
-        data_t *data = data_make(
-                "model",         "",              DATA_COND, model_id == BRESSER_SOILMOISTURE, DATA_STRING, "Bresser-SoilMoisture",
-                "model",         "",              DATA_COND, model_id == BRESSER_WATERTIMER,   DATA_STRING, "Bresser-WaterTimer",
-                "model",         "",              DATA_COND, model_id == BRESSER_GATEWAY,      DATA_STRING, "Bresser-Gateway",
-                "model",         "",              DATA_COND, model_id == BRESSER_UNKNOWN,      DATA_STRING, "Bresser-Garden",
-                "msg_name",      "",              DATA_STRING, "Watering",
-                "id",            "",              DATA_FORMAT, "%u",   DATA_INT,    source_id,
-                "sensor_number", "",              DATA_FORMAT, "%u",   DATA_INT,    sensor_number,
-                "station_id",    "",              DATA_FORMAT, "%u",   DATA_INT,    target_id,
-                "msg_counter",   "Msg Counter",   DATA_INT,    counter,
-                "msg_type",      "",              DATA_FORMAT, "%02X", DATA_INT,    msg_type,
-                "programme",     "",              DATA_FORMAT, "%04x", DATA_INT,    programme,
-                "cycle_counter", "",              DATA_INT,    cycle_counter,
-                "trigger",       "",              DATA_FORMAT, "%02x", DATA_INT,    trigger,
-                "water_usage_l", "Water Usage",   DATA_FORMAT, "%.1f l", DATA_DOUBLE, water_usage * 0.1f,
-                "duration_s",    "Duration",      DATA_FORMAT, "%u s", DATA_INT,    duration_s,
-                "mic",           "Integrity",     DATA_STRING, "CRC",
-                NULL);
+        data_t *data = data_new();
+        if (model_id == BRESSER_SOILMOISTURE) {
+            data_str(data, "model",         "",              NULL,         "Bresser-SoilMoisture");
+        }
+        if (model_id == BRESSER_WATERTIMER) {
+            data_str(data, "model",         "",              NULL,         "Bresser-WaterTimer");
+        }
+        if (model_id == BRESSER_GATEWAY) {
+            data_str(data, "model",         "",              NULL,         "Bresser-Gateway");
+        }
+        if (model_id == BRESSER_UNKNOWN) {
+            data_str(data, "model",         "",              NULL,         "Bresser-Garden");
+        }
+        data_str(data, "msg_name",      "",              NULL,         "Watering");
+        data_int(data, "id",            "",              "%u",         source_id);
+        data_int(data, "sensor_number", "",              "%u",         sensor_number);
+        data_int(data, "station_id",    "",              "%u",         target_id);
+        data_int(data, "msg_counter",   "Msg Counter",   NULL,         counter);
+        data_int(data, "msg_type",      "",              "%02X",       msg_type);
+        data_int(data, "programme",     "",              "%04x",       programme);
+        data_int(data, "cycle_counter", "",              NULL,         cycle_counter);
+        data_int(data, "trigger",       "",              "%02x",       trigger);
+        data_dbl(data, "water_usage_l", "Water Usage",   "%.1f l",     water_usage * 0.1f);
+        data_int(data, "duration_s",    "Duration",      "%u s",       duration_s);
+        data_str(data, "mic",           "Integrity",     NULL,         "CRC");
         /* clang-format on */
 
         decoder_output_data(decoder, data);
@@ -738,25 +787,32 @@ static int bresser_garden_decode(r_device *decoder, bitbuffer_t *bitbuffer)
 
         // "Bresser-Gateway"
         /* clang-format off */
-        data_t *data = data_make(
-                "model",           "",              DATA_COND, model_id == BRESSER_SOILMOISTURE, DATA_STRING, "Bresser-SoilMoisture",
-                "model",           "",              DATA_COND, model_id == BRESSER_WATERTIMER,   DATA_STRING, "Bresser-WaterTimer",
-                "model",           "",              DATA_COND, model_id == BRESSER_GATEWAY,      DATA_STRING, "Bresser-Gateway",
-                "model",           "",              DATA_COND, model_id == BRESSER_UNKNOWN,      DATA_STRING, "Bresser-Garden",
-                "msg_name",        "",              DATA_STRING, "Schedule config",
-                "id",              "",              DATA_FORMAT, "%u",   DATA_INT,    source_id,
-                "target_id",       "",              DATA_FORMAT, "%u",   DATA_INT,    target_id,
-                "sensor_number",   "",              DATA_FORMAT, "%u",   DATA_INT,    sensor_number,
-                "msg_counter",     "Msg Counter",   DATA_INT,    counter,
-                "msg_type",        "",              DATA_FORMAT, "%02X", DATA_INT, msg_type,
-                "default_duration_s", "Default Duration", DATA_FORMAT, "%u s", DATA_INT, default_duration_s,
-                "mist_run_s",      "Mist Run",      DATA_FORMAT, "%u s", DATA_INT,    mist_run_s,
-                "mist_interval_s", "Mist Interval", DATA_FORMAT, "%u s", DATA_INT,    mist_interval_s,
-                "stop_moisture",   "Stop Moisture", DATA_FORMAT, "%u %%", DATA_INT,   stop_moisture,
-                "flow_rate",       "Flow Rate",     DATA_FORMAT, "%d %%", DATA_INT,   flow_rate,
-                "unknown",         "Unknown",       DATA_FORMAT, "%02x",  DATA_INT,   unknown,
-                "mic",             "Integrity",     DATA_STRING, "CRC",
-                NULL);
+        data_t *data = data_new();
+        if (model_id == BRESSER_SOILMOISTURE) {
+            data_str(data, "model",           "",              NULL,         "Bresser-SoilMoisture");
+        }
+        if (model_id == BRESSER_WATERTIMER) {
+            data_str(data, "model",           "",              NULL,         "Bresser-WaterTimer");
+        }
+        if (model_id == BRESSER_GATEWAY) {
+            data_str(data, "model",           "",              NULL,         "Bresser-Gateway");
+        }
+        if (model_id == BRESSER_UNKNOWN) {
+            data_str(data, "model",           "",              NULL,         "Bresser-Garden");
+        }
+        data_str(data, "msg_name",        "",              NULL,         "Schedule config");
+        data_int(data, "id",              "",              "%u",         source_id);
+        data_int(data, "target_id",       "",              "%u",         target_id);
+        data_int(data, "sensor_number",   "",              "%u",         sensor_number);
+        data_int(data, "msg_counter",     "Msg Counter",   NULL,         counter);
+        data_int(data, "msg_type",        "",              "%02X",       msg_type);
+        data_int(data, "default_duration_s", "Default Duration", "%u s",       default_duration_s);
+        data_int(data, "mist_run_s",      "Mist Run",      "%u s",       mist_run_s);
+        data_int(data, "mist_interval_s", "Mist Interval", "%u s",       mist_interval_s);
+        data_int(data, "stop_moisture",   "Stop Moisture", "%u %%",      stop_moisture);
+        data_int(data, "flow_rate",       "Flow Rate",     "%d %%",      flow_rate);
+        data_int(data, "unknown",         "Unknown",       "%02x",       unknown);
+        data_str(data, "mic",             "Integrity",     NULL,         "CRC");
         /* clang-format on */
 
         decoder_output_data(decoder, data);
@@ -771,20 +827,29 @@ static int bresser_garden_decode(r_device *decoder, bitbuffer_t *bitbuffer)
 
         // "Bresser-Gateway"
         /* clang-format off */
-        data_t *data = data_make(
-                "model",          "",            DATA_COND, model_id == BRESSER_SOILMOISTURE, DATA_STRING, "Bresser-SoilMoisture",
-                "model",          "",            DATA_COND, model_id == BRESSER_WATERTIMER,   DATA_STRING, "Bresser-WaterTimer",
-                "model",          "",            DATA_COND, model_id == BRESSER_GATEWAY,      DATA_STRING, "Bresser-Gateway",
-                "model",          "",            DATA_COND, model_id == BRESSER_UNKNOWN,      DATA_STRING, "Bresser-Garden",
-                "msg_name",       "",            DATA_STRING, "Config change",
-                "id",             "",            DATA_FORMAT, "%u", DATA_INT, source_id,
-                "target_id",      "",            DATA_FORMAT, "%u", DATA_INT, target_id,
-                "msg_counter",    "Msg Counter", DATA_INT,    counter,
-                "msg_type",       "",            DATA_FORMAT, "%02X", DATA_INT, msg_type,
-                "config_counter", "",            DATA_INT,    b[11],
-                "rf_channel",     "RF Channel",  DATA_COND,   has_channel, DATA_INT, b[13],
-                "mic",            "Integrity",   DATA_STRING, "CRC",
-                NULL);
+        data_t *data = data_new();
+        if (model_id == BRESSER_SOILMOISTURE) {
+            data_str(data, "model",          "",            NULL,         "Bresser-SoilMoisture");
+        }
+        if (model_id == BRESSER_WATERTIMER) {
+            data_str(data, "model",          "",            NULL,         "Bresser-WaterTimer");
+        }
+        if (model_id == BRESSER_GATEWAY) {
+            data_str(data, "model",          "",            NULL,         "Bresser-Gateway");
+        }
+        if (model_id == BRESSER_UNKNOWN) {
+            data_str(data, "model",          "",            NULL,         "Bresser-Garden");
+        }
+        data_str(data, "msg_name",       "",            NULL,         "Config change");
+        data_int(data, "id",             "",            "%u",         source_id);
+        data_int(data, "target_id",      "",            "%u",         target_id);
+        data_int(data, "msg_counter",    "Msg Counter", NULL,         counter);
+        data_int(data, "msg_type",       "",            "%02X",       msg_type);
+        data_int(data, "config_counter", "",            NULL,         b[11]);
+        if (has_channel) {
+            data_int(data, "rf_channel",     "RF Channel",  NULL,         b[13]);
+        }
+        data_str(data, "mic",            "Integrity",   NULL,         "CRC");
         /* clang-format on */
 
         decoder_output_data(decoder, data);
@@ -818,37 +883,43 @@ static int bresser_garden_decode(r_device *decoder, bitbuffer_t *bitbuffer)
             int water_dl     = r[5] | (r[6] << 8);
 
             /* clang-format off */
-            plan_data[np] = data_make(
-                    "plan",          "",            DATA_INT,    np + 1,
-                    "enabled",       "",            DATA_INT,    enabled,
-                    "irrigation",    "",            DATA_STRING, (r[2] & 0x80) ? "misting" : "normal",
-                    "start_hour",    "",            DATA_INT,    hour,
-                    "start_minute",  "",            DATA_INT,    minute,
-                    "day_mode",      "",            DATA_STRING, day_mode[mode],
-                    "weekday_mask",  "",            DATA_FORMAT, "%02x",   DATA_INT,    weekday_mask,
-                    "duration_s",    "Duration",    DATA_FORMAT, "%u s",   DATA_INT,    duration_s,
-                    "water_limit_l", "",            DATA_FORMAT, "%.1f L", DATA_DOUBLE, water_dl / 10.0,
-                    NULL);
+            plan_data[np] = data_new();
+            data_int(plan_data[np], "plan",          "",            NULL,         np + 1);
+            data_int(plan_data[np], "enabled",       "",            NULL,         enabled);
+            data_str(plan_data[np], "irrigation",    "",            NULL,         (r[2] & 0x80) ? "misting" : "normal");
+            data_int(plan_data[np], "start_hour",    "",            NULL,         hour);
+            data_int(plan_data[np], "start_minute",  "",            NULL,         minute);
+            data_str(plan_data[np], "day_mode",      "",            NULL,         day_mode[mode]);
+            data_int(plan_data[np], "weekday_mask",  "",            "%02x",       weekday_mask);
+            data_int(plan_data[np], "duration_s",    "Duration",    "%u s",       duration_s);
+            data_dbl(plan_data[np], "water_limit_l", "",            "%.1f L",     water_dl / 10.0);
             /* clang-format on */
             np++;
         }
 
         // "Bresser-Gateway"
         /* clang-format off */
-        data_t *data = data_make(
-                "model",       "",            DATA_COND, model_id == BRESSER_SOILMOISTURE, DATA_STRING, "Bresser-SoilMoisture",
-                "model",       "",            DATA_COND, model_id == BRESSER_WATERTIMER,   DATA_STRING, "Bresser-WaterTimer",
-                "model",       "",            DATA_COND, model_id == BRESSER_GATEWAY,      DATA_STRING, "Bresser-Gateway",
-                "model",       "",            DATA_COND, model_id == BRESSER_UNKNOWN,      DATA_STRING, "Bresser-Garden",
-                "msg_name",    "",            DATA_STRING, "Schedule",
-                "id",          "",            DATA_FORMAT, "%u", DATA_INT, source_id,
-                "target_id",   "",            DATA_FORMAT, "%u", DATA_INT, target_id,
-                "msg_counter", "Msg Counter", DATA_INT,    counter,
-                "more_parts",  "",            DATA_INT,    b[11] ? 1 : 0,
-                "msg_type",    "",            DATA_FORMAT, "%02X", DATA_INT, msg_type,
-                "plans",       "",            DATA_ARRAY,  data_array(np, DATA_DATA, plan_data),
-                "mic",         "Integrity",   DATA_STRING, "CRC",
-                NULL);
+        data_t *data = data_new();
+        if (model_id == BRESSER_SOILMOISTURE) {
+            data_str(data, "model",       "",            NULL,         "Bresser-SoilMoisture");
+        }
+        if (model_id == BRESSER_WATERTIMER) {
+            data_str(data, "model",       "",            NULL,         "Bresser-WaterTimer");
+        }
+        if (model_id == BRESSER_GATEWAY) {
+            data_str(data, "model",       "",            NULL,         "Bresser-Gateway");
+        }
+        if (model_id == BRESSER_UNKNOWN) {
+            data_str(data, "model",       "",            NULL,         "Bresser-Garden");
+        }
+        data_str(data, "msg_name",    "",            NULL,         "Schedule");
+        data_int(data, "id",          "",            "%u",         source_id);
+        data_int(data, "target_id",   "",            "%u",         target_id);
+        data_int(data, "msg_counter", "Msg Counter", NULL,         counter);
+        data_int(data, "more_parts",  "",            NULL,         b[11] ? 1 : 0);
+        data_int(data, "msg_type",    "",            "%02X",       msg_type);
+        data_ary(data, "plans",       "",            NULL,         data_array(np, DATA_DATA, plan_data));
+        data_str(data, "mic",         "Integrity",   NULL,         "CRC");
         /* clang-format on */
 
         decoder_output_data(decoder, data);
@@ -873,22 +944,35 @@ static int bresser_garden_decode(r_device *decoder, bitbuffer_t *bitbuffer)
 
         // "Bresser-Gateway"
         /* clang-format off */
-        data_t *data = data_make(
-                "model",                "",            DATA_COND, model_id == BRESSER_SOILMOISTURE, DATA_STRING, "Bresser-SoilMoisture",
-                "model",                "",            DATA_COND, model_id == BRESSER_WATERTIMER,   DATA_STRING, "Bresser-WaterTimer",
-                "model",                "",            DATA_COND, model_id == BRESSER_GATEWAY,      DATA_STRING, "Bresser-Gateway",
-                "model",                "",            DATA_COND, model_id == BRESSER_UNKNOWN,      DATA_STRING, "Bresser-Garden",
-                "msg_name",             "",            DATA_STRING, status,
-                "id",                   "",            DATA_FORMAT, "%u", DATA_INT, source_id,
-                "target_id",            "",            DATA_FORMAT, "%u", DATA_INT, target_id,
-                "msg_counter",          "Msg Counter", DATA_INT,    counter,
-                "msg_type",             "",            DATA_FORMAT, "%02X", DATA_INT, msg_type,
-                "mode",                 "",            DATA_COND,   is_run, DATA_INT, mode,
-                "duration_s",           "Duration",    DATA_COND,   is_run && msg_length >= 0x04, DATA_FORMAT, "%u s", DATA_INT, duration_s,
-                "heartbeat_interval_s", "",            DATA_COND,   !is_run && msg_length >= 0x04, DATA_INT, duration_s,
-                "msg",                  "",            DATA_STRING, msg,
-                "mic",                  "Integrity",   DATA_STRING, "CRC",
-                NULL);
+        data_t *data = data_new();
+        if (model_id == BRESSER_SOILMOISTURE) {
+            data_str(data, "model",                "",            NULL,         "Bresser-SoilMoisture");
+        }
+        if (model_id == BRESSER_WATERTIMER) {
+            data_str(data, "model",                "",            NULL,         "Bresser-WaterTimer");
+        }
+        if (model_id == BRESSER_GATEWAY) {
+            data_str(data, "model",                "",            NULL,         "Bresser-Gateway");
+        }
+        if (model_id == BRESSER_UNKNOWN) {
+            data_str(data, "model",                "",            NULL,         "Bresser-Garden");
+        }
+        data_str(data, "msg_name",             "",            NULL,         status);
+        data_int(data, "id",                   "",            "%u",         source_id);
+        data_int(data, "target_id",            "",            "%u",         target_id);
+        data_int(data, "msg_counter",          "Msg Counter", NULL,         counter);
+        data_int(data, "msg_type",             "",            "%02X",       msg_type);
+        if (is_run) {
+            data_int(data, "mode",                 "",            NULL,         mode);
+        }
+        if (is_run && msg_length >= 0x04) {
+            data_int(data, "duration_s",           "Duration",    "%u s",       duration_s);
+        }
+        if (!is_run && msg_length >= 0x04) {
+            data_int(data, "heartbeat_interval_s", "",            NULL,         duration_s);
+        }
+        data_str(data, "msg",                  "",            NULL,         msg);
+        data_str(data, "mic",                  "Integrity",   NULL,         "CRC");
         /* clang-format on */
 
         decoder_output_data(decoder, data);
@@ -914,24 +998,39 @@ static int bresser_garden_decode(r_device *decoder, bitbuffer_t *bitbuffer)
 
         // "Bresser-WaterTimer"
         /* clang-format off */
-        data_t *data = data_make(
-                "model",           "",            DATA_COND, model_id == BRESSER_SOILMOISTURE, DATA_STRING, "Bresser-SoilMoisture",
-                "model",           "",            DATA_COND, model_id == BRESSER_WATERTIMER,   DATA_STRING, "Bresser-WaterTimer",
-                "model",           "",            DATA_COND, model_id == BRESSER_GATEWAY,      DATA_STRING, "Bresser-Gateway",
-                "model",           "",            DATA_COND, model_id == BRESSER_UNKNOWN,      DATA_STRING, "Bresser-Garden",
-                "msg_name",        "",            DATA_STRING, status,
-                "id",              "",            DATA_FORMAT, "%u", DATA_INT, source_id,
-                "target_id",       "",            DATA_FORMAT, "%u", DATA_INT, target_id,
-                "msg_counter",     "Msg Counter", DATA_INT,    counter,
-                "msg_type",        "",            DATA_FORMAT, "%02X", DATA_INT, msg_type,
-                "trigger",         "",            DATA_COND,   has_run, DATA_FORMAT, "%02x", DATA_INT, trigger,
-                "duration_s",      "Duration",    DATA_COND,   has_run, DATA_FORMAT, "%u s", DATA_INT, duration_s,
-                "remaining_s",     "Remaining",   DATA_COND,   has_run, DATA_FORMAT, "%u s", DATA_INT, remaining_s,
-                "water_usage_l",   "Water Usage", DATA_COND,   has_run, DATA_FORMAT, "%.1f l", DATA_DOUBLE, water_usage * 0.1f,
-                "acknowledgement", "",            DATA_INT,    acknowledgement,
-                "msg",             "",            DATA_STRING, msg,
-                "mic",             "Integrity",   DATA_STRING, "CRC",
-                NULL);
+        data_t *data = data_new();
+        if (model_id == BRESSER_SOILMOISTURE) {
+            data_str(data, "model",           "",            NULL,         "Bresser-SoilMoisture");
+        }
+        if (model_id == BRESSER_WATERTIMER) {
+            data_str(data, "model",           "",            NULL,         "Bresser-WaterTimer");
+        }
+        if (model_id == BRESSER_GATEWAY) {
+            data_str(data, "model",           "",            NULL,         "Bresser-Gateway");
+        }
+        if (model_id == BRESSER_UNKNOWN) {
+            data_str(data, "model",           "",            NULL,         "Bresser-Garden");
+        }
+        data_str(data, "msg_name",        "",            NULL,         status);
+        data_int(data, "id",              "",            "%u",         source_id);
+        data_int(data, "target_id",       "",            "%u",         target_id);
+        data_int(data, "msg_counter",     "Msg Counter", NULL,         counter);
+        data_int(data, "msg_type",        "",            "%02X",       msg_type);
+        if (has_run) {
+            data_int(data, "trigger",         "",            "%02x",       trigger);
+        }
+        if (has_run) {
+            data_int(data, "duration_s",      "Duration",    "%u s",       duration_s);
+        }
+        if (has_run) {
+            data_int(data, "remaining_s",     "Remaining",   "%u s",       remaining_s);
+        }
+        if (has_run) {
+            data_dbl(data, "water_usage_l",   "Water Usage", "%.1f l",     water_usage * 0.1f);
+        }
+        data_int(data, "acknowledgement", "",            NULL,         acknowledgement);
+        data_str(data, "msg",             "",            NULL,         msg);
+        data_str(data, "mic",             "Integrity",   NULL,         "CRC");
         /* clang-format on */
 
         decoder_output_data(decoder, data);
@@ -953,21 +1052,30 @@ static int bresser_garden_decode(r_device *decoder, bitbuffer_t *bitbuffer)
 
         // "Bresser-Gateway"
         /* clang-format off */
-        data_t *data = data_make(
-                "model",        "",            DATA_COND, model_id == BRESSER_SOILMOISTURE, DATA_STRING, "Bresser-SoilMoisture",
-                "model",        "",            DATA_COND, model_id == BRESSER_WATERTIMER,   DATA_STRING, "Bresser-WaterTimer",
-                "model",        "",            DATA_COND, model_id == BRESSER_GATEWAY,      DATA_STRING, "Bresser-Gateway",
-                "model",        "",            DATA_COND, model_id == BRESSER_UNKNOWN,      DATA_STRING, "Bresser-Garden",
-                "msg_name",     "",            DATA_STRING, "Status response",
-                "id",           "",            DATA_FORMAT, "%u", DATA_INT, source_id,
-                "target_id",    "",            DATA_FORMAT, "%u", DATA_INT, target_id,
-                "msg_counter",  "Msg Counter", DATA_INT,    counter,
-                "msg_type",     "",            DATA_FORMAT, "%02X", DATA_INT, msg_type,
-                "config_counter", "",          DATA_INT,    config_counter,
-                "gateway_time", "",            DATA_COND,   msg_length >= 0x05, DATA_INT, (int)gateway_time,
-                "msg",          "",            DATA_STRING, msg,
-                "mic",          "Integrity",   DATA_STRING, "CRC",
-                NULL);
+        data_t *data = data_new();
+        if (model_id == BRESSER_SOILMOISTURE) {
+            data_str(data, "model",        "",            NULL,         "Bresser-SoilMoisture");
+        }
+        if (model_id == BRESSER_WATERTIMER) {
+            data_str(data, "model",        "",            NULL,         "Bresser-WaterTimer");
+        }
+        if (model_id == BRESSER_GATEWAY) {
+            data_str(data, "model",        "",            NULL,         "Bresser-Gateway");
+        }
+        if (model_id == BRESSER_UNKNOWN) {
+            data_str(data, "model",        "",            NULL,         "Bresser-Garden");
+        }
+        data_str(data, "msg_name",     "",            NULL,         "Status response");
+        data_int(data, "id",           "",            "%u",         source_id);
+        data_int(data, "target_id",    "",            "%u",         target_id);
+        data_int(data, "msg_counter",  "Msg Counter", NULL,         counter);
+        data_int(data, "msg_type",     "",            "%02X",       msg_type);
+        data_int(data, "config_counter", "",          NULL,         config_counter);
+        if (msg_length >= 0x05) {
+            data_int(data, "gateway_time", "",            NULL,         (int)gateway_time);
+        }
+        data_str(data, "msg",          "",            NULL,         msg);
+        data_str(data, "mic",          "Integrity",   NULL,         "CRC");
         /* clang-format on */
 
         decoder_output_data(decoder, data);
@@ -984,20 +1092,27 @@ static int bresser_garden_decode(r_device *decoder, bitbuffer_t *bitbuffer)
 
         // "Bresser-Gateway"
         /* clang-format off */
-        data_t *data = data_make(
-                "model",        "",            DATA_COND, model_id == BRESSER_SOILMOISTURE, DATA_STRING, "Bresser-SoilMoisture",
-                "model",        "",            DATA_COND, model_id == BRESSER_WATERTIMER,   DATA_STRING, "Bresser-WaterTimer",
-                "model",        "",            DATA_COND, model_id == BRESSER_GATEWAY,      DATA_STRING, "Bresser-Gateway",
-                "model",        "",            DATA_COND, model_id == BRESSER_UNKNOWN,      DATA_STRING, "Bresser-Garden",
-                "msg_name",     "",            DATA_STRING, "Moisture response",
-                "id",           "",            DATA_FORMAT, "%u", DATA_INT, source_id,
-                "target_id",    "",            DATA_FORMAT, "%u", DATA_INT, target_id,
-                "msg_counter",  "Msg Counter", DATA_INT,    counter,
-                "msg_type",     "",            DATA_FORMAT, "%02X", DATA_INT, msg_type,
-                "moisture",     "Moisture",    DATA_FORMAT, "%u %%", DATA_INT, moisture,
-                "msg",          "",            DATA_STRING, msg,
-                "mic",          "Integrity",   DATA_STRING, "CRC",
-                NULL);
+        data_t *data = data_new();
+        if (model_id == BRESSER_SOILMOISTURE) {
+            data_str(data, "model",        "",            NULL,         "Bresser-SoilMoisture");
+        }
+        if (model_id == BRESSER_WATERTIMER) {
+            data_str(data, "model",        "",            NULL,         "Bresser-WaterTimer");
+        }
+        if (model_id == BRESSER_GATEWAY) {
+            data_str(data, "model",        "",            NULL,         "Bresser-Gateway");
+        }
+        if (model_id == BRESSER_UNKNOWN) {
+            data_str(data, "model",        "",            NULL,         "Bresser-Garden");
+        }
+        data_str(data, "msg_name",     "",            NULL,         "Moisture response");
+        data_int(data, "id",           "",            "%u",         source_id);
+        data_int(data, "target_id",    "",            "%u",         target_id);
+        data_int(data, "msg_counter",  "Msg Counter", NULL,         counter);
+        data_int(data, "msg_type",     "",            "%02X",       msg_type);
+        data_int(data, "moisture",     "Moisture",    "%u %%",      moisture);
+        data_str(data, "msg",          "",            NULL,         msg);
+        data_str(data, "mic",          "Integrity",   NULL,         "CRC");
         /* clang-format on */
 
         decoder_output_data(decoder, data);
@@ -1029,24 +1144,39 @@ static int bresser_garden_decode(r_device *decoder, bitbuffer_t *bitbuffer)
 
         // "Bresser-WaterTimer"
         /* clang-format off */
-        data_t *data = data_make(
-                "model",        "",            DATA_COND, model_id == BRESSER_SOILMOISTURE, DATA_STRING, "Bresser-SoilMoisture",
-                "model",        "",            DATA_COND, model_id == BRESSER_WATERTIMER,   DATA_STRING, "Bresser-WaterTimer",
-                "model",        "",            DATA_COND, model_id == BRESSER_GATEWAY,      DATA_STRING, "Bresser-Gateway",
-                "model",        "",            DATA_COND, model_id == BRESSER_UNKNOWN,      DATA_STRING, "Bresser-Garden",
-                "msg_name",     "",            DATA_STRING, status,
-                "id",           "",            DATA_FORMAT, "%u", DATA_INT, source_id,
-                "target_id",    "",            DATA_FORMAT, "%u", DATA_INT, target_id,
-                "msg_counter",  "Msg Counter", DATA_INT,    counter,
-                "msg_type",     "",            DATA_FORMAT, "%02X", DATA_INT, msg_type,
-                "msg_length",   "",            DATA_FORMAT, "%02X", DATA_INT, msg_length,
-                "trigger",      "",            DATA_COND,   has_run, DATA_FORMAT, "%02x", DATA_INT, trigger,
-                "duration_s",   "Duration",    DATA_COND,   has_run, DATA_FORMAT, "%u s", DATA_INT, duration_s,
-                "remaining_s",  "Remaining",   DATA_COND,   has_run, DATA_FORMAT, "%u s", DATA_INT, remaining_s,
-                "water_usage_l", "Water Usage", DATA_COND,  has_run, DATA_FORMAT, "%.1f l", DATA_DOUBLE, water_usage * 0.1f,
-                "msg",          "",            DATA_STRING, msg,
-                "mic",          "Integrity",   DATA_STRING, "CRC",
-                NULL);
+        data_t *data = data_new();
+        if (model_id == BRESSER_SOILMOISTURE) {
+            data_str(data, "model",        "",            NULL,         "Bresser-SoilMoisture");
+        }
+        if (model_id == BRESSER_WATERTIMER) {
+            data_str(data, "model",        "",            NULL,         "Bresser-WaterTimer");
+        }
+        if (model_id == BRESSER_GATEWAY) {
+            data_str(data, "model",        "",            NULL,         "Bresser-Gateway");
+        }
+        if (model_id == BRESSER_UNKNOWN) {
+            data_str(data, "model",        "",            NULL,         "Bresser-Garden");
+        }
+        data_str(data, "msg_name",     "",            NULL,         status);
+        data_int(data, "id",           "",            "%u",         source_id);
+        data_int(data, "target_id",    "",            "%u",         target_id);
+        data_int(data, "msg_counter",  "Msg Counter", NULL,         counter);
+        data_int(data, "msg_type",     "",            "%02X",       msg_type);
+        data_int(data, "msg_length",   "",            "%02X",       msg_length);
+        if (has_run) {
+            data_int(data, "trigger",      "",            "%02x",       trigger);
+        }
+        if (has_run) {
+            data_int(data, "duration_s",   "Duration",    "%u s",       duration_s);
+        }
+        if (has_run) {
+            data_int(data, "remaining_s",  "Remaining",   "%u s",       remaining_s);
+        }
+        if (has_run) {
+            data_dbl(data, "water_usage_l", "Water Usage", "%.1f l",     water_usage * 0.1f);
+        }
+        data_str(data, "msg",          "",            NULL,         msg);
+        data_str(data, "mic",          "Integrity",   NULL,         "CRC");
         /* clang-format on */
 
         decoder_output_data(decoder, data);
@@ -1066,21 +1196,28 @@ static int bresser_garden_decode(r_device *decoder, bitbuffer_t *bitbuffer)
 
         // "Bresser-SoilMoisture" "Bresser-WaterTimer" "Bresser-Gateway" "Bresser-Garden"
         /* clang-format off */
-        data_t *data = data_make(
-                "model",           "",            DATA_COND, model_id == BRESSER_SOILMOISTURE, DATA_STRING, "Bresser-SoilMoisture",
-                "model",           "",            DATA_COND, model_id == BRESSER_WATERTIMER,   DATA_STRING, "Bresser-WaterTimer",
-                "model",           "",            DATA_COND, model_id == BRESSER_GATEWAY,      DATA_STRING, "Bresser-Gateway",
-                "model",           "",            DATA_COND, model_id == BRESSER_UNKNOWN,      DATA_STRING, "Bresser-Garden",
-                "msg_name",        "",            DATA_STRING, "Unknown msg",
-                "id",              "",            DATA_FORMAT, "%u", DATA_INT, source_id,
-                "target_id",       "",            DATA_FORMAT, "%u", DATA_INT, target_id,
-                "msg_counter",     "Msg Counter", DATA_INT,    counter,
-                "acknowledgement", "",            DATA_INT,    acknowledgement,
-                "msg_type",        "",            DATA_FORMAT, "%02X", DATA_INT, msg_type,
-                "msg_length",      "",            DATA_FORMAT, "%02X", DATA_INT, msg_length,
-                "msg",             "",            DATA_STRING, msg,
-                "mic",             "Integrity",   DATA_STRING, "CRC",
-                NULL);
+        data_t *data = data_new();
+        if (model_id == BRESSER_SOILMOISTURE) {
+            data_str(data, "model",           "",            NULL,         "Bresser-SoilMoisture");
+        }
+        if (model_id == BRESSER_WATERTIMER) {
+            data_str(data, "model",           "",            NULL,         "Bresser-WaterTimer");
+        }
+        if (model_id == BRESSER_GATEWAY) {
+            data_str(data, "model",           "",            NULL,         "Bresser-Gateway");
+        }
+        if (model_id == BRESSER_UNKNOWN) {
+            data_str(data, "model",           "",            NULL,         "Bresser-Garden");
+        }
+        data_str(data, "msg_name",        "",            NULL,         "Unknown msg");
+        data_int(data, "id",              "",            "%u",         source_id);
+        data_int(data, "target_id",       "",            "%u",         target_id);
+        data_int(data, "msg_counter",     "Msg Counter", NULL,         counter);
+        data_int(data, "acknowledgement", "",            NULL,         acknowledgement);
+        data_int(data, "msg_type",        "",            "%02X",       msg_type);
+        data_int(data, "msg_length",      "",            "%02X",       msg_length);
+        data_str(data, "msg",             "",            NULL,         msg);
+        data_str(data, "mic",             "Integrity",   NULL,         "CRC");
         /* clang-format on */
 
         decoder_output_data(decoder, data);

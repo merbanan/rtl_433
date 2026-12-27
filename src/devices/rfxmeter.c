@@ -106,13 +106,12 @@ static int rfxmeter_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     int msg_type  = b[5] >> 4;
 
     /* clang-format off */
-    data_t *data = data_make(
-            "model",        "",             DATA_STRING, "RfxMeter",
-            "id",           "Id",           DATA_INT,    address,
-            "msg_type",     "Msg Type",     DATA_INT,    msg_type,
-            "msg_value",    "Msg Value",    DATA_INT,    msg_value,
-            "mic",          "Integrity",    DATA_STRING, "CHECKSUM",
-            NULL);
+    data_t *data = data_new();
+    data_str(data, "model",        "",             NULL,         "RfxMeter");
+    data_int(data, "id",           "Id",           NULL,         address);
+    data_int(data, "msg_type",     "Msg Type",     NULL,         msg_type);
+    data_int(data, "msg_value",    "Msg Value",    NULL,         msg_value);
+    data_str(data, "mic",          "Integrity",    NULL,         "CHECKSUM");
     /* clang-format on */
 
     decoder_output_data(decoder, data);

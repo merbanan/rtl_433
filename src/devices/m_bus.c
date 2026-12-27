@@ -1143,30 +1143,28 @@ static int m_bus_output_data(r_device *decoder, bitbuffer_t *bitbuffer, const m_
         for (unsigned n=0; n<6; n++) { sprintf(sn_str+n*2, "%02x", block1->knx_sn[n]); }
 
         /* clang-format off */
-        data = data_make(
-                "model",    "",             DATA_STRING,    "KNX-RF",
-                "sn",       "SN",           DATA_STRING,    sn_str,
-                "knx_ctrl", "KNX-Ctrl",     DATA_FORMAT,    "0x%02X", DATA_INT, block1->block2.knx_ctrl,
-                "src",      "Src",          DATA_FORMAT,    "0x%04X", DATA_INT, block1->block2.src,
-                "dst",      "Dst",          DATA_FORMAT,    "0x%04X", DATA_INT, block1->block2.dst,
-                "l_npci",   "L/NPCI",       DATA_FORMAT,    "0x%02X", DATA_INT, block1->block2.l_npci,
-                "tpci",     "TPCI",         DATA_FORMAT,    "0x%02X", DATA_INT, block1->block2.tpci,
-                "apci",     "APCI",         DATA_FORMAT,    "0x%02X", DATA_INT, block1->block2.apci,
-                NULL);
+        data = data_new();
+        data_str(data, "model",    "",             NULL,         "KNX-RF");
+        data_str(data, "sn",       "SN",           NULL,         sn_str);
+        data_int(data, "knx_ctrl", "KNX-Ctrl",     "0x%02X",     block1->block2.knx_ctrl);
+        data_int(data, "src",      "Src",          "0x%04X",     block1->block2.src);
+        data_int(data, "dst",      "Dst",          "0x%04X",     block1->block2.dst);
+        data_int(data, "l_npci",   "L/NPCI",       "0x%02X",     block1->block2.l_npci);
+        data_int(data, "tpci",     "TPCI",         "0x%02X",     block1->block2.tpci);
+        data_int(data, "apci",     "APCI",         "0x%02X",     block1->block2.apci);
         /* clang-format on */
     } else {
         /* clang-format off */
-        data = data_make(
-                "model",    "",             DATA_STRING,    "Wireless-MBus",
-                "mode",     "Mode",         DATA_STRING,    mode,
-                "M",        "Manufacturer", DATA_STRING,    block1->M_str,
-                "id",       "ID",           DATA_INT,       block1->A_ID,
-                "version",  "Version",      DATA_INT,       block1->A_Version,
-                "type",     "Device Type",  DATA_FORMAT,    "0x%02X",   DATA_INT, block1->A_DevType, // FIXME: this key is reserved and needs to be changed
-                "type_string",  "Device Type String",   DATA_STRING,        m_bus_device_type_str(block1->A_DevType),
-                "C",        "Control",      DATA_FORMAT,    "0x%02X",   DATA_INT, block1->C,
+        data = data_new();
+        data_str(data, "model",    "",             NULL,         "Wireless-MBus");
+        data_str(data, "mode",     "Mode",         NULL,         mode);
+        data_str(data, "M",        "Manufacturer", NULL,         block1->M_str);
+        data_int(data, "id",       "ID",           NULL,         block1->A_ID);
+        data_int(data, "version",  "Version",      NULL,         block1->A_Version);
+        data_int(data, "type",     "Device Type",  "0x%02X",     block1->A_DevType); // FIXME: this key is reserved and needs to be changed
+        data_str(data, "type_string",  "Device Type String",   NULL,         m_bus_device_type_str(block1->A_DevType));
+        data_int(data, "C",        "Control",      "0x%02X",     block1->C);
 //                "L",        "Length",       DATA_INT,       block1->L,
-                NULL);
         /* clang-format on */
     }
     // Buffer for data string
@@ -1719,19 +1717,18 @@ static int radian_decode_row(r_device *decoder, bitbuffer_t *bitbuffer, unsigned
     decoder_log_bitrow(decoder, 1, __func__, frame, declared_len * 8, "UART decoded frame");
 
     /* clang-format off */
-    data_t *data = data_make(
-            "model",          "",                DATA_STRING, "RADIAN",
-            "len",            "Length",          DATA_INT,    declared_len,
-            "control",        "Control",         DATA_FORMAT, "0x%02x", DATA_INT, control,
-            "control_string", "Control type",    DATA_STRING, radian_control_string(control),
-            "header_variant", "Header variant",  DATA_STRING, spaced_hdr ? "spaced" : "compact",
-            "receiver_id",    "Receiver ID",     DATA_STRING, receiver,
-            "sender_id",      "Sender ID",       DATA_STRING, sender,
-            "body_len",       "Body length",     DATA_INT,    body_len,
-            "body",           "Body",            DATA_STRING, body,
-            "crc",            "CRC",             DATA_FORMAT, "0x%04x", DATA_INT, crc_rx,
-            "data",           "Data",            DATA_STRING, frame_hex,
-            NULL);
+    data_t *data = data_new();
+    data_str(data, "model",          "",                NULL,         "RADIAN");
+    data_int(data, "len",            "Length",          NULL,         declared_len);
+    data_int(data, "control",        "Control",         "0x%02x",     control);
+    data_str(data, "control_string", "Control type",    NULL,         radian_control_string(control));
+    data_str(data, "header_variant", "Header variant",  NULL,         spaced_hdr ? "spaced" : "compact");
+    data_str(data, "receiver_id",    "Receiver ID",     NULL,         receiver);
+    data_str(data, "sender_id",      "Sender ID",       NULL,         sender);
+    data_int(data, "body_len",       "Body length",     NULL,         body_len);
+    data_str(data, "body",           "Body",            NULL,         body);
+    data_int(data, "crc",            "CRC",             "0x%04x",     crc_rx);
+    data_str(data, "data",           "Data",            NULL,         frame_hex);
     /* clang-format on */
 
     unsigned wmbus_len;

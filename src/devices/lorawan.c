@@ -45,11 +45,10 @@ static int lorawan_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     }
 
     char hex[2 * LORAWAN_MAX_FRAME_LEN + 1];
-    data_t *data = data_make(
-            "model",        "",             DATA_STRING, "LoRaWAN",
-            "message_type", "Message type", DATA_STRING, lorawan_message_type_name(frame.message_type),
-            "major",        "Major",        DATA_INT, frame.major,
-            NULL);
+    data_t *data = data_new();
+    data_str(data, "model",        "",             NULL,         "LoRaWAN");
+    data_str(data, "message_type", "Message type", NULL,         lorawan_message_type_name(frame.message_type));
+    data_int(data, "major",        "Major",        NULL,         frame.major);
 
     if (frame.message_type == 0) {
         char join_eui[17];

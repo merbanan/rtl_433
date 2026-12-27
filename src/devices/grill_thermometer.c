@@ -74,12 +74,13 @@ static int grill_thermometer_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     }
 
     /* clang-format off */
-    data_t *data = data_make(
-            "model",            "",             DATA_STRING, "RF-T0912",
-            "temperature_F",    "Temperature",  DATA_COND, !overload, DATA_FORMAT, "%.0f F", DATA_DOUBLE, (double)temp_f,
-            "overload",         "Overload",     DATA_INT, overload,
-            "mic",              "Integrity",    DATA_STRING, "CHECKSUM",
-            NULL);
+    data_t *data = data_new();
+    data_str(data, "model",            "",             NULL,         "RF-T0912");
+    if (!overload) {
+        data_dbl(data, "temperature_F",    "Temperature",  "%.0f F",     (double)temp_f);
+    }
+    data_int(data, "overload",         "Overload",     NULL,         overload);
+    data_str(data, "mic",              "Integrity",    NULL,         "CHECKSUM");
     /* clang-format on */
 
     decoder_output_data(decoder, data);

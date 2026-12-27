@@ -79,12 +79,11 @@ static int dickert_pwm_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     int id = (b[0] << 12) | (b[1] << 4) | (b[2] >> 4);
 
     /* clang-format off */
-    data_t *data = data_make(
-            "model",        "",             DATA_STRING, "Dickert-MAHS433",
-            "id",           "",             DATA_INT,    id,
-            "dipswitch",    "DIP switches", DATA_STRING, dip_s,
-            "facswitch",    "Factory code", DATA_STRING, fac_s,
-            NULL);
+    data_t *data = data_new();
+    data_str(data, "model",        "",             NULL,         "Dickert-MAHS433");
+    data_int(data, "id",           "",             NULL,         id);
+    data_str(data, "dipswitch",    "DIP switches", NULL,         dip_s);
+    data_str(data, "facswitch",    "Factory code", NULL,         fac_s);
     /* clang-format on */
 
     decoder_output_data(decoder, data);

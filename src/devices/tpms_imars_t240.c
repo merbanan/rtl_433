@@ -89,12 +89,11 @@ static int tpms_imars_t240_decode(r_device *decoder, bitbuffer_t *bitbuffer)
             b[0], b[1], b[2], b[3], b[4], b[5], b[6]);
 
     /* clang-format off */
-    data_t *data = data_make(
-            "model",    "",             DATA_STRING, "iMars-T240",
-            "type",     "",             DATA_STRING, "TPMS",
-            "code",     "",             DATA_STRING, code_str,
-            "mic",      "Integrity",    DATA_STRING, "CHECKSUM",
-            NULL);
+    data_t *data = data_new();
+    data_str(data, "model",    "",             NULL,         "iMars-T240");
+    data_str(data, "type",     "",             NULL,         "TPMS");
+    data_str(data, "code",     "",             NULL,         code_str);
+    data_str(data, "mic",      "Integrity",    NULL,         "CHECKSUM");
     /* clang-format on */
 
     decoder_output_data(decoder, data);

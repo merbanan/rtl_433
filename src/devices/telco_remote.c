@@ -87,14 +87,15 @@ static int telco_remote_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     snprintf(id_str, sizeof(id_str), "%06x", id);
 
     /* clang-format off */
-    data_t *data = data_make(
-            "model",        "",             DATA_STRING, "Telco-Remote",
-            "id",           "",             DATA_STRING, id_str,
-            "button",       "Button",       DATA_STRING, button_str,
-            "button_code",  "Button code",  DATA_COND, button_str[0] == 'U', DATA_INT, button,
-            "counter",      "Counter",      DATA_INT,    b[6],
-            "mic",          "Integrity",    DATA_STRING, "CRC",
-            NULL);
+    data_t *data = data_new();
+    data_str(data, "model",        "",             NULL,         "Telco-Remote");
+    data_str(data, "id",           "",             NULL,         id_str);
+    data_str(data, "button",       "Button",       NULL,         button_str);
+    if (button_str[0] == 'U') {
+        data_int(data, "button_code",  "Button code",  NULL,         button);
+    }
+    data_int(data, "counter",      "Counter",      NULL,         b[6]);
+    data_str(data, "mic",          "Integrity",    NULL,         "CRC");
     /* clang-format on */
 
     decoder_output_data(decoder, data);

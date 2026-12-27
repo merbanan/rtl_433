@@ -64,15 +64,14 @@ static int schraeder_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     snprintf(flags_str, sizeof(flags_str), "%02x", flags);
 
     /* clang-format off */
-    data_t *data = data_make(
-            "model",            "",             DATA_STRING, "Schrader",
-            "type",             "",             DATA_STRING, "TPMS",
-            "flags",            "",             DATA_STRING, flags_str,
-            "id",               "ID",           DATA_STRING, id_str,
-            "pressure_kPa",     "Pressure",     DATA_FORMAT, "%.1f kPa", DATA_DOUBLE, pressure * 0.1f,
-            "temperature_C",    "Temperature",  DATA_FORMAT, "%.0f C", DATA_DOUBLE, (double)temperature,
-            "mic",              "Integrity",    DATA_STRING, "CRC",
-            NULL);
+    data_t *data = data_new();
+    data_str(data, "model",            "",             NULL,         "Schrader");
+    data_str(data, "type",             "",             NULL,         "TPMS");
+    data_str(data, "flags",            "",             NULL,         flags_str);
+    data_str(data, "id",               "ID",           NULL,         id_str);
+    data_dbl(data, "pressure_kPa",     "Pressure",     "%.1f kPa",   pressure * 0.1f);
+    data_dbl(data, "temperature_C",    "Temperature",  "%.0f C",     (double)temperature);
+    data_str(data, "mic",              "Integrity",    NULL,         "CRC");
     /* clang-format on */
 
     decoder_output_data(decoder, data);
@@ -139,15 +138,14 @@ static int schrader_EG53MA4_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     snprintf(flags_str, sizeof(flags_str), "%08x", flags);
 
     /* clang-format off */
-    data = data_make(
-            "model",            "",             DATA_STRING, "Schrader-EG53MA4",
-            "type",             "",             DATA_STRING, "TPMS",
-            "flags",            "",             DATA_STRING, flags_str,
-            "id",               "ID",           DATA_STRING, id_str,
-            "pressure_kPa",     "Pressure",     DATA_FORMAT, "%.1f kPa", DATA_DOUBLE, pressure * 0.1f,
-            "temperature_F",    "Temperature",  DATA_FORMAT, "%.1f F", DATA_DOUBLE, (double)temperature,
-            "mic",              "Integrity",    DATA_STRING, "CHECKSUM",
-            NULL);
+    data = data_new();
+    data_str(data, "model",            "",             NULL,         "Schrader-EG53MA4");
+    data_str(data, "type",             "",             NULL,         "TPMS");
+    data_str(data, "flags",            "",             NULL,         flags_str);
+    data_str(data, "id",               "ID",           NULL,         id_str);
+    data_dbl(data, "pressure_kPa",     "Pressure",     "%.1f kPa",   pressure * 0.1f);
+    data_dbl(data, "temperature_F",    "Temperature",  "%.1f F",     (double)temperature);
+    data_str(data, "mic",              "Integrity",    NULL,         "CHECKSUM");
     /* clang-format on */
 
     decoder_output_data(decoder, data);
@@ -314,18 +312,27 @@ static int schrader_SMD3MA4_family_decode(r_device *decoder, bitbuffer_t *bitbuf
     }
 
     /* clang-format off */
-    data_t *data = data_make(
-            "model",            "",             DATA_COND, model == SCHRADER_SMD3MA4, DATA_STRING, "Schrader-SMD3MA4",
-            "model",            "",             DATA_COND, model == SCHRADER_NIS315G3, DATA_STRING, "Schrader-NIS315G3",
-            "type",             "",             DATA_STRING, "TPMS",
-            "id",               "ID",           DATA_STRING, id_str,
-            "flags",            "Flags",        DATA_INT,    flags,
-            "learn",            "Learn",        DATA_COND,   flag_learn, DATA_INT, 1,
-            "alarm",            "Alarm",        DATA_COND,   flag_alarm, DATA_INT, 1,
-            "wakeup",           "Wakeup",       DATA_COND,   flag_wakeup, DATA_INT, 1,
-            "pressure_PSI",     "Pressure",     DATA_FORMAT, "%.1f PSI", DATA_DOUBLE, pressure * pressure_scale,
-            "mic",              "Integrity",    DATA_STRING, "PARITY",
-            NULL);
+    data_t *data = data_new();
+    if (model == SCHRADER_SMD3MA4) {
+        data_str(data, "model",            "",             NULL,         "Schrader-SMD3MA4");
+    }
+    if (model == SCHRADER_NIS315G3) {
+        data_str(data, "model",            "",             NULL,         "Schrader-NIS315G3");
+    }
+    data_str(data, "type",             "",             NULL,         "TPMS");
+    data_str(data, "id",               "ID",           NULL,         id_str);
+    data_int(data, "flags",            "Flags",        NULL,         flags);
+    if (flag_learn) {
+        data_int(data, "learn",            "Learn",        NULL,         1);
+    }
+    if (flag_alarm) {
+        data_int(data, "alarm",            "Alarm",        NULL,         1);
+    }
+    if (flag_wakeup) {
+        data_int(data, "wakeup",           "Wakeup",       NULL,         1);
+    }
+    data_dbl(data, "pressure_PSI",     "Pressure",     "%.1f PSI",   pressure * pressure_scale);
+    data_str(data, "mic",              "Integrity",    NULL,         "PARITY");
     /* clang-format on */
 
     decoder_output_data(decoder, data);
@@ -476,16 +483,15 @@ static int schrader_MRXBC5A4_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     snprintf(flags_str, sizeof(flags_str), "%01x", flags);
 
     /* clang-format off */
-    data = data_make(
-            "model",            "",             DATA_STRING, "Schrader-MRXBC5A4",
-            "type",             "",             DATA_STRING, "TPMS",
-            "flags",            "",             DATA_STRING, flags_str,
-            "id",               "ID",           DATA_STRING, id_str,
-            "pressure_kPa",     "Pressure",     DATA_FORMAT, "%.1f kPa", DATA_DOUBLE, pressure * 1.0f,
-            "temperature_C",    "Temperature",  DATA_FORMAT, "%.1f C", DATA_DOUBLE, (double)temperature - 50,
-            "sleep",            "Sleep",        DATA_STRING, (flags == 2 ? "True" : "False"),
-            "mic",              "Integrity",    DATA_STRING, "PARITY",
-            NULL);
+    data = data_new();
+    data_str(data, "model",            "",             NULL,         "Schrader-MRXBC5A4");
+    data_str(data, "type",             "",             NULL,         "TPMS");
+    data_str(data, "flags",            "",             NULL,         flags_str);
+    data_str(data, "id",               "ID",           NULL,         id_str);
+    data_dbl(data, "pressure_kPa",     "Pressure",     "%.1f kPa",   pressure * 1.0f);
+    data_dbl(data, "temperature_C",    "Temperature",  "%.1f C",     (double)temperature - 50);
+    data_str(data, "sleep",            "Sleep",        NULL,         (flags == 2 ? "True" : "False"));
+    data_str(data, "mic",              "Integrity",    NULL,         "PARITY");
     /* clang-format on */
 
     decoder_output_data(decoder, data);

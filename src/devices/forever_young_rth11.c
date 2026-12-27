@@ -131,17 +131,20 @@ static int forever_young_rth11_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     int battery_low   = flags & 0x8;
 
     /* clang-format off */
-    data_t *data = data_make(
-            "model",            "",                 DATA_STRING, "ForeverYoung-RTH11",
-            "id",               "ID",               DATA_INT,    id,
-            "battery_ok",       "Battery",          DATA_COND,   battery_known, DATA_INT, !battery_low,
-            "temperature_C",    "Temperature",      DATA_FORMAT, "%.1f C", DATA_DOUBLE, temp_c,
-            "humidity",         "Humidity",         DATA_FORMAT, "%u %%", DATA_INT, humidity,
-            "button",           "Button",           DATA_COND,   button, DATA_INT, button,
-            "counter",          "Counter",          DATA_INT,    counter,
-            "flags",            "Flags",            DATA_FORMAT, "%x", DATA_INT, flags,
-            "mic",              "Integrity",        DATA_STRING, "CRC",
-            NULL);
+    data_t *data = data_new();
+    data_str(data, "model",            "",                 NULL,         "ForeverYoung-RTH11");
+    data_int(data, "id",               "ID",               NULL,         id);
+    if (battery_known) {
+        data_int(data, "battery_ok",       "Battery",          NULL,         !battery_low);
+    }
+    data_dbl(data, "temperature_C",    "Temperature",      "%.1f C",     temp_c);
+    data_int(data, "humidity",         "Humidity",         "%u %%",      humidity);
+    if (button) {
+        data_int(data, "button",           "Button",           NULL,         button);
+    }
+    data_int(data, "counter",          "Counter",          NULL,         counter);
+    data_int(data, "flags",            "Flags",            "%x",         flags);
+    data_str(data, "mic",              "Integrity",        NULL,         "CRC");
     /* clang-format on */
 
     decoder_output_data(decoder, data);

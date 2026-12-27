@@ -82,12 +82,11 @@ static int kinggates_stylo4k_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     snprintf(encrypted_str, sizeof(encrypted_str), "%08X", hop);
 
     /* clang-format off */
-    data_t *data = data_make(
-            "model",        "",         DATA_STRING, "KingGates-Stylo4k",
-            "id",           "",         DATA_STRING, serial_str,
-            "button",       "Button",   DATA_FORMAT, "%x", DATA_INT, button,
-            "encrypted",    "",         DATA_STRING, encrypted_str,
-            NULL);
+    data_t *data = data_new();
+    data_str(data, "model",        "",         NULL,         "KingGates-Stylo4k");
+    data_str(data, "id",           "",         NULL,         serial_str);
+    data_int(data, "button",       "Button",   "%x",         button);
+    data_str(data, "encrypted",    "",         NULL,         encrypted_str);
     /* clang-format on */
 
     decoder_output_data(decoder, data);

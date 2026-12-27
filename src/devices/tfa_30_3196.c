@@ -88,15 +88,14 @@ static int tfa_303196_callback(r_device *decoder, bitbuffer_t *bitbuffer)
     int humidity    = b[3] & 0x7F;
 
     /* clang-format off */
-    data = data_make(
-            "model",            "",             DATA_STRING, "TFA-303196",
-            "id",               "",             DATA_INT,    chk,
-            "channel",          "Channel",      DATA_INT,    channel,
-            "battery_ok",       "Battery",      DATA_INT,    !battery_low,
-            "temperature_C",    "Temperature",  DATA_FORMAT, "%.1f C", DATA_DOUBLE, temp_c,
-            "humidity",         "Humidity",     DATA_FORMAT, "%u %%", DATA_INT, humidity,
-            "mic",              "Integrity",    DATA_STRING, "missing",
-            NULL);
+    data = data_new();
+    data_str(data, "model",            "",             NULL,         "TFA-303196");
+    data_int(data, "id",               "",             NULL,         chk);
+    data_int(data, "channel",          "Channel",      NULL,         channel);
+    data_int(data, "battery_ok",       "Battery",      NULL,         !battery_low);
+    data_dbl(data, "temperature_C",    "Temperature",  "%.1f C",     temp_c);
+    data_int(data, "humidity",         "Humidity",     "%u %%",      humidity);
+    data_str(data, "mic",              "Integrity",    NULL,         "missing");
     /* clang-format on */
 
     decoder_output_data(decoder, data);

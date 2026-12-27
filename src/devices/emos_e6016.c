@@ -116,19 +116,28 @@ static int emos_e6016_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     snprintf(dcf77_str, sizeof(dcf77_str), "%4d-%02d-%02dT%02d:%02d:%02d", dcf77_year + 2000, dcf77_mth, dcf77_day, dcf77_hour, dcf77_min, dcf77_sec);
 
     /* clang-format off */
-    data_t *data = data_make(
-            "model",            "",                 DATA_COND, !is_e6018, DATA_STRING, "EMOS-E6016",
-            "model",            "",                 DATA_COND, is_e6018,  DATA_STRING, "EMOS-E6018",
-            "id",               "House Code",       DATA_INT,    id,
-            "channel",          "Channel",          DATA_INT,    channel,
-            "battery_ok",       "Battery_OK",       DATA_INT,    battery,
-            "temperature_C",    "Temperature_C",    DATA_FORMAT, "%.1f C", DATA_DOUBLE, temp_c,
-            "humidity",         "Humidity",         DATA_FORMAT, "%u", DATA_INT, humidity,
-            "wind_avg_m_s",     "WindSpeed m_s",    DATA_COND, !is_e6018, DATA_FORMAT, "%.1f m/s",  DATA_DOUBLE, speed_ms,
-            "wind_dir_deg",     "Wind direction",   DATA_COND, !is_e6018, DATA_FORMAT, "%.1f",  DATA_DOUBLE, dir_deg,
-            "radio_clock",      "Radio Clock",      DATA_COND, !is_e6018, DATA_STRING, dcf77_str,
-            "mic",              "Integrity",        DATA_STRING, "CHECKSUM",
-            NULL);
+    data_t *data = data_new();
+    if (!is_e6018) {
+        data_str(data, "model",            "",                 NULL,         "EMOS-E6016");
+    }
+    if (is_e6018) {
+        data_str(data, "model",            "",                 NULL,         "EMOS-E6018");
+    }
+    data_int(data, "id",               "House Code",       NULL,         id);
+    data_int(data, "channel",          "Channel",          NULL,         channel);
+    data_int(data, "battery_ok",       "Battery_OK",       NULL,         battery);
+    data_dbl(data, "temperature_C",    "Temperature_C",    "%.1f C",     temp_c);
+    data_int(data, "humidity",         "Humidity",         "%u",         humidity);
+    if (!is_e6018) {
+        data_dbl(data, "wind_avg_m_s",     "WindSpeed m_s",    "%.1f m/s",   speed_ms);
+    }
+    if (!is_e6018) {
+        data_dbl(data, "wind_dir_deg",     "Wind direction",   "%.1f",       dir_deg);
+    }
+    if (!is_e6018) {
+        data_str(data, "radio_clock",      "Radio Clock",      NULL,         dcf77_str);
+    }
+    data_str(data, "mic",              "Integrity",        NULL,         "CHECKSUM");
     /* clang-format on */
 
     decoder_output_data(decoder, data);

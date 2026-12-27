@@ -89,16 +89,23 @@ static int tpms_careud_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     }
 
     /* clang-format off */
-    data_t *data = data_make(
-            "model",            "",             DATA_COND, !is_truck, DATA_STRING, "Careud-M3BWI",
-            "model",            "",             DATA_COND, is_truck, DATA_STRING, "Careud-U901T",
-            "type",             "",             DATA_STRING, "TPMS",
-            "id",               "",             DATA_STRING, id_str,
-            "pressure_kPa",     "Pressure",     DATA_COND, !is_truck, DATA_FORMAT, "%.0f kPa", DATA_DOUBLE, pressure_kpa,
-            "pressure_raw",     "Pressure raw", DATA_COND, is_truck, DATA_INT, pressure,
-            "temperature_C",    "Temperature",  DATA_FORMAT, "%.0f C", DATA_DOUBLE, (float)temp_c,
-            "mic",              "Integrity",    DATA_STRING, "CRC",
-            NULL);
+    data_t *data = data_new();
+    if (!is_truck) {
+        data_str(data, "model",            "",             NULL,         "Careud-M3BWI");
+    }
+    if (is_truck) {
+        data_str(data, "model",            "",             NULL,         "Careud-U901T");
+    }
+    data_str(data, "type",             "",             NULL,         "TPMS");
+    data_str(data, "id",               "",             NULL,         id_str);
+    if (!is_truck) {
+        data_dbl(data, "pressure_kPa",     "Pressure",     "%.0f kPa",   pressure_kpa);
+    }
+    if (is_truck) {
+        data_int(data, "pressure_raw",     "Pressure raw", NULL,         pressure);
+    }
+    data_dbl(data, "temperature_C",    "Temperature",  "%.0f C",     (float)temp_c);
+    data_str(data, "mic",              "Integrity",    NULL,         "CRC");
     /* clang-format on */
 
     decoder_output_data(decoder, data);

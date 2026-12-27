@@ -129,22 +129,35 @@ static int davis_vp1_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     bitrow_snprint(b, 6 * 8, raw_str, sizeof(raw_str));
 
     /* clang-format off */
-    data_t *data = data_make(
-            "model",            "",                 DATA_STRING, "Davis-VantagePro1",
-            "id",               "ID",               DATA_INT,    id,
-            "msg_type",         "Message type",     DATA_FORMAT, "%x", DATA_INT, msg_type,
-            "wind_avg_mi_h",    "Wind speed",       DATA_FORMAT, "%.0f mi/h", DATA_DOUBLE, (double)b[1],
-            "wind_dir_deg",     "Wind direction",   DATA_FORMAT, "%.0f", DATA_DOUBLE, wind_dir,
-            "wind_max_mi_h",    "Wind gust",        DATA_COND,   has_gust, DATA_FORMAT, "%.0f mi/h", DATA_DOUBLE, (double)b[3],
-            "temperature_F",    "Temperature",      DATA_COND,   has_temp, DATA_FORMAT, "%.1f F", DATA_DOUBLE, temp_f,
-            "humidity",         "Humidity",         DATA_COND,   has_hum, DATA_FORMAT, "%.0f %%", DATA_DOUBLE, humidity,
-            "rain_count",       "Rain count",       DATA_COND,   has_rain, DATA_INT, b[3] & 0x7f,
-            "rain_rate_in_h",   "Rain rate",        DATA_COND,   has_rate, DATA_FORMAT, "%.2f in/h", DATA_DOUBLE, rain_rate,
-            "uvi",              "UV index",         DATA_COND,   has_uv, DATA_FORMAT, "%.1f", DATA_DOUBLE, raw_lo / 51.0,
-            "solar_radiation_W_m2", "Solar radiation", DATA_COND, has_solar, DATA_FORMAT, "%.0f W/m2", DATA_DOUBLE, raw_lo * 1800.0 / 1023.0,
-            "raw",              "Raw",              DATA_STRING, raw_str,
-            "mic",              "Integrity",        DATA_STRING, "CRC",
-            NULL);
+    data_t *data = data_new();
+    data_str(data, "model",            "",                 NULL,         "Davis-VantagePro1");
+    data_int(data, "id",               "ID",               NULL,         id);
+    data_int(data, "msg_type",         "Message type",     "%x",         msg_type);
+    data_dbl(data, "wind_avg_mi_h",    "Wind speed",       "%.0f mi/h",  (double)b[1]);
+    data_dbl(data, "wind_dir_deg",     "Wind direction",   "%.0f",       wind_dir);
+    if (has_gust) {
+        data_dbl(data, "wind_max_mi_h",    "Wind gust",        "%.0f mi/h",  (double)b[3]);
+    }
+    if (has_temp) {
+        data_dbl(data, "temperature_F",    "Temperature",      "%.1f F",     temp_f);
+    }
+    if (has_hum) {
+        data_dbl(data, "humidity",         "Humidity",         "%.0f %%",    humidity);
+    }
+    if (has_rain) {
+        data_int(data, "rain_count",       "Rain count",       NULL,         b[3] & 0x7f);
+    }
+    if (has_rate) {
+        data_dbl(data, "rain_rate_in_h",   "Rain rate",        "%.2f in/h",  rain_rate);
+    }
+    if (has_uv) {
+        data_dbl(data, "uvi",              "UV index",         "%.1f",       raw_lo / 51.0);
+    }
+    if (has_solar) {
+        data_dbl(data, "solar_radiation_W_m2", "Solar radiation", "%.0f W/m2",  raw_lo * 1800.0 / 1023.0);
+    }
+    data_str(data, "raw",              "Raw",              NULL,         raw_str);
+    data_str(data, "mic",              "Integrity",        NULL,         "CRC");
     /* clang-format on */
 
     decoder_output_data(decoder, data);

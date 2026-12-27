@@ -183,14 +183,17 @@ static int thermopro_tp211b_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     int low_bat  = (b[3] & 0x80) >> 7;
 
     /* clang-format off */
-    data_t *data = data_make(
-            "model",         "",            DATA_COND, !is_tp212b, DATA_STRING, "ThermoPro-TP211B",
-            "model",         "",            DATA_COND, is_tp212b, DATA_STRING, "ThermoPro-TP212B",
-            "id",            "Id",          DATA_FORMAT, "%06x",   DATA_INT,    id,
-            "battery_ok",    "Battery",     DATA_INT,    !low_bat,
-            "temperature_C", "Temperature", DATA_FORMAT, "%.1f C", DATA_DOUBLE, (double)temp_c,
-            "mic",           "Integrity",   DATA_STRING, "CHECKSUM",
-            NULL);
+    data_t *data = data_new();
+    if (!is_tp212b) {
+        data_str(data, "model",         "",            NULL,         "ThermoPro-TP211B");
+    }
+    if (is_tp212b) {
+        data_str(data, "model",         "",            NULL,         "ThermoPro-TP212B");
+    }
+    data_int(data, "id",            "Id",          "%06x",       id);
+    data_int(data, "battery_ok",    "Battery",     NULL,         !low_bat);
+    data_dbl(data, "temperature_C", "Temperature", "%.1f C",     (double)temp_c);
+    data_str(data, "mic",           "Integrity",   NULL,         "CHECKSUM");
     /* clang-format on */
 
     decoder_output_data(decoder, data);

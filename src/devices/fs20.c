@@ -307,16 +307,19 @@ static int fs20_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     }
 
     /* clang-format off */
-    data = data_make(
-            "model",        "", DATA_COND,  is_fs20,    DATA_STRING,    "FS20",
-            "model",        "", DATA_COND,  is_fht,     DATA_STRING,    "FHT",
-            "housecode",    "", DATA_FORMAT, "%x", DATA_INT, hc_b4,
-            "address",      "", DATA_FORMAT, "%x", DATA_INT, ad_b4,
-            "command",      "", DATA_STRING, is_fs20 ? cmd_tab[cmd & 0x1f] : fht_cmd_tab[cmd & 0xf],
-            "flags",        "", DATA_STRING, is_fs20 ? flags_tab[cmd >> 5] : fht_flags_tab[cmd >> 5],
-            "ext",          "", DATA_FORMAT, "%x", DATA_INT, ext,
-            "mic",          "Integrity",    DATA_STRING, "PARITY",
-            NULL);
+    data = data_new();
+    if (is_fs20) {
+        data_str(data, "model",        "", NULL,         "FS20");
+    }
+    if (is_fht) {
+        data_str(data, "model",        "", NULL,         "FHT");
+    }
+    data_int(data, "housecode",    "", "%x",         hc_b4);
+    data_int(data, "address",      "", "%x",         ad_b4);
+    data_str(data, "command",      "", NULL,         is_fs20 ? cmd_tab[cmd & 0x1f] : fht_cmd_tab[cmd & 0xf]);
+    data_str(data, "flags",        "", NULL,         is_fs20 ? flags_tab[cmd >> 5] : fht_flags_tab[cmd >> 5]);
+    data_int(data, "ext",          "", "%x",         ext);
+    data_str(data, "mic",          "Integrity",    NULL,         "PARITY");
     /* clang-format on */
     decoder_output_data(decoder, data);
 

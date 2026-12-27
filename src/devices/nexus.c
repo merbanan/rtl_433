@@ -109,27 +109,29 @@ static int nexus_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     data_t *data;
     if (humidity == 0x00) { // Thermo
         /* clang-format off */
-        data = data_make(
-                "model",         "",            DATA_STRING, "Nexus-T",
-                "id",            "House Code",  DATA_INT,    id,
-                "channel",       "Channel",     DATA_INT,    channel,
-                "battery_ok",    "Battery",     DATA_INT,    !!battery,
-                "temperature_C", "Temperature", DATA_FORMAT, "%.2f C", DATA_DOUBLE, temp_c,
-                "test",          "Test?",       DATA_COND,   testmode, DATA_INT,    !!testmode,
-                NULL);
+        data = data_new();
+        data_str(data, "model",         "",            NULL,         "Nexus-T");
+        data_int(data, "id",            "House Code",  NULL,         id);
+        data_int(data, "channel",       "Channel",     NULL,         channel);
+        data_int(data, "battery_ok",    "Battery",     NULL,         !!battery);
+        data_dbl(data, "temperature_C", "Temperature", "%.2f C",     temp_c);
+        if (testmode) {
+            data_int(data, "test",          "Test?",       NULL,         !!testmode);
+        }
         /* clang-format on */
     }
     else { // Thermo/Hygro
         /* clang-format off */
-        data = data_make(
-                "model",         "",            DATA_STRING, "Nexus-TH",
-                "id",            "House Code",  DATA_INT,    id,
-                "channel",       "Channel",     DATA_INT,    channel,
-                "battery_ok",    "Battery",     DATA_INT,    !!battery,
-                "temperature_C", "Temperature", DATA_FORMAT, "%.2f C", DATA_DOUBLE, temp_c,
-                "humidity",      "Humidity",    DATA_FORMAT, "%u %%", DATA_INT, humidity,
-                "test",          "Test?",       DATA_COND,   testmode, DATA_INT,    !!testmode,
-                NULL);
+        data = data_new();
+        data_str(data, "model",         "",            NULL,         "Nexus-TH");
+        data_int(data, "id",            "House Code",  NULL,         id);
+        data_int(data, "channel",       "Channel",     NULL,         channel);
+        data_int(data, "battery_ok",    "Battery",     NULL,         !!battery);
+        data_dbl(data, "temperature_C", "Temperature", "%.2f C",     temp_c);
+        data_int(data, "humidity",      "Humidity",    "%u %%",      humidity);
+        if (testmode) {
+            data_int(data, "test",          "Test?",       NULL,         !!testmode);
+        }
         /* clang-format on */
     }
 
@@ -191,14 +193,15 @@ static int nexus_sauna_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     float temp_c = temp_raw * 0.1f;
 
     /* clang-format off */
-    data_t *data = data_make(
-            "model",         "",            DATA_STRING, "Nexus-Sauna",
-            "id",            "House Code",  DATA_INT,    id,
-            "channel",       "Channel",     DATA_INT,    channel,
-            "battery_ok",    "Battery",     DATA_INT,    !!battery,
-            "temperature_C", "Temperature", DATA_FORMAT, "%.1f C", DATA_DOUBLE, temp_c,
-            "test",          "Test?",       DATA_COND,   testmode,   DATA_INT,    !!testmode,
-            NULL);
+    data_t *data = data_new();
+    data_str(data, "model",         "",            NULL,         "Nexus-Sauna");
+    data_int(data, "id",            "House Code",  NULL,         id);
+    data_int(data, "channel",       "Channel",     NULL,         channel);
+    data_int(data, "battery_ok",    "Battery",     NULL,         !!battery);
+    data_dbl(data, "temperature_C", "Temperature", "%.1f C",     temp_c);
+    if (testmode) {
+        data_int(data, "test",          "Test?",       NULL,         !!testmode);
+    }
     /* clang-format on */
 
     decoder_output_data(decoder, data);
@@ -274,16 +277,23 @@ static int nexus_ts808x_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     float temp_c = (temp_raw >> 4) * 0.1f;
 
     /* clang-format off */
-    data_t *data = data_make(
-            "model",         "",            DATA_COND,   is_th, DATA_STRING, "Vocoo-6202",
-            "model",         "",            DATA_COND,   !is_th, DATA_STRING, "TS-808x",
-            "id",            "House Code",  DATA_INT,    id,
-            "channel",       "Channel",     DATA_INT,    channel,
-            "battery_ok",    "Battery",     DATA_INT,    !!battery,
-            "temperature_C", "Temperature", DATA_FORMAT, "%.1f C", DATA_DOUBLE, temp_c,
-            "humidity",      "Humidity",    DATA_COND,   is_th, DATA_FORMAT, "%u %%", DATA_INT, humidity,
-            "test",          "Test?",       DATA_COND,   testmode, DATA_INT,    !!testmode,
-            NULL);
+    data_t *data = data_new();
+    if (is_th) {
+        data_str(data, "model",         "",            NULL,         "Vocoo-6202");
+    }
+    if (!is_th) {
+        data_str(data, "model",         "",            NULL,         "TS-808x");
+    }
+    data_int(data, "id",            "House Code",  NULL,         id);
+    data_int(data, "channel",       "Channel",     NULL,         channel);
+    data_int(data, "battery_ok",    "Battery",     NULL,         !!battery);
+    data_dbl(data, "temperature_C", "Temperature", "%.1f C",     temp_c);
+    if (is_th) {
+        data_int(data, "humidity",      "Humidity",    "%u %%",      humidity);
+    }
+    if (testmode) {
+        data_int(data, "test",          "Test?",       NULL,         !!testmode);
+    }
     /* clang-format on */
 
     decoder_output_data(decoder, data);

@@ -92,12 +92,11 @@ static int phoenix_v2_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     snprintf(serial_str, sizeof(serial_str), "%08X", serial);
 
     /* clang-format off */
-    data_t *data = data_make(
-            "model",        "",         DATA_STRING, "Phoenix-V2",
-            "id",           "",         DATA_STRING, serial_str,
-            "button",       "Button",   DATA_INT,    button,
-            "counter",      "Counter",  DATA_INT,    counter,
-            NULL);
+    data_t *data = data_new();
+    data_str(data, "model",        "",         NULL,         "Phoenix-V2");
+    data_str(data, "id",           "",         NULL,         serial_str);
+    data_int(data, "button",       "Button",   NULL,         button);
+    data_int(data, "counter",      "Counter",  NULL,         counter);
     /* clang-format on */
 
     decoder_output_data(decoder, data);

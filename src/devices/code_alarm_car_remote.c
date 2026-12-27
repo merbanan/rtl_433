@@ -112,13 +112,12 @@ static int code_alarm_frdpc2000_car_remote_decode(r_device *decoder, bitbuffer_t
     }
 
     /* clang-format off */
-    data_t *data = data_make(
-            "model",       "model",       DATA_STRING, "CodeAlarm-FRDPC2002",
-            "id",          "ID",          DATA_STRING, id_str,
-            "button_code", "Button Code", DATA_INT,    button,
-            "button_str",  "Button",      DATA_STRING, button_str,
-            "data",        "Data",        DATA_STRING, bytes_str,
-            NULL);
+    data_t *data = data_new();
+    data_str(data, "model",       "model",       NULL,         "CodeAlarm-FRDPC2002");
+    data_str(data, "id",          "ID",          NULL,         id_str);
+    data_int(data, "button_code", "Button Code", NULL,         button);
+    data_str(data, "button_str",  "Button",      NULL,         button_str);
+    data_str(data, "data",        "Data",        NULL,         bytes_str);
     /* clang-format on */
 
     decoder_output_data(decoder, data);

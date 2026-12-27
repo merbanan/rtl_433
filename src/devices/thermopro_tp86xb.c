@@ -109,19 +109,28 @@ static int thermopro_tp86xb_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     float ambient_c  = (ambient_raw - 500) * 0.1f;
 
     /* clang-format off */
-    data_t *data = data_make(
-            "model",                "",                 DATA_STRING,    "ThermoPro-TempSpikeXR",
-            "id",                   "",                 DATA_FORMAT,    "%02x",   DATA_INT,    id,
-            "color",                "Color",            DATA_STRING,    is_white ? "white" : "black",
-            "is_docked",            "Is Docked",        DATA_COND,      is_docked, DATA_INT, is_docked,
-            "temperature_int_C",    "Internal",         DATA_FORMAT,    "%.1f C", DATA_DOUBLE, internal_c,
-            "temperature_amb_C",    "Ambient",          DATA_FORMAT,    "%.1f C", DATA_DOUBLE, ambient_c,
-            "is_probe",             "Is Probe",         DATA_COND,      is_probe, DATA_INT, is_probe,
-            "is_booster",           "Is Booster",       DATA_COND,      is_booster, DATA_INT, is_booster,
-            "probe_batery",         "Probe Battery",    DATA_COND,      is_probe, DATA_INT, probe_battery,
-            "booster_battery",      "Booster Battery",  DATA_COND,      is_booster, DATA_INT, booster_battery,
-            "mic",                  "Integrity",        DATA_STRING,    "CRC",
-            NULL);
+    data_t *data = data_new();
+    data_str(data, "model",                "",                 NULL,         "ThermoPro-TempSpikeXR");
+    data_int(data, "id",                   "",                 "%02x",       id);
+    data_str(data, "color",                "Color",            NULL,         is_white ? "white" : "black");
+    if (is_docked) {
+        data_int(data, "is_docked",            "Is Docked",        NULL,         is_docked);
+    }
+    data_dbl(data, "temperature_int_C",    "Internal",         "%.1f C",     internal_c);
+    data_dbl(data, "temperature_amb_C",    "Ambient",          "%.1f C",     ambient_c);
+    if (is_probe) {
+        data_int(data, "is_probe",             "Is Probe",         NULL,         is_probe);
+    }
+    if (is_booster) {
+        data_int(data, "is_booster",           "Is Booster",       NULL,         is_booster);
+    }
+    if (is_probe) {
+        data_int(data, "probe_batery",         "Probe Battery",    NULL,         probe_battery);
+    }
+    if (is_booster) {
+        data_int(data, "booster_battery",      "Booster Battery",  NULL,         booster_battery);
+    }
+    data_str(data, "mic",                  "Integrity",        NULL,         "CRC");
     /* clang-format on */
 
     decoder_output_data(decoder, data);

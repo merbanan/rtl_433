@@ -135,13 +135,12 @@ static int oria_wa150km_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     }
 
     /* clang-format off */
-    data_t *data = data_make(
-            "model",        "", DATA_STRING, "Oria-WA150KM",
-            "id",           "", DATA_INT,    device_id,
-            "channel",      "", DATA_INT,    channel,
-            "temperature",  "", DATA_FORMAT, "%.1f C", DATA_DOUBLE, temperature,
-            "mic",          "", DATA_STRING, "CHECKSUM",
-            NULL);
+    data_t *data = data_new();
+    data_str(data, "model",        "", NULL,         "Oria-WA150KM");
+    data_int(data, "id",           "", NULL,         device_id);
+    data_int(data, "channel",      "", NULL,         channel);
+    data_dbl(data, "temperature",  "", "%.1f C",     temperature);
+    data_str(data, "mic",          "", NULL,         "CHECKSUM");
     /* clang-format on */
     decoder_output_data(decoder, data);
 

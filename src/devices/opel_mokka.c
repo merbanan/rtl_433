@@ -81,12 +81,11 @@ static int opel_mokka_decode(r_device *decoder, bitbuffer_t *bitbuffer)
         bitrow_snprint(code, 8 * 8, code_str, sizeof(code_str));
 
         /* clang-format off */
-        data_t *data = data_make(
-                "model",    "",     DATA_STRING,    "Opel-Mokka",
-                "id",       "",     DATA_INT,       key_id,
-                "event",    "",     DATA_INT,       event_type,
-                "code",     "",     DATA_STRING,    code_str,
-                NULL);
+        data_t *data = data_new();
+        data_str(data, "model",    "",     NULL,         "Opel-Mokka");
+        data_int(data, "id",       "",     NULL,         key_id);
+        data_int(data, "event",    "",     NULL,         event_type);
+        data_str(data, "code",     "",     NULL,         code_str);
         /* clang-format on */
 
         decoder_output_data(decoder, data);

@@ -74,14 +74,13 @@ static int ced7000_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     int split_cs = (b[7] & 0xf) * 10000 + (b[7] >> 4) * 1000 + (b[6] & 0xf) * 100 + (b[6] >> 4) * 10 + (b[5] & 0xf);
 
     /* clang-format off */
-    data_t *data = data_make(
-            "model",    "Model",       DATA_STRING, "CED7000",
-            "id",       "ID",          DATA_FORMAT, "%04d",   DATA_INT, id,
-            "count",    "Shot Count",  DATA_INT,    count,
-            "final",    "Final Time",  DATA_FORMAT, "%.2f s", DATA_DOUBLE, final_cs * 0.01,
-            "split",    "Split Time",  DATA_FORMAT, "%.2f s", DATA_DOUBLE, split_cs * 0.01,
-            "mic",      "Integrity",   DATA_STRING, "CHECKSUM",
-            NULL);
+    data_t *data = data_new();
+    data_str(data, "model",    "Model",       NULL,         "CED7000");
+    data_int(data, "id",       "ID",          "%04d",       id);
+    data_int(data, "count",    "Shot Count",  NULL,         count);
+    data_dbl(data, "final",    "Final Time",  "%.2f s",     final_cs * 0.01);
+    data_dbl(data, "split",    "Split Time",  "%.2f s",     split_cs * 0.01);
+    data_str(data, "mic",      "Integrity",   NULL,         "CHECKSUM");
     /* clang-format on */
 
     decoder_output_data(decoder, data);

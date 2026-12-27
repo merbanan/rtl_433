@@ -86,12 +86,15 @@ static int esun_en2053_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     int probe2_ok = temp2_raw != 0xfd6;
 
     /* clang-format off */
-    data_t *data = data_make(
-            "model",            "",             DATA_STRING, "Esun-EN2053",
-            "temperature_1_F",  "Temperature 1", DATA_COND, probe1_ok, DATA_FORMAT, "%d F", DATA_INT, temp1_raw,
-            "temperature_2_F",  "Temperature 2", DATA_COND, probe2_ok, DATA_FORMAT, "%d F", DATA_INT, temp2_raw,
-            "mic",              "Integrity",    DATA_STRING, "CHECKSUM",
-            NULL);
+    data_t *data = data_new();
+    data_str(data, "model",            "",             NULL,         "Esun-EN2053");
+    if (probe1_ok) {
+        data_int(data, "temperature_1_F",  "Temperature 1", "%d F",       temp1_raw);
+    }
+    if (probe2_ok) {
+        data_int(data, "temperature_2_F",  "Temperature 2", "%d F",       temp2_raw);
+    }
+    data_str(data, "mic",              "Integrity",    NULL,         "CHECKSUM");
     /* clang-format on */
 
     decoder_output_data(decoder, data);

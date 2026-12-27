@@ -83,18 +83,19 @@ static int firstalert_onelink_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     snprintf(id_str, sizeof(id_str), "%02x%02x%02x", b[0], b[1], b[2]);
 
     /* clang-format off */
-    data_t *data = data_make(
-            "model",        "",                 DATA_STRING, "FirstAlert-OneLink",
-            "id",           "Household ID",     DATA_STRING, id_str,
-            "location",     "Location code",    DATA_INT,    location,
-            "battery_ok",   "Battery",          DATA_COND,   battery_low, DATA_INT, 0, // battery state is unknown in other messages
-            "alarm",        "Alarm",            DATA_INT,    smoke || co,
-            "smoke",        "Smoke",            DATA_INT,    smoke,
-            "co",           "Carbon monoxide",  DATA_INT,    co,
-            "test",         "Test",             DATA_INT,    test,
-            "flags",        "Flags",            DATA_FORMAT, "%02x", DATA_INT, flags,
-            "mic",          "Integrity",        DATA_STRING, "CRC",
-            NULL);
+    data_t *data = data_new();
+    data_str(data, "model",        "",                 NULL,         "FirstAlert-OneLink");
+    data_str(data, "id",           "Household ID",     NULL,         id_str);
+    data_int(data, "location",     "Location code",    NULL,         location);
+    if (battery_low) {
+        data_int(data, "battery_ok",   "Battery",          NULL,         0); // battery state is unknown in other messages
+    }
+    data_int(data, "alarm",        "Alarm",            NULL,         smoke || co);
+    data_int(data, "smoke",        "Smoke",            NULL,         smoke);
+    data_int(data, "co",           "Carbon monoxide",  NULL,         co);
+    data_int(data, "test",         "Test",             NULL,         test);
+    data_int(data, "flags",        "Flags",            "%02x",       flags);
+    data_str(data, "mic",          "Integrity",        NULL,         "CRC");
     /* clang-format on */
 
     decoder_output_data(decoder, data);

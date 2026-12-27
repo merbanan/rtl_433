@@ -619,31 +619,64 @@ static int silver_spring_mesh_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     char const *link = silver_spring_mesh_classify_link(fctrl, &extras);
 
     /* clang-format off */
-    data_t *data = data_make(
-            "model",        "",              DATA_STRING, "SilverSpring-Mesh",
-            "dst_id",       "Destination EUI-64", DATA_COND, dst_str[0] != '\0', DATA_STRING, dst_str,
-            "src_id",       "Source EUI-64", DATA_COND,   src_str[0] != '\0', DATA_STRING, src_str,
-            "channel",      "RF channel",    DATA_INT,    channel,
-            "seed",         "Scrambler seed",DATA_FORMAT, "%02x", DATA_INT, seed_found,
-            "len",          "PSDU bytes",    DATA_INT,    (int)psdu_len,
-            "link",         "Link role",     DATA_COND,   link[0] != '\0', DATA_STRING, link,
-            "seq_num",      "Sequence num",  DATA_COND,   extras.have_seq, DATA_INT, extras.seq_num,
-            "frag_num",     "Fragment num",  DATA_COND,   extras.have_seq, DATA_INT, extras.frag_num,
-            "frag_more",    "More fragments",DATA_COND,   extras.have_seq, DATA_INT, extras.frag_more,
-            "retry",        "Retry",         DATA_COND,   extras.have_seq, DATA_INT, extras.retry,
-            "fet",          "Epoch tick",    DATA_COND,   extras.have_fet, DATA_INT, extras.fet,
-            "rssi",         "RSSI",          DATA_COND,   extras.have_rssi, DATA_INT, extras.rssi,
-            "cli_tx_pri",   "CLI tx prio",   DATA_COND,   extras.have_cli, DATA_INT, extras.cli_tx_pri,
-            "cli_tx_time",  "CLI tx time",   DATA_COND,   extras.have_cli, DATA_INT, extras.cli_tx_time,
-            "cli_rx_pri",   "CLI rx prio",   DATA_COND,   extras.have_cli, DATA_INT, extras.cli_rx_pri,
-            "cli_rx_time",  "CLI rx time",   DATA_COND,   extras.have_cli, DATA_INT, extras.cli_rx_time,
-            "sync_channel", "Sync channel",  DATA_COND,   extras.have_sync, DATA_INT, extras.sync_channel,
-            "routes",       "Route adverts", DATA_COND,   extras.routes[0] != '\0', DATA_STRING, extras.routes,
-            "ipv6",         "IPv6/UDP",      DATA_COND,   extras.ipv6[0] != '\0', DATA_STRING, extras.ipv6,
-            "tlvs",         "TLV records",   DATA_COND,   tlv_str[0] != '\0', DATA_STRING, tlv_str,
-            "data",         "PSDU",          DATA_STRING, psdu_str,
-            "mic",          "Integrity",     DATA_STRING, "CRC",
-            NULL);
+    data_t *data = data_new();
+    data_str(data, "model",        "",              NULL,         "SilverSpring-Mesh");
+    if (dst_str[0] != '\0') {
+        data_str(data, "dst_id",       "Destination EUI-64", NULL,         dst_str);
+    }
+    if (src_str[0] != '\0') {
+        data_str(data, "src_id",       "Source EUI-64", NULL,         src_str);
+    }
+    data_int(data, "channel",      "RF channel",    NULL,         channel);
+    data_int(data, "seed",         "Scrambler seed","%02x",       seed_found);
+    data_int(data, "len",          "PSDU bytes",    NULL,         (int)psdu_len);
+    if (link[0] != '\0') {
+        data_str(data, "link",         "Link role",     NULL,         link);
+    }
+    if (extras.have_seq) {
+        data_int(data, "seq_num",      "Sequence num",  NULL,         extras.seq_num);
+    }
+    if (extras.have_seq) {
+        data_int(data, "frag_num",     "Fragment num",  NULL,         extras.frag_num);
+    }
+    if (extras.have_seq) {
+        data_int(data, "frag_more",    "More fragments",NULL,         extras.frag_more);
+    }
+    if (extras.have_seq) {
+        data_int(data, "retry",        "Retry",         NULL,         extras.retry);
+    }
+    if (extras.have_fet) {
+        data_int(data, "fet",          "Epoch tick",    NULL,         extras.fet);
+    }
+    if (extras.have_rssi) {
+        data_int(data, "rssi",         "RSSI",          NULL,         extras.rssi);
+    }
+    if (extras.have_cli) {
+        data_int(data, "cli_tx_pri",   "CLI tx prio",   NULL,         extras.cli_tx_pri);
+    }
+    if (extras.have_cli) {
+        data_int(data, "cli_tx_time",  "CLI tx time",   NULL,         extras.cli_tx_time);
+    }
+    if (extras.have_cli) {
+        data_int(data, "cli_rx_pri",   "CLI rx prio",   NULL,         extras.cli_rx_pri);
+    }
+    if (extras.have_cli) {
+        data_int(data, "cli_rx_time",  "CLI rx time",   NULL,         extras.cli_rx_time);
+    }
+    if (extras.have_sync) {
+        data_int(data, "sync_channel", "Sync channel",  NULL,         extras.sync_channel);
+    }
+    if (extras.routes[0] != '\0') {
+        data_str(data, "routes",       "Route adverts", NULL,         extras.routes);
+    }
+    if (extras.ipv6[0] != '\0') {
+        data_str(data, "ipv6",         "IPv6/UDP",      NULL,         extras.ipv6);
+    }
+    if (tlv_str[0] != '\0') {
+        data_str(data, "tlvs",         "TLV records",   NULL,         tlv_str);
+    }
+    data_str(data, "data",         "PSDU",          NULL,         psdu_str);
+    data_str(data, "mic",          "Integrity",     NULL,         "CRC");
     /* clang-format on */
 
     decoder_output_data(decoder, data);

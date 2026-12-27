@@ -86,14 +86,13 @@ static int came_twee_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     snprintf(code_str, sizeof(code_str), "%08X", code);
 
     /* clang-format off */
-    data_t *data = data_make(
-            "model",        "",             DATA_STRING, "CAME-TWEE",
-            "id",           "",             DATA_INT,    dip_id,
-            "button",       "Button",       DATA_INT,    button,
-            "dipswitch",    "DIP switches", DATA_STRING, dip_str,
-            "counter",      "Counter",      DATA_INT,    counter,
-            "code",         "Code",         DATA_STRING, code_str,
-            NULL);
+    data_t *data = data_new();
+    data_str(data, "model",        "",             NULL,         "CAME-TWEE");
+    data_int(data, "id",           "",             NULL,         dip_id);
+    data_int(data, "button",       "Button",       NULL,         button);
+    data_str(data, "dipswitch",    "DIP switches", NULL,         dip_str);
+    data_int(data, "counter",      "Counter",      NULL,         counter);
+    data_str(data, "code",         "Code",         NULL,         code_str);
     /* clang-format on */
 
     decoder_output_data(decoder, data);
@@ -201,13 +200,12 @@ static int came_atomo_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     snprintf(id_str, sizeof(id_str), "%08X", serial);
 
     /* clang-format off */
-    data_t *data = data_make(
-            "model",        "",             DATA_STRING, "CAME-Atomo",
-            "id",           "",             DATA_STRING, id_str,
-            "button",       "Button",       DATA_INT,    button,
-            "counter",      "Counter",      DATA_INT,    counter,
-            "hold_counter", "Hold counter", DATA_INT,    hold,
-            NULL);
+    data_t *data = data_new();
+    data_str(data, "model",        "",             NULL,         "CAME-Atomo");
+    data_str(data, "id",           "",             NULL,         id_str);
+    data_int(data, "button",       "Button",       NULL,         button);
+    data_int(data, "counter",      "Counter",      NULL,         counter);
+    data_int(data, "hold_counter", "Hold counter", NULL,         hold);
     /* clang-format on */
 
     decoder_output_data(decoder, data);

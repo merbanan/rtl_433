@@ -103,13 +103,12 @@ static int thermor_a6n_132tx_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     float temperature_c = temp_raw * 0.1f;
 
     /* clang-format off */
-    data_t *data = data_make(
-            "model",          "",            DATA_STRING, "Thermor-A6N132TX",
-            "id",             "ID",          DATA_INT,    id,
-            "channel",        "Channel",     DATA_INT,    channel,
-            "temperature_C",  "Temperature", DATA_FORMAT, "%.1f C", DATA_DOUBLE, temperature_c,
-            "mic",            "Integrity",   DATA_STRING, "CHECKSUM",
-            NULL);
+    data_t *data = data_new();
+    data_str(data, "model",          "",            NULL,         "Thermor-A6N132TX");
+    data_int(data, "id",             "ID",          NULL,         id);
+    data_int(data, "channel",        "Channel",     NULL,         channel);
+    data_dbl(data, "temperature_C",  "Temperature", "%.1f C",     temperature_c);
+    data_str(data, "mic",            "Integrity",   NULL,         "CHECKSUM");
     /* clang-format on */
 
     decoder_output_data(decoder, data);

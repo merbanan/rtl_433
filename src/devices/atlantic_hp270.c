@@ -114,18 +114,23 @@ static int atlantic_hp270_decode(r_device *decoder, bitbuffer_t *bitbuffer)
         }
 
         /* clang-format off */
-        data_t *data = data_make(
-                "model",                "",                 DATA_STRING, "Atlantic-HP270CH",
-                "id",                   "Heater ID",        DATA_INT, heater,
-                "remote_id",            "Remote ID",        DATA_INT, remote,
-                "type",                 "Message",          DATA_STRING, "Request",
-                "mode",                 "Mode",             DATA_STRING, mode,
-                "setpoint_raw",         "Raw setpoint",     DATA_INT, target,
-                "setpoint_C",           "Setpoint",         DATA_COND, valid_target, DATA_FORMAT, "%.1f C", DATA_DOUBLE, (float)target,
-                "test",                 "Service test",     DATA_COND, selector, DATA_STRING, test,
-                "setting",              "Test setting",     DATA_COND, selector, DATA_STRING, setting,
-                "mic",                  "Integrity",        DATA_STRING, "CHECKSUM",
-                NULL);
+        data_t *data = data_new();
+        data_str(data, "model",                "",                 NULL,         "Atlantic-HP270CH");
+        data_int(data, "id",                   "Heater ID",        NULL,         heater);
+        data_int(data, "remote_id",            "Remote ID",        NULL,         remote);
+        data_str(data, "type",                 "Message",          NULL,         "Request");
+        data_str(data, "mode",                 "Mode",             NULL,         mode);
+        data_int(data, "setpoint_raw",         "Raw setpoint",     NULL,         target);
+        if (valid_target) {
+            data_dbl(data, "setpoint_C",           "Setpoint",         "%.1f C",     (float)target);
+        }
+        if (selector) {
+            data_str(data, "test",                 "Service test",     NULL,         test);
+        }
+        if (selector) {
+            data_str(data, "setting",              "Test setting",     NULL,         setting);
+        }
+        data_str(data, "mic",                  "Integrity",        NULL,         "CHECKSUM");
         /* clang-format on */
         decoder_output_data(decoder, data);
         return 1;
@@ -164,23 +169,22 @@ static int atlantic_hp270_decode(r_device *decoder, bitbuffer_t *bitbuffer)
 
     int state = b[9];
     /* clang-format off */
-    data_t *data = data_make(
-            "model",                    "",                   DATA_STRING, "Atlantic-HP270CH",
-            "id",                       "Heater ID",          DATA_INT, heater,
-            "remote_id",                "Remote ID",          DATA_INT, remote,
-            "type",                     "Message",            DATA_STRING, "Reply",
-            "temperature_C",            "Tank water",         DATA_FORMAT, "%.1f C", DATA_DOUBLE, temp[2],
-            "inlet_temperature_C",      "Inlet air",          DATA_FORMAT, "%.1f C", DATA_DOUBLE, temp[0],
-            "lower_temperature_C",      "Lower evaporator",   DATA_FORMAT, "%.1f C", DATA_DOUBLE, temp[1],
-            "upper_temperature_C",      "Upper evaporator",   DATA_FORMAT, "%.1f C", DATA_DOUBLE, temp[3],
-            "outlet_temperature_C",     "Compressor outlet",  DATA_FORMAT, "%.1f C", DATA_DOUBLE, temp[4],
-            "equipment",                "Equipment flags",    DATA_INT, state,
-            "compressor",               "Compressor",         DATA_INT, !!(state & 0x01),
-            "electric",                 "Electric heater",    DATA_INT, !!(state & 0x04),
-            "fan",                      "Fan",                DATA_INT, !!(state & 0x08),
-            "external",                 "External request",   DATA_INT, !!(state & 0x10),
-            "mic",                      "Integrity",          DATA_STRING, "CHECKSUM",
-            NULL);
+    data_t *data = data_new();
+    data_str(data, "model",                    "",                   NULL,         "Atlantic-HP270CH");
+    data_int(data, "id",                       "Heater ID",          NULL,         heater);
+    data_int(data, "remote_id",                "Remote ID",          NULL,         remote);
+    data_str(data, "type",                     "Message",            NULL,         "Reply");
+    data_dbl(data, "temperature_C",            "Tank water",         "%.1f C",     temp[2]);
+    data_dbl(data, "inlet_temperature_C",      "Inlet air",          "%.1f C",     temp[0]);
+    data_dbl(data, "lower_temperature_C",      "Lower evaporator",   "%.1f C",     temp[1]);
+    data_dbl(data, "upper_temperature_C",      "Upper evaporator",   "%.1f C",     temp[3]);
+    data_dbl(data, "outlet_temperature_C",     "Compressor outlet",  "%.1f C",     temp[4]);
+    data_int(data, "equipment",                "Equipment flags",    NULL,         state);
+    data_int(data, "compressor",               "Compressor",         NULL,         !!(state & 0x01));
+    data_int(data, "electric",                 "Electric heater",    NULL,         !!(state & 0x04));
+    data_int(data, "fan",                      "Fan",                NULL,         !!(state & 0x08));
+    data_int(data, "external",                 "External request",   NULL,         !!(state & 0x10));
+    data_str(data, "mic",                      "Integrity",          NULL,         "CHECKSUM");
     /* clang-format on */
     decoder_output_data(decoder, data);
     return 1;

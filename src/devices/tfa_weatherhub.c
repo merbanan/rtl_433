@@ -146,13 +146,16 @@ static int tfa_weatherhub_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     int const event   = b[7] >> 6 & 1;
 
     /* clang-format off */
-    data_t *data = data_make(
-            "model",            "",                 DATA_STRING, "TFA-WeatherHub",
-            "id",               "",                 DATA_STRING, id,
-            "type",             "",                 DATA_FORMAT, "%02x", DATA_INT, type,
-            "battery_ok",       "Battery",          DATA_COND, !is_wide, DATA_INT, !(b[7] >> 7),
-            "event",            "Event",            DATA_COND, !is_wide, DATA_INT, event,
-            NULL);
+    data_t *data = data_new();
+    data_str(data, "model",            "",                 NULL,         "TFA-WeatherHub");
+    data_str(data, "id",               "",                 NULL,         id);
+    data_int(data, "type",             "",                 "%02x",       type);
+    if (!is_wide) {
+        data_int(data, "battery_ok",       "Battery",          NULL,         !(b[7] >> 7));
+    }
+    if (!is_wide) {
+        data_int(data, "event",            "Event",            NULL,         event);
+    }
     /* clang-format on */
 
     char const *const temperature_keys[] = {"temperature_C", "temperature_2_C", "temperature_3_C", "temperature_4_C"};

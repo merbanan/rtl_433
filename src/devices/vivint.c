@@ -506,26 +506,51 @@ static int vivint_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     bitrow_snprint(b, VIVINT_MSG_BIT_LEN, payload, sizeof(payload));
 
     /* clang-format off */
-    data_t *data = data_make(
-            "model",         "",              DATA_STRING, "Vivint-Security",
-            "id",            "",              DATA_STRING, id_str,
-            "event",         "Event",         DATA_STRING, event_str,
-            "event_type",    "",              DATA_FORMAT, "%02x", DATA_INT, msg_type,
-            "device",        "Device",        DATA_COND, device != NULL, DATA_STRING, device ? device : "",
-            "device_type",   "Device Type",   DATA_COND, is_poweron,   DATA_FORMAT, "%02x", DATA_INT, device_type,
-            "battery_raw",   "Battery Raw",   DATA_COND, is_poweron,   DATA_INT,    battery_raw,
-            "counter",       "",              DATA_COND, is_encrypted, DATA_FORMAT, "%04x", DATA_INT, counter,
-            "decode_status", "Decode Status", DATA_COND, is_event,     DATA_STRING, status,
-            "flags",         "",              DATA_COND, has_flags,    DATA_FORMAT, "%02x", DATA_INT, flags,
-            "loop1",         "Loop 1",        DATA_COND, has_flags,    DATA_INT,    (flags >> 7) & 1,
-            "tamper",        "Tamper",        DATA_COND, has_flags,    DATA_INT,    (flags >> 6) & 1,
-            "loop2",         "Loop 2",        DATA_COND, has_flags,    DATA_INT,    (flags >> 5) & 1,
-            "loop3",         "Loop 3",        DATA_COND, has_flags,    DATA_INT,    (flags >> 4) & 1,
-            "battery_ok",    "Battery",       DATA_COND, has_flags,    DATA_INT,    !((flags >> 3) & 1),
-            "heartbeat",     "Heartbeat",     DATA_COND, has_flags,    DATA_INT,    (flags >> 2) & 1,
-            "data",          "",              DATA_COND, !has_flags,   DATA_STRING, payload,
-            "mic",           "Integrity",     DATA_STRING, "CRC",
-            NULL);
+    data_t *data = data_new();
+    data_str(data, "model",         "",              NULL,         "Vivint-Security");
+    data_str(data, "id",            "",              NULL,         id_str);
+    data_str(data, "event",         "Event",         NULL,         event_str);
+    data_int(data, "event_type",    "",              "%02x",       msg_type);
+    if (device != NULL) {
+        data_str(data, "device",        "Device",        NULL,         device ? device : "");
+    }
+    if (is_poweron) {
+        data_int(data, "device_type",   "Device Type",   "%02x",       device_type);
+    }
+    if (is_poweron) {
+        data_int(data, "battery_raw",   "Battery Raw",   NULL,         battery_raw);
+    }
+    if (is_encrypted) {
+        data_int(data, "counter",       "",              "%04x",       counter);
+    }
+    if (is_event) {
+        data_str(data, "decode_status", "Decode Status", NULL,         status);
+    }
+    if (has_flags) {
+        data_int(data, "flags",         "",              "%02x",       flags);
+    }
+    if (has_flags) {
+        data_int(data, "loop1",         "Loop 1",        NULL,         (flags >> 7) & 1);
+    }
+    if (has_flags) {
+        data_int(data, "tamper",        "Tamper",        NULL,         (flags >> 6) & 1);
+    }
+    if (has_flags) {
+        data_int(data, "loop2",         "Loop 2",        NULL,         (flags >> 5) & 1);
+    }
+    if (has_flags) {
+        data_int(data, "loop3",         "Loop 3",        NULL,         (flags >> 4) & 1);
+    }
+    if (has_flags) {
+        data_int(data, "battery_ok",    "Battery",       NULL,         !((flags >> 3) & 1));
+    }
+    if (has_flags) {
+        data_int(data, "heartbeat",     "Heartbeat",     NULL,         (flags >> 2) & 1);
+    }
+    if (!has_flags) {
+        data_str(data, "data",          "",              NULL,         payload);
+    }
+    data_str(data, "mic",           "Integrity",     NULL,         "CRC");
     /* clang-format on */
 
     decoder_output_data(decoder, data);

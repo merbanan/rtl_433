@@ -143,18 +143,17 @@ static int oil_smart_decode(r_device *decoder, bitbuffer_t *bitbuffer, unsigned 
     uint16_t depth = ((b[5] & 0x01) << 8) + b[6];
 
     /* clang-format off */
-    data_t *data = data_make(
-            "model",            "",             DATA_STRING, "Oil-Ultrasonic",
-            "id",               "",             DATA_FORMAT, "%08x", DATA_INT, unit_id,
-            "depth_cm",         "Depth",        DATA_INT,    depth,
-            "txstatus",         "TxStatus",     DATA_STRING, txstatus,
-            "temp_ok",          "temp_ok",      DATA_INT,    temp_ok,
-            "battery_ok",       "Battery",      DATA_INT,    battery,
-            "sensor",           "Sensor?",      DATA_INT,    sensor,
-            "counter",          "Counter",      DATA_INT,    counter,
-            "unknown",          "unknown",      DATA_INT,    unknown,
-            "mic",              "Integrity",    DATA_STRING, "CRC",
-            NULL);
+    data_t *data = data_new();
+    data_str(data, "model",            "",             NULL,         "Oil-Ultrasonic");
+    data_int(data, "id",               "",             "%08x",       unit_id);
+    data_int(data, "depth_cm",         "Depth",        NULL,         depth);
+    data_str(data, "txstatus",         "TxStatus",     NULL,         txstatus);
+    data_int(data, "temp_ok",          "temp_ok",      NULL,         temp_ok);
+    data_int(data, "battery_ok",       "Battery",      NULL,         battery);
+    data_int(data, "sensor",           "Sensor?",      NULL,         sensor);
+    data_int(data, "counter",          "Counter",      NULL,         counter);
+    data_int(data, "unknown",          "unknown",      NULL,         unknown);
+    data_str(data, "mic",              "Integrity",    NULL,         "CRC");
     /* clang-format on */
 
     decoder_output_data(decoder, data);

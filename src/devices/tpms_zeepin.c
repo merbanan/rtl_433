@@ -72,13 +72,12 @@ static int tpms_zeepin_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     snprintf(id_str, sizeof(id_str), "%06x", id);
 
     /* clang-format off */
-    data_t *data = data_make(
-            "model",            "",             DATA_STRING, "Zeepin-C240",
-            "type",             "",             DATA_STRING, "TPMS",
-            "id",               "",             DATA_STRING, id_str,
-            "pressure_raw",     "Pressure raw", DATA_INT,    pressure,
-            "temperature_C",    "Temperature",  DATA_FORMAT, "%.0f C", DATA_DOUBLE, (float)temp_c,
-            NULL);
+    data_t *data = data_new();
+    data_str(data, "model",            "",             NULL,         "Zeepin-C240");
+    data_str(data, "type",             "",             NULL,         "TPMS");
+    data_str(data, "id",               "",             NULL,         id_str);
+    data_int(data, "pressure_raw",     "Pressure raw", NULL,         pressure);
+    data_dbl(data, "temperature_C",    "Temperature",  "%.0f C",     (float)temp_c);
     /* clang-format on */
 
     decoder_output_data(decoder, data);

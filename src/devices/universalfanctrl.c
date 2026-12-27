@@ -117,14 +117,13 @@ static int universalfan_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     }
 
     /* clang-format off */
-    data_t *data = data_make(
-            "model",        "",                 DATA_STRING, "UniFan-24V",
-            "id",           "Transmitter ID",   DATA_INT,    address,
-            "button",       "Button",           DATA_STRING, button_str,
-            "button_code",  "Button Code",      DATA_INT,    button,
-            "counter",      "Rolling Counter",  DATA_INT,    counter,
-            "mic",          "",                 DATA_STRING, "CHECKSUM",
-            NULL);
+    data_t *data = data_new();
+    data_str(data, "model",        "",                 NULL,         "UniFan-24V");
+    data_int(data, "id",           "Transmitter ID",   NULL,         address);
+    data_str(data, "button",       "Button",           NULL,         button_str);
+    data_int(data, "button_code",  "Button Code",      NULL,         button);
+    data_int(data, "counter",      "Rolling Counter",  NULL,         counter);
+    data_str(data, "mic",          "",                 NULL,         "CHECKSUM");
     /* clang-format on */
 
     decoder_output_data(decoder, data);

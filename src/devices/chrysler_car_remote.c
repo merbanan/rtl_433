@@ -123,13 +123,12 @@ static int chrysler_car_remote_decode(r_device *decoder, bitbuffer_t *bitbuffer)
         }
 
         /* clang-format off */
-        data_t *data = data_make(
-                "model",       "model",       DATA_STRING, "Chrysler-CarRemote",
-                "id",          "ID",          DATA_STRING, id_str,
-                "button_code", "Button Code", DATA_INT,    button,
-                "button_str",  "Button",      DATA_STRING, button_str,
-                "mic",         "Integrity",   DATA_STRING, "CHECKSUM",
-                NULL);
+        data_t *data = data_new();
+        data_str(data, "model",       "model",       NULL,         "Chrysler-CarRemote");
+        data_str(data, "id",          "ID",          NULL,         id_str);
+        data_int(data, "button_code", "Button Code", NULL,         button);
+        data_str(data, "button_str",  "Button",      NULL,         button_str);
+        data_str(data, "mic",         "Integrity",   NULL,         "CHECKSUM");
         /* clang-format on */
 
         decoder_output_data(decoder, data);

@@ -127,10 +127,9 @@ static int kidde_smoke_decode(r_device *decoder, bitbuffer_t *bitbuffer)
             int id = reverse8((uint8_t)id_refl);
 
             /* clang-format off */
-            data_t *data = data_make(
-                    "model", "", DATA_STRING, "Kidde-Smoke",
-                    "id",    "", DATA_FORMAT, "%02x", DATA_INT, id,
-                    NULL);
+            data_t *data = data_new();
+            data_str(data, "model", "", NULL,         "Kidde-Smoke");
+            data_int(data, "id",    "", "%02x",       id);
             /* clang-format on */
 
             decoder_output_data(decoder, data);

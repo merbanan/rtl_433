@@ -116,22 +116,21 @@ static int sainlogic_sa8_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     float rain_mm     = rain_raw * 0.42893617f;
 
     /* clang-format off */
-    data_t *data = data_make(
-            "model",           "",               DATA_STRING, "Sainlogic-SA8",
-            "id",              "",               DATA_STRING, ID,
-            "battery_ok",      "Battery_OK",     DATA_INT,    battery_ok,
+    data_t *data = data_new();
+    data_str(data, "model",           "",               NULL,         "Sainlogic-SA8");
+    data_str(data, "id",              "",               NULL,         ID);
+    data_int(data, "battery_ok",      "Battery_OK",     NULL,         battery_ok);
             //"battery_mV",      "Battery Voltage",DATA_FORMAT, "%u mV",     DATA_INT,    bat_mv, // not confirmed
-            "counter",         "Counter",        DATA_INT,    counter,
-            "temperature_C",   "Temperature",    DATA_FORMAT, "%.1f C",    DATA_DOUBLE, temp_c,
-            "humidity",        "Humidity",       DATA_FORMAT, "%u %%",     DATA_INT,    humidity,
-            "wind_avg_km_h",   "Wind avg speed", DATA_FORMAT, "%.1f km/h", DATA_DOUBLE, wind_km_h,
-            "wind_max_km_h",   "Wind max speed", DATA_FORMAT, "%.1f km/h", DATA_DOUBLE, gust_km_h,
-            "wind_dir_deg",    "Wind Direction", DATA_INT,    dir_degree,
-            "rain_mm",         "Total rainfall", DATA_FORMAT, "%.1f mm",   DATA_DOUBLE, rain_mm,
-            "unknown",         "Unknown",        DATA_FORMAT, "%04x",      DATA_INT,    unknown,
-            "flags",           "Flags",          DATA_FORMAT, "%04x",      DATA_INT,    bat_mv,
-            "mic",             "Integrity",      DATA_STRING, "CRC",
-            NULL);
+    data_int(data, "counter",         "Counter",        NULL,         counter);
+    data_dbl(data, "temperature_C",   "Temperature",    "%.1f C",     temp_c);
+    data_int(data, "humidity",        "Humidity",       "%u %%",      humidity);
+    data_dbl(data, "wind_avg_km_h",   "Wind avg speed", "%.1f km/h",  wind_km_h);
+    data_dbl(data, "wind_max_km_h",   "Wind max speed", "%.1f km/h",  gust_km_h);
+    data_int(data, "wind_dir_deg",    "Wind Direction", NULL,         dir_degree);
+    data_dbl(data, "rain_mm",         "Total rainfall", "%.1f mm",    rain_mm);
+    data_int(data, "unknown",         "Unknown",        "%04x",       unknown);
+    data_int(data, "flags",           "Flags",          "%04x",       bat_mv);
+    data_str(data, "mic",             "Integrity",      NULL,         "CRC");
     /* clang-format on */
 
     decoder_output_data(decoder, data);

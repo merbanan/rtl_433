@@ -89,13 +89,12 @@ static int hormann_bisecur_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     bitrow_snprint(&b[5], 128, encrypted, sizeof(encrypted));
 
     /* clang-format off */
-    data_t *data = data_make(
-            "model",        "",             DATA_STRING, "Hormann-BiSecur",
-            "id",           "",             DATA_STRING, serial,
-            "msg_type",     "Type",         DATA_FORMAT, "%02x", DATA_INT, type,
-            "encrypted",    "Encrypted",    DATA_STRING, encrypted,
-            "mic",          "Integrity",    DATA_STRING, "CRC",
-            NULL);
+    data_t *data = data_new();
+    data_str(data, "model",        "",             NULL,         "Hormann-BiSecur");
+    data_str(data, "id",           "",             NULL,         serial);
+    data_int(data, "msg_type",     "Type",         "%02x",       type);
+    data_str(data, "encrypted",    "Encrypted",    NULL,         encrypted);
+    data_str(data, "mic",          "Integrity",    NULL,         "CRC");
     /* clang-format on */
 
     decoder_output_data(decoder, data);

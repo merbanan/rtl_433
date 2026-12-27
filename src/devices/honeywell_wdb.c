@@ -121,18 +121,17 @@ static int honeywell_wdb_callback(r_device *decoder, bitbuffer_t *bitbuffer)
     }
 
     /* clang-format off */
-    data = data_make(
-            "model",         "",            DATA_STRING, "Honeywell-ActivLink",
-            "subtype",       "Class",       DATA_STRING, class,
-            "id",            "Id",          DATA_FORMAT, "%x",   DATA_INT,    device,
-            "battery_ok",    "Battery",     DATA_INT,    !battery,
-            "alert",         "Alert",       DATA_STRING, alert,
-            "secret_knock",  "Secret Knock",DATA_FORMAT, "%d",   DATA_INT,    secret_knock,
-            "open",  		 "Open",		DATA_FORMAT, "%d",   DATA_INT,    open,
-            "tampered",  	 "Tampered",	DATA_FORMAT, "%d",   DATA_INT,    tampered,
-            "relay",         "Relay",       DATA_FORMAT, "%d",   DATA_INT,    relay,
-            "mic",           "Integrity",   DATA_STRING, "PARITY",
-            NULL);
+    data = data_new();
+    data_str(data, "model",         "",            NULL,         "Honeywell-ActivLink");
+    data_str(data, "subtype",       "Class",       NULL,         class);
+    data_int(data, "id",            "Id",          "%x",         device);
+    data_int(data, "battery_ok",    "Battery",     NULL,         !battery);
+    data_str(data, "alert",         "Alert",       NULL,         alert);
+    data_int(data, "secret_knock",  "Secret Knock","%d",         secret_knock);
+    data_int(data, "open",  		 "Open",		"%d",         open);
+    data_int(data, "tampered",  	 "Tampered",	"%d",         tampered);
+    data_int(data, "relay",         "Relay",       "%d",         relay);
+    data_str(data, "mic",           "Integrity",   NULL,         "PARITY");
     /* clang-format on */
 
     decoder_output_data(decoder, data);

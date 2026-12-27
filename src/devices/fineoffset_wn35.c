@@ -90,15 +90,14 @@ static int fineoffset_wn35_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     float battery_ok = (battery_bars - 1) * 0.25f;
 
     /* clang-format off */
-    data_t *data = data_make(
-            "model",        "",                 DATA_STRING, "Fineoffset-WN35",
-            "id",           "ID",               DATA_FORMAT, "%06x",     DATA_INT,   id,
-            "battery_ok",   "Battery level",    DATA_FORMAT, "%.1f",     DATA_DOUBLE, battery_ok,
-            "battery_mV",   "Battery Voltage",  DATA_FORMAT, "%d mV",    DATA_INT,   battery_mv,
-            "wetness",      "Wetness",          DATA_FORMAT, "%d %%",    DATA_INT,   wetness,
-            "ad_raw",       "AD raw",           DATA_INT,    ad_raw,
-            "mic",          "Integrity",        DATA_STRING, "CRC",
-            NULL);
+    data_t *data = data_new();
+    data_str(data, "model",        "",                 NULL,         "Fineoffset-WN35");
+    data_int(data, "id",           "ID",               "%06x",       id);
+    data_dbl(data, "battery_ok",   "Battery level",    "%.1f",       battery_ok);
+    data_int(data, "battery_mV",   "Battery Voltage",  "%d mV",      battery_mv);
+    data_int(data, "wetness",      "Wetness",          "%d %%",      wetness);
+    data_int(data, "ad_raw",       "AD raw",           NULL,         ad_raw);
+    data_str(data, "mic",          "Integrity",        NULL,         "CRC");
     /* clang-format on */
 
     decoder_output_data(decoder, data);

@@ -96,12 +96,11 @@ static int baylan_um1_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     snprintf(id_str, sizeof(id_str), "%08u", (unsigned)id);
 
     /* clang-format off */
-    data_t *data = data_make(
-            "model",        "",             DATA_STRING, "Baylan-UM1",
-            "id",           "Meter ID",     DATA_STRING, id_str,
-            "volume_m3",    "Volume",       DATA_FORMAT, "%.1f m3", DATA_DOUBLE, volume * 0.1,
-            "mic",          "Integrity",    DATA_STRING, "CRC",
-            NULL);
+    data_t *data = data_new();
+    data_str(data, "model",        "",             NULL,         "Baylan-UM1");
+    data_str(data, "id",           "Meter ID",     NULL,         id_str);
+    data_dbl(data, "volume_m3",    "Volume",       "%.1f m3",    volume * 0.1);
+    data_str(data, "mic",          "Integrity",    NULL,         "CRC");
     /* clang-format on */
 
     decoder_output_data(decoder, data);
