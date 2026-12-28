@@ -53,13 +53,16 @@ Binary | Trinary
 
 The patterns `1 1 1 1` or `0 0 0 0` should never happen
 
+Each group ends with a '1', so the ends of the groups are always 4 bits apart.
+
 note: due to implementation this needs 44 bytes output in worst case of invalid data.
 */
 
 static int secplus_v1_decode_v1_half(r_device *decoder, uint8_t *bits, uint8_t *result)
 {
     uint8_t *r;
-    int x = 0;
+    int x   = 0;
+    int end = 0; // position after the last group
 
     r = result;
 
@@ -75,7 +78,15 @@ static int secplus_v1_decode_v1_half(r_device *decoder, uint8_t *bits, uint8_t *
                 if (x == 0) {
                     continue;
                 }
-                else if (x == 1) {
+                // reject other devices, the groups have to be 4 bits
+                int pos = i * 8 + j;
+                if (r != result && pos - end != 4) {
+                    decoder_logf(decoder, 1, __func__, "Error group of %d bits", pos - end);
+                    return -1; // DECODE_FAIL_SANITY
+                }
+                end = pos;
+
+                if (x == 1) {
                     *r++ = 0;
                     // fprintf(stderr, "\nbin 0 = {%ld} %s\n", strlen(binstr), binstr);
                 }
@@ -94,6 +105,11 @@ static int secplus_v1_decode_v1_half(r_device *decoder, uint8_t *bits, uint8_t *
                 x = 0;
             }
         }
+    }
+
+    if (r - result < 21) {
+        decoder_logf(decoder, 1, __func__, "Error only %d groups", (int)(r - result));
+        return -1; // DECODE_FAIL_SANITY
     }
 
     return (int)result[0];
