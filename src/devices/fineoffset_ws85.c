@@ -124,7 +124,7 @@ static int fineoffset_ws85_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     data_str(data, "model",            "",                 NULL,         "Fineoffset-WS85");
     data_int(data, "id",               "ID",               "%06x",       id);
     data_int(data, "battery_ok",       "Battery",          NULL,         battery_ok); // 0–6 bars
-    data_int(data, "battery_pct",      "Battery level",    NULL,         battery_lvl); // 0–100%
+    data_int(data, "battery_pct",      "Battery level",    "%d %%",      battery_lvl); // 0–100%
     data_int(data, "battery_mV",       "Battery Voltage",  "%d mV",      battery_mv);
     if (wind_dir != 0x1ff) {
         data_int(data, "wind_dir_deg",     "Wind direction",   NULL,         wind_dir);

@@ -121,9 +121,11 @@ static int fineoffset_wh31l_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     int state      = (b[1] >> 4);
     int id         = ((b[1] & 0xf) << 16) | (b[2] << 8) | (b[3]);
     int flags      = (state << 12) | (b[4] << 4) | (b[5] >> 4);
-    int battery_ok = (b[4] & 0x06) >> 1; // 0 to 2
+    int battery    = (b[4] & 0x06) >> 1; // 0 to 2
     int s_dist     = (b[5] & 0x3f);
     int s_count    = (b[6]);
+
+    int battery_lvl = battery == 2 ? 100 : battery * 10; // 0->0, 1->10, 2->100
 
     char const *state_str;
     if (state == 0)
@@ -141,7 +143,8 @@ static int fineoffset_wh31l_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     data_t *data = data_new();
     data_str(data, "model",            "",                 NULL,         "FineOffset-WH31L");
     data_int(data, "id",               "",                 NULL,         id);
-    data_dbl(data, "battery_ok",       "Battery level",    NULL,         battery_ok * 0.5f);
+    data_int(data, "battery_ok",       "Battery",          NULL,         battery_lvl > 20);
+    data_int(data, "battery_pct",      "Battery level",    "%d %%",      battery_lvl); // Note: this might change with #3103
     data_str(data, "state",            "State",            NULL,         state_str);
     data_int(data, "flags",            "Flags",            "%04x",       flags);
     if (s_dist != 63) {

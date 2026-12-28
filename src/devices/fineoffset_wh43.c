@@ -121,8 +121,8 @@ static int fineoffset_wh43_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     data_t *data = data_new();
     data_str(data, "model",                    "",                         NULL,         "Fineoffset-WH43");
     data_int(data, "id",                       "ID",                       "%06x",       id);
-    data_int(data, "battery_ok",               "Battery",      	        NULL,         batt_bars > 1); // Level 1 means "Low"
-    data_int(data, "battery_pct",              "Battery level",            NULL,         batt_lvl); // Note: this might change with #3103
+    data_int(data, "battery_ok",               "Battery",                  NULL,         batt_bars > 1); // Level 1 means "Low"
+    data_int(data, "battery_pct",              "Battery level",            "%d %%",      batt_lvl); // Note: this might change with #3103
     data_int(data, "ext_power",                "External Power",           NULL,         ext_power);
     data_int(data, "pm2_5_ug_m3",              "2.5um Fine PM",            "%d ug/m3",   pm25 / 10);
     data_int(data, "estimated_pm10_0_ug_m3",   "Estimate of 10um Coarse PM", "%d ug/m3",   pm100 / 10);

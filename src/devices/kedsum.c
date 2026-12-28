@@ -74,14 +74,15 @@ static int kedsum_callback(r_device *decoder, bitbuffer_t *bitbuffer)
 
     int flags = (b[1] & 0xc0) | (b[4] >> 4);
 
-    battery = battery == 2 ? 100 : battery * 10; // level 0,1,2 -> 0,10,100
+    int battery_lvl = battery == 2 ? 100 : battery * 10; // level 0,1,2 -> 0,10,100
 
     /* clang-format off */
     data = data_new();
     data_str(data, "model",            "",                 NULL,         "Kedsum-TH");
     data_int(data, "id",               "ID",               NULL,         id);
     data_int(data, "channel",          "Channel",          NULL,         channel);
-    data_dbl(data, "battery_ok",       "Battery level",    NULL,         battery * 0.01f);
+    data_int(data, "battery_ok",       "Battery",          NULL,         battery > 1);
+    data_int(data, "battery_pct",      "Battery level",    "%d %%",      battery_lvl); // Note: this might change with #3103
     data_int(data, "flags",            "Flags2",           NULL,         flags);
     data_dbl(data, "temperature_F",    "Temperature",      "%.2f F",     temp_f);
     data_int(data, "humidity",         "Humidity",         "%u %%",      humidity);

@@ -336,10 +336,9 @@ static int ambientweather_whx_decode(r_device *decoder, bitbuffer_t *bitbuffer)
             data_str(data, "model",            "",                NULL,         "EcoWitt-WH40");
             data_int(data, "id",               "",                "%05x",       id);
             if (battery_v != 0) {
+                data_int(data, "battery_ok",       "Battery",         NULL,         battery_lvl > 20);
+                data_int(data, "battery_pct",      "Battery level",   "%d %%",      battery_lvl); // Note: this might change with #3103
                 data_dbl(data, "battery_V",        "Battery Voltage", "%f V",       battery_v * 0.1f);
-            }
-            if (battery_v != 0) {
-                data_dbl(data, "battery_ok",       "Battery level",   NULL,         battery_lvl * 0.01f);
             }
             data_dbl(data, "rain_mm",          "Total Rain",      "%.1f mm",    rain_raw * 0.1);
             data_str(data, "data",             "Extra Data",      NULL,         extra);
@@ -383,7 +382,7 @@ static int ambientweather_whx_decode(r_device *decoder, bitbuffer_t *bitbuffer)
             data_int(data, "id",               "",                NULL,         id);
             data_dbl(data, "battery_V",        "Battery Voltage", "%.2f V",     (double)battery_v);
             data_int(data, "battery_ok",       "Battery OK",      NULL,         battery_lvl > 0);
-            data_int(data, "battery_pct",      "Battery level",   NULL,         battery_lvl); // Note: this might change with #3103
+            data_int(data, "battery_pct",      "Battery level",   "%d %%",      battery_lvl); // Note: this might change with #3103
             data_dbl(data, "rain_mm",          "Total Rain",      "%.1f mm",    rain_raw * 0.1);
             data_str(data, "data",             "Extra Data",      NULL,         extra);
             data_str(data, "mic",              "Integrity",       NULL,         "CRC");

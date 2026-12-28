@@ -238,7 +238,7 @@ static int ikea_sparsnas_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     uint16_t sequence_number = (decrypted[9] << 8 | decrypted[10]);
     uint16_t effect = (decrypted[11] <<  8 | decrypted[12]);
     uint32_t pulses = ((unsigned)decrypted[13] << 24 | decrypted[14] << 16 | decrypted[15] << 8 | decrypted[16]);
-    uint8_t battery =  decrypted[17];
+    uint8_t battery_lvl =  decrypted[17];
     //float watt = effect * 24.;
     uint8_t mode = decrypted[4]^0x0f;
 
@@ -254,7 +254,8 @@ static int ikea_sparsnas_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     data_str(data, "model",         "Model",               NULL,         "Ikea-Sparsnas");
     data_int(data, "id",            "Sensor ID",           NULL,         rcv_sensor_id);
     data_int(data, "sequence",      "Sequence Number",     NULL,         sequence_number);
-    data_dbl(data, "battery_ok",    "Battery level",       NULL,         battery * 0.01f); // 0-100
+    data_int(data, "battery_ok",    "Battery",             NULL,         battery_lvl > 20); // 0-100
+    data_int(data, "battery_pct",   "Battery level",       "%d %%",      battery_lvl); // Note: this might change with #3103
     data_int(data, "pulses_per_kWh", "Pulses per kWh",     NULL,         ikea_sparsnas_pulses_per_kwh);
     data_dbl(data, "cumulative_kWh", "Cumulative kWh",     "%7.3fkWh",   cumulative_kWh);
     data_int(data, "effect",        "Effect",              "%dW",        effect);

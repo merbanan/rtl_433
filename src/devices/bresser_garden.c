@@ -594,7 +594,7 @@ static int bresser_garden_decode(r_device *decoder, bitbuffer_t *bitbuffer)
         data_dbl(data, "temperature_F", "Temperature",   "%.1f F",     temperature_f * 0.1f);
         data_int(data, "moisture",      "Moisture",      "%u %%",      moisture);
         data_int(data, "battery_ok",    "Battery OK",    "%u",         !battery_low);
-        data_int(data, "battery_level", "Battery Level", NULL,         battery_level);
+        data_int(data, "battery_level", "Battery Level", "%d %%",      battery_level);
         data_str(data, "mic",           "Integrity",     NULL,         "CRC");
         /* clang-format on */
 
@@ -679,7 +679,7 @@ static int bresser_garden_decode(r_device *decoder, bitbuffer_t *bitbuffer)
         data_int(data, "moisture",      "Moisture",      "%u %%",      moisture);
         data_int(data, "soil_rssi",     "Soil RSSI",     NULL,         soil_rssi);
         data_int(data, "battery_ok",    "Battery OK",    "%u",         !battery_low);
-        data_int(data, "battery_level", "Battery Level", NULL,         battery_level);
+        data_int(data, "battery_level", "Battery Level", "%d %%",      battery_level);
         data_str(data, "mic",           "Integrity",     NULL,         "CRC");
         /* clang-format on */
 
@@ -722,7 +722,7 @@ static int bresser_garden_decode(r_device *decoder, bitbuffer_t *bitbuffer)
         data_dbl(data, "temperature_F", "Temperature",   "%.1f F",     temperature_f * 0.1f);
         data_int(data, "moisture",      "Moisture",      "%u %%",      moisture);
         data_int(data, "battery_ok",    "Battery OK",    "%u",         !battery_low);
-        data_int(data, "battery_level", "Battery Level", NULL,         battery_level);
+        data_int(data, "battery_level", "Battery Level", "%d %%",      battery_level);
         data_str(data, "mic",           "Integrity",     NULL,         "CRC");
         /* clang-format on */
 

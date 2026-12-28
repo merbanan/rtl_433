@@ -71,7 +71,7 @@ static int fineoffset_wh55_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     // int flags     = (b[1] & 0xf);
     int channel   = (b[1] >> 4) + 1;
     int device_id = (b[2] << 8) | b[3];
-    float battery = b[4] * 0.2f; // 0x01 = 20%, 0x02 = 40%, 0x03 = 60%, 0x04 = 80%, 0x05 = 100%
+    int battery_lvl = b[4] * 20; // 0x01 = 20%, 0x02 = 40%, 0x03 = 60%, 0x04 = 80%, 0x05 = 100%
     int raw_value = (b[5] << 8) | b[6];
 
     // Left bit, 1 = High Sensitivity, 0 = Low Sensitivity, Right Bit: 1 = Alarm On, 0 = Alarm Off
@@ -84,7 +84,8 @@ static int fineoffset_wh55_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     data_str(data, "model",            "",                 NULL,         "Fineoffset-WH55");
     data_int(data, "id",               "ID",               "%05X",       device_id);
     data_int(data, "channel",          "Channel",          NULL,         channel);
-    data_dbl(data, "battery_ok",       "Battery level",    NULL,         battery);
+    data_int(data, "battery_ok",       "Battery",          NULL,         battery_lvl > 20);
+    data_int(data, "battery_pct",      "Battery level",    "%d %%",      battery_lvl); // Note: this might change with #3103
     data_int(data, "raw_value",        "Raw Value",        NULL,         raw_value);
     data_int(data, "sensitivity",      "Sensitivity",      NULL,         sensitivity);
     data_int(data, "alarm",            "Alarm",            NULL,         alarm);

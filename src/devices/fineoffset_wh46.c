@@ -113,7 +113,7 @@ static int fineoffset_wh46_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     data_str(data, "model",            "",                 NULL,         "Fineoffset-WH46");
     data_int(data, "id",               "ID",               "%06x",       id);
     data_int(data, "battery_ok",       "Battery",          NULL,         battery_bars > 1); // Level 1 means "Low"
-    data_int(data, "battery_pct",      "Battery level",    NULL,         batt_lvl); // Note: this might change with #3103
+    data_int(data, "battery_pct",      "Battery level",    "%d %%",      batt_lvl); // Note: this might change with #3103
     data_dbl(data, "temperature_C",    "Temperature",      "%.1f C",     temp_c);
     data_int(data, "humidity",         "Humidity",         "%u %%",      humidity);
     data_dbl(data, "pm1_ug_m3",        "1um Fine PM",      "%.1f ug/m3", pm1);

@@ -94,7 +94,8 @@ static int fineoffset_ws80_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     data_t *data = data_new();
     data_str(data, "model",            "",                 NULL,         "Fineoffset-WS80");
     data_int(data, "id",               "ID",               "%06x",       id);
-    data_dbl(data, "battery_ok",       "Battery level",    NULL,         battery_lvl * 0.01f);
+    data_int(data, "battery_ok",       "Battery",          NULL,         battery_lvl > 20);
+    data_int(data, "battery_pct",      "Battery level",    "%d %%",      battery_lvl); // Note: this might change with #3103
     data_int(data, "battery_mV",       "Battery Voltage",  "%d mV",      battery_mv);
     if (temp_raw != 0x3ff) {
         data_dbl(data, "temperature_C",    "Temperature",      "%.1f C",     temp_c);

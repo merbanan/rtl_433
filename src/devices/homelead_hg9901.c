@@ -122,9 +122,11 @@ static int homelead_hg9901_decoder(r_device *decoder, bitbuffer_t *bitbuffer)
     int t_sign      = (b[5] & 0x80) >> 7;
     int temperature = b[5] & 0x7f;
     int sequence    = (b[6] & 0xc0) >> 6;
-    int batt_lvl    = (b[6] & 0x30) >> 4;
+    int battery     = (b[6] & 0x30) >> 4;
     int light_lvl   = (b[6] & 0x0f);
     int light_lux   = lux_estimate[light_lvl];
+
+    int battery_lvl = battery > 1 ? (battery - 1) * 50 : battery * 10; // 0, 10, 50, 100
 
     if (t_sign) {
         temperature = (0 - temperature);
@@ -134,10 +136,10 @@ static int homelead_hg9901_decoder(r_device *decoder, bitbuffer_t *bitbuffer)
     data_t *data = data_new();
     data_str(data, "model",            "Model",            NULL,         "Homelead-HG9901");
     data_int(data, "id",               "ID",               "%04X",       id);
-    data_int(data, "battery_ok",       "Battery",      	NULL,         batt_lvl > 1); // Level 1 means "Low"
-    data_int(data, "battery_pct",      "Battery level",    NULL,         100 * batt_lvl / 3); // Note: this might change with #3103
+    data_int(data, "battery_ok",       "Battery",          NULL,         battery_lvl > 20); // Level 1 means "Low"
+    data_int(data, "battery_pct",      "Battery level",    "%d %%",      battery_lvl); // Note: this might change with #3103
     data_dbl(data, "temperature_C",    "Temperature",      "%.0f C",     (double)temperature);
-    data_int(data, "moisture",         "Moisture",     	"%d %%",      moisture);
+    data_int(data, "moisture",         "Moisture",         "%d %%",      moisture);
     data_int(data, "light_lvl",        "Light level",      NULL,         light_lvl);
     data_int(data, "light_lux",        "Light",            "%d lux",     light_lux);
     data_int(data, "sequence",         "TX Sequence",      NULL,         sequence);

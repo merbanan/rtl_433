@@ -595,13 +595,14 @@ static int fineoffset_WH0290_callback(r_device *decoder, bitbuffer_t *bitbuffer)
     int pm25          = (b[2] & 0x3f) << 8 | b[3];
     int pm100         = (b[4] & 0x3f) << 8 | b[5];
     int battery_bars  = (b[2] & 0x40) >> 4 | (b[4] & 0xC0) >> 6; //out of 5
-    float battery_ok  = battery_bars * 0.2f; //convert out of 5 bars to 0 (0 bars) to 1 (5 bars)
+    int battery_lvl   = battery_bars * 20; // convert out of 5 bars to 0 (0 bars) to 100 (5 bars)
 
     /* clang-format off */
     data = data_new();
     data_str(data, "model",            "",             NULL,         "Fineoffset-WH0290");
     data_int(data, "id",               "ID",           NULL,         id);
-    data_dbl(data, "battery_ok",       "Battery level",  "%.1f",       battery_ok);
+    data_int(data, "battery_ok",       "Battery",      NULL,         battery_lvl > 20);
+    data_int(data, "battery_pct",      "Battery level", "%d %%",     battery_lvl); // Note: this might change with #3103
     data_int(data, "pm2_5_ug_m3",      "2.5um Fine Particulate Matter",  "%d ug/m3",   pm25/10);
     data_int(data, "estimated_pm10_0_ug_m3",     "Estimate of 10um Coarse Particulate Matter",  "%d ug/m3",   pm100/10);
     data_int(data, "family",           "FAMILY",       NULL,         family);
@@ -825,7 +826,6 @@ static int fineoffset_WH51_callback(r_device *decoder, bitbuffer_t *bitbuffer)
     int boost           = (b[4] & 0xe0) >> 5;
     int battery_mv_bits = b[4] & 0x1f;
     int battery_mv      = (battery_mv_bits) * 100;
-    float battery_level;
     int ad_raw          = (((int)b[7] & 0x01) << 8) | (int)b[8];
     int moisture        = b[6];
 
@@ -857,23 +857,25 @@ static int fineoffset_WH51_callback(r_device *decoder, bitbuffer_t *bitbuffer)
      * To deal with other chemistries, we map >= 1600 to 100% and <=
      * 1200 to 0%.
      */
+    int battery_lvl;
     if (battery_mv_bits >= 16) {
-      battery_level = 1.0;
+      battery_lvl = 100;
     } else if (battery_mv_bits == 15) {
-      battery_level = 0.9;
+      battery_lvl = 90;
     } else if (battery_mv_bits == 14) {
-      battery_level = 0.5;
+      battery_lvl = 50;
     } else if (battery_mv_bits == 13) {
-      battery_level = 0.1;
+      battery_lvl = 10;
     } else {
-      battery_level = 0.0;
+      battery_lvl = 0;
     }
 
     /* clang-format off */
     data = data_new();
     data_str(data, "model",            "",                 NULL,         "Fineoffset-WH51");
     data_str(data, "id",               "ID",               NULL,         id);
-    data_dbl(data, "battery_ok",       "Battery level",    NULL,         battery_level);
+    data_int(data, "battery_ok",       "Battery",          NULL,         battery_lvl > 20);
+    data_int(data, "battery_pct",      "Battery level",    "%d %%",      battery_lvl); // Note: this might change with #3103
     data_int(data, "battery_mV",       "Battery",          "%d mV",      battery_mv);
     data_int(data, "moisture",         "Moisture",         "%u %%",      moisture);
     data_int(data, "boost",            "Transmission boost", NULL,         boost);

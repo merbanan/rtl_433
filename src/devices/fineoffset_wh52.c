@@ -163,12 +163,12 @@ static int fineoffset_wh52_decode(r_device *decoder, bitbuffer_t *bitbuffer)
 
     // Battery reported as a percentage of the usable ~1.3-1.6 V range
     // (WH51 sibling breakpoints), following the standard battery convention.
-    float batt_lvl = (battery_mv - 1300) * (1.0f / 300.0f);
-    if (batt_lvl < 0.0f) {
-        batt_lvl = 0.0f;
+    int battery_lvl = (battery_mv - 1300) / 3;
+    if (battery_lvl < 0) {
+        battery_lvl = 0;
     }
-    if (batt_lvl > 1.0f) {
-        batt_lvl = 1.0f;
+    if (battery_lvl > 100) {
+        battery_lvl = 100;
     }
     /* clang-format off */
     data_t *data = data_new();
@@ -179,7 +179,8 @@ static int fineoffset_wh52_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     data_int(data, "moisture_raw",         "Moisture raw",         NULL,         moist_raw);
     data_dbl(data, "conductivity_uS_cm",   "Conductivity",         "%.0f uS/cm", ec_uscm);
     data_int(data, "ec_range",             "EC range",             NULL,         ec_range);
-    data_dbl(data, "battery_ok",           "Battery level",        NULL,         batt_lvl);
+    data_int(data, "battery_ok",           "Battery",              NULL,         battery_lvl > 20);
+    data_int(data, "battery_pct",          "Battery level",        "%d %%",      battery_lvl); // Note: this might change with #3103
     data_int(data, "battery_mV",           "Battery",              "%d mV",      battery_mv);
     data_int(data, "boost",                "Transmission boost",   NULL,         boost);
     data_str(data, "mic",                  "Integrity",            NULL,         "CRC");
