@@ -24,6 +24,9 @@ All bytes are sent with least significant bit FIRST (1000 0111 = 0xE1)
  2 Bytes   | 1 Byte       | 5 Bytes   | 1 Byte  | 1 Byte  | 1 Byte       | 1 Byte
  Sync Word | Message Type | Device ID | CS Seed | Command | SUM CMD + CS | Epilogue
 
+The keypad messages have 2 bytes (command) or 6 bytes (pin) between the CS Seed and the SUM.
+The SUM is over all bytes after the Device ID. The Device ID has the characters 0-9 and A-Z.
+
 */
 
 #include "decoder.h"
@@ -46,6 +49,28 @@ static void ss_get_id(char *id, uint8_t *b)
         sprintf(p++, "%c", (char)c);
     }
     *p = '\0';
+}
+
+/// The device ID has only digits and upper case letters.
+static int ss_valid_id(uint8_t const *b)
+{
+    for (int k = 3; k <= 7; k++) {
+        uint8_t c = reverse8(b[k]);
+        if (!((c >= '0' && c <= '9') || (c >= 'A' && c <= 'Z'))) {
+            return 0;
+        }
+    }
+    return 1;
+}
+
+/// The sum of the bytes from the CS Seed up to the given position.
+static int ss_valid_sum(uint8_t const *b, int sum_pos)
+{
+    int sum = 0;
+    for (int k = 8; k < sum_pos; k++) {
+        sum += reverse8(b[k]);
+    }
+    return (sum & 0xff) == reverse8(b[sum_pos]);
 }
 
 /**
@@ -88,6 +113,7 @@ static int ss_sensor_parser(r_device *decoder, bitbuffer_t *bitbuffer, int row)
     data_int(data, "seq",          "Sequence",     NULL,         seq);
     data_int(data, "state",        "State",        NULL,         state);
     data_str(data, "extradata",    "Extra Data",   NULL,         extradata);
+    data_str(data, "mic",          "Integrity",    NULL,         "CHECKSUM");
     /* clang-format on */
 
     decoder_output_data(decoder, data);
@@ -101,6 +127,12 @@ static int ss_pinentry_parser(r_device *decoder, bitbuffer_t *bitbuffer, int row
 {
     data_t *data;
     uint8_t *b = bitbuffer->bb[row];
+
+    if (bitbuffer->bits_per_row[row] < 128)
+        return DECODE_ABORT_LENGTH;
+    if (!ss_valid_sum(b, 15))
+        return DECODE_FAIL_MIC;
+
     // In a keypad message the pin is encoded in bytes 10 and 11 with the the digits each using 4 bits
     // However the bits are low order to high order
     int digits[5];
@@ -124,6 +156,7 @@ static int ss_pinentry_parser(r_device *decoder, bitbuffer_t *bitbuffer, int row
     data_str(data, "id",           "Device ID",    NULL,         id);
     data_int(data, "seq",          "Sequence",     NULL,         b[9]);
     data_str(data, "extradata",    "Extra Data",   NULL,         extradata);
+    data_str(data, "mic",          "Integrity",    NULL,         "CHECKSUM");
     /* clang-format on */
 
     decoder_output_data(decoder, data);
@@ -138,6 +171,11 @@ static int ss_keypad_commands(r_device *decoder, bitbuffer_t *bitbuffer, int row
     data_t *data;
     uint8_t *b = bitbuffer->bb[row];
     char extradata[30]; // = "Arming: ";
+
+    if (bitbuffer->bits_per_row[row] < 96)
+        return DECODE_ABORT_LENGTH;
+    if (!ss_valid_sum(b, 11))
+        return DECODE_FAIL_MIC;
 
     if (b[10] == 0x6a) {
         snprintf(extradata, sizeof(extradata), "Arm System - Away");
@@ -162,6 +200,7 @@ static int ss_keypad_commands(r_device *decoder, bitbuffer_t *bitbuffer, int row
     data_str(data, "id",           "Device ID",    NULL,         id);
     data_int(data, "seq",          "Sequence",     NULL,         b[9]);
     data_str(data, "extradata",    "Extra Data",   NULL,         extradata);
+    data_str(data, "mic",          "Integrity",    NULL,         "CHECKSUM");
     /* clang-format on */
 
     decoder_output_data(decoder, data);
@@ -182,6 +221,10 @@ static int ss_sensor_callback(r_device *decoder, bitbuffer_t *bitbuffer)
 
     bitbuffer_invert(bitbuffer);
 
+    if (!ss_valid_id(b)) {
+        return DECODE_FAIL_SANITY;
+    }
+
     if (b[2] == 0x88) {
         return ss_sensor_parser(decoder, bitbuffer, row);
     } else if (b[2] == 0x66) {
@@ -200,6 +243,7 @@ static char const *const sensor_output_fields[] = {
         "seq",
         "state",
         "extradata",
+        "mic",
         NULL,
 };
 
