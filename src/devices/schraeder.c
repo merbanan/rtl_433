@@ -90,13 +90,13 @@ Also Schrader Opel OEM No. 13348393 TPMS Sensor (might be found in Saab, Opel, V
 
 The packet has a sync of 32 or 40 zero bits, and might end with an extra bit:
 
-    SSSSSSSSSS FFFFFFFF IIIIII PP TT CC
+    SSSSSSSSSS FFFFFF IIIIIIII PP TT CC
 
 - S: sync
 - F: status flags, starts with 4c or 4d, see also the GM-Aftermarket decoder
-- I: id (24 bits), could extend into flag bits (?)
-- P: pressure, 25 mbar per bit
-- T: temperature, degrees Fahrenheit
+- I: id (32 bits), printed as decimal number on some sensors
+- P: pressure, 2.75 kPa per bit
+- T: temperature, degrees Celsius, offset 60
 - C: checksum, sum of byte data modulo 256
 
 The GM-Aftermarket sensors send the same data with a longer sync, 130 bits in total.
@@ -130,19 +130,19 @@ static int schrader_EG53MA4_decode(r_device *decoder, bitbuffer_t *bitbuffer)
         return DECODE_FAIL_MIC;
     }
 
-    unsigned flags      = ((unsigned)b[0] << 24) | (b[1] << 16) | (b[2] << 8) | b[3];
-    int id              = (b[4] << 16) | (b[5] << 8) | b[6];
-    float pressure_kpa  = b[7] * 2.5f;
-    float temperature_f = b[8];
+    int flags           = (b[0] << 16) | (b[1] << 8) | b[2];
+    unsigned id         = ((unsigned)b[3] << 24) | (b[4] << 16) | (b[5] << 8) | b[6];
+    float pressure_kpa  = b[7] * 2.75f;
+    float temperature_c = b[8] - 60;
 
     if (!id) {
         return DECODE_FAIL_SANITY;
     }
 
     char id_str[9];
-    snprintf(id_str, sizeof(id_str), "%06X", id);
-    char flags_str[9];
-    snprintf(flags_str, sizeof(flags_str), "%08x", flags);
+    snprintf(id_str, sizeof(id_str), "%08X", id);
+    char flags_str[7];
+    snprintf(flags_str, sizeof(flags_str), "%06x", flags);
 
     /* clang-format off */
     data_t *data = data_new();
@@ -151,7 +151,7 @@ static int schrader_EG53MA4_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     data_str(data, "flags",            "",             NULL,         flags_str);
     data_str(data, "id",               "ID",           NULL,         id_str);
     data_dbl(data, "pressure_kPa",     "Pressure",     "%.1f kPa",   pressure_kpa);
-    data_dbl(data, "temperature_F",    "Temperature",  "%.1f F",     temperature_f);
+    data_dbl(data, "temperature_C",    "Temperature",  "%.0f C",     temperature_c);
     data_str(data, "mic",              "Integrity",    NULL,         "CHECKSUM");
     /* clang-format on */
 
@@ -522,7 +522,7 @@ static char const *const output_fields_EG53MA4[] = {
         "id",
         "flags",
         "pressure_kPa",
-        "temperature_F",
+        "temperature_C",
         "mic",
         NULL,
 };
