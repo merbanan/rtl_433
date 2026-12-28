@@ -64,12 +64,14 @@ static int compustar_1wg3r_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     // programming mode will send a sequence of key presses all in one message
     int events = 0;
     int previous_row = -1;
+    int reported     = 0;
     for (int current_row = 0; current_row < bitbuffer->num_rows; current_row++) {
         uint8_t *b = bitbuffer->bb[current_row];
 
         // reset row count for the row separator
         if (bitbuffer->bits_per_row[current_row] == 5 && (b[0] & 0xf8) == 0xf8) {
             previous_row = -1;
+            reported     = 0;
             continue;
         }
 
@@ -149,11 +151,16 @@ static int compustar_1wg3r_decode(r_device *decoder, bitbuffer_t *bitbuffer)
             strcat(button_str, "Secondary Mode"); // append the button name
         }
 
-        if (previous_row >= 0 && bitbuffer_compare_rows(bitbuffer, previous_row, current_row, 35)) {
+        // The message is sent 8 times, require 2 copies and report it only once
+        if (previous_row < 0 || !bitbuffer_compare_rows(bitbuffer, previous_row, current_row, 35)) {
+            previous_row = current_row;
+            reported     = 0;
+            continue;
+        }
+        if (reported) {
             continue; // duplicate of previous valid message
         }
-
-        previous_row = current_row;
+        reported = 1;
         /* clang-format off */
         data_t *data = data_new();
         data_str(data, "model",        "model",       NULL,         "Compustar-1WG3R");
@@ -184,7 +191,8 @@ r_device const compustar_1wg3r = {
         .modulation  = OOK_PULSE_PWM,
         .short_width = 708,
         .long_width  = 1076,
-        .reset_limit = 1532,
+        .gap_limit   = 1532,
+        .reset_limit = 10000, // get all repeats in one package
         .sync_width  = 1448,
         .decode_fn   = &compustar_1wg3r_decode,
         .fields      = output_fields,

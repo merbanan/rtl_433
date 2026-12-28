@@ -444,7 +444,7 @@
 # Astrostart 2000 Car Remote (-f 372.4M)
 {52}13ec3410de8830
 # Compustar 1WG3R Car Remote
-{35}9eb4fcc320{0}
+{5}f8{35}9eb4fcc320{35}9eb4fcc320{35}9eb4fcc320{35}9eb4fcc320{35}9eb4fcc320{35}9eb4fcc320{35}9eb4fcc320{35}9eb4fcc320{0}
 # Chrysler Car Remote (-f 315.1M -s 920k)
 {48}fde8ac8bfdf9
 # Nidec Car Remote (-f 313.8M -s 1024k)
