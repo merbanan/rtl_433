@@ -721,7 +721,7 @@ static r_device *flex_create_device(char const *spec)
             if (strlen(val) >= FLEX_GET_STR_LEN)
                 fprintf(stderr, "Warning: flex name truncated at %d chars.\n", FLEX_GET_STR_LEN - 1);
             snprintf(params->dev_name, FLEX_DEV_NAME_LEN, "General purpose decoder '%s'", val);
-            if (snprintf(NULL, 0, "General purpose decoder '%s'", val) - 1 >= FLEX_DEV_NAME_LEN)
+            if (snprintf(NULL, 0, "General purpose decoder '%s'", val) >= FLEX_DEV_NAME_LEN)
                 fprintf(stderr, "Warning: flex device name truncated at %d chars.\n", FLEX_DEV_NAME_LEN - 1);
             dev->name = params->dev_name;
         }
