@@ -121,6 +121,7 @@ static int wt450_callback(r_device *decoder, bitbuffer_t *bitbuffer)
     data_dbl(data, "temperature_C",    "Temperature",  "%.2f C",     temp);
     data_int(data, "humidity",         "Humidity",     "%u %%",      humidity);
     data_int(data, "seq",              "Sequence",     NULL,         seq);
+    data_str(data, "mic",              "Integrity",    NULL,         "PARITY");
     /* clang-format on */
 
     decoder_output_data(decoder, data);
@@ -135,6 +136,7 @@ static char const *const output_fields[] = {
         "temperature_C",
         "humidity",
         "seq",
+        "mic",
         NULL,
 };
 
