@@ -131,6 +131,11 @@ static int lacrosse_th_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     raw_temp = b[4] << 4 | ((b[5] & 0xf0) >> 4);
     humidity = ((b[5] & 0x0f) << 8) | b[6];
 
+    // an all zero message has a valid CRC
+    if (raw_temp == 0 && humidity == 0) {
+        return DECODE_FAIL_SANITY;
+    }
+
     // base and/or scale adjustments
     temp_c = (raw_temp - 400) * 0.1f;
 
