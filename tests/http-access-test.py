@@ -36,6 +36,26 @@ def request(port, path, token=None, extra="", body=None):
     return int(data.split(b" ")[1]) if data else 0, data
 
 
+def rejected_frames(port):
+    """Return the response to a WebSocket handshake without a token that already has commands behind it."""
+    cmd = b'{"cmd":"get_meta"}'
+    frame = bytes([0x81, 0x80 | len(cmd), 0, 0, 0, 0]) + cmd  # masked with 0
+    head = f"GET /ws HTTP/1.1\r\nHost: localhost\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n{KEY}\r\n"
+    with socket.create_connection(("127.0.0.1", port), timeout=5) as s:
+        # more than one read of the server, the next read is after the 401
+        s.sendall(head.encode() + frame * 200)
+        data = b""
+        try:
+            while True:
+                part = s.recv(65536)
+                if not part:
+                    break
+                data += part
+        except ConnectionResetError:
+            pass
+    return data
+
+
 def access(port, token=None):
     """Try all ways to read and to change, return the results."""
     status, _ = request(port, "/cmd?cmd=get_gain", token)
@@ -84,6 +104,9 @@ def run(binary, port, options, checks):
         if "user_token" in options:
             status = [request(port, f"/cmd?cmd=get_gain&token={t}")[0] for t in ("user", "wrong")]
             check(f"options '{options}' token parameter", ([status == [200, 401]] * 5, [True] * 3), True, True)
+            data = rejected_frames(port)
+            check(f"options '{options}' rejected WebSocket",
+                  ([data.startswith(b"HTTP/1.1 401 ") and data.endswith(b"\r\n\r\n")] * 5, [True] * 3), True, True)
     finally:
         server.terminate()
         server.wait(timeout=10)

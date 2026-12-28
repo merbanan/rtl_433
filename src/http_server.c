@@ -1290,7 +1290,10 @@ static void ev_handler(struct mg_connection *nc, int ev, void *ev_data)
     case MG_EV_WEBSOCKET_FRAME: {
         struct websocket_message *wm = (struct websocket_message *)ev_data;
 
-        handle_ws_rpc(nc, wm);
+        // frames sent along with a rejected handshake still get here
+        if (nc_access(nc) != HTTP_ACCESS_NONE) {
+            handle_ws_rpc(nc, wm);
+        }
         break;
     }
     case MG_EV_HTTP_REQUEST: {
@@ -1367,7 +1370,7 @@ static void http_broadcast_send(struct http_server_context *ctx, char const *msg
         }
 
         struct nc_context *cctx = nc->user_data;
-        if (!cctx || cctx->server != ctx) {
+        if (!cctx || cctx->server != ctx || cctx->access == HTTP_ACCESS_NONE) {
             continue;
         }
         if (is_websocket(nc)) {
