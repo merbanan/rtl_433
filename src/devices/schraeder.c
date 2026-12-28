@@ -79,72 +79,79 @@ static int schraeder_decode(r_device *decoder, bitbuffer_t *bitbuffer)
 }
 
 /**
-TPMS Model: Schrader Electronics EG53MA4.
+TPMS Model: Schrader Electronics EG53MA4, AG6SP4.
 
 Contributed by: Leonardo Hamada (hkazu).
 
 Also Schrader Opel OEM No. 13348393 TPMS Sensor (might be found in Saab, Opel, Vauxhall, Chevrolet).
-GM (Chevrolet) OEM No. 13540600 for 2006-2025 GM.
+- GM (Chevrolet) OEM No. 13540600 for 2006-2025 GM.
+- GM 13581558, EG53MA4, 314.9 MHz
+- GM 13598773, AG6SP4, 433.92 MHz
 
-Probable packet payload:
+The packet has a sync of 32 or 40 zero bits, and might end with an extra bit:
 
-    SSSSSSSSSS ???????? IIIIII TT PP CC
+    SSSSSSSSSS FFFFFFFF IIIIII PP TT CC
 
 - S: sync
-- ?: might contain the preamble, status and battery flags
+- F: status flags, starts with 4c or 4d, see also the GM-Aftermarket decoder
 - I: id (24 bits), could extend into flag bits (?)
 - P: pressure, 25 mbar per bit
 - T: temperature, degrees Fahrenheit
 - C: checksum, sum of byte data modulo 256
+
+The GM-Aftermarket sensors send the same data with a longer sync, 130 bits in total.
+
+Example packets:
+- GM 13581558: {120}00000000004c900073a2913401530a
+- GM 13598773: {113}000000004c9000314c1a1c0053e28
 */
 static int schrader_EG53MA4_decode(r_device *decoder, bitbuffer_t *bitbuffer)
 {
-    data_t *data;
-    uint8_t b[10];
-    int serial_id;
-    char id_str[9];
-    unsigned flags;
-    char flags_str[9];
-    int pressure;    // mbar
-    int temperature; // degree Fahrenheit
-    int checksum;
+    // End of the sync and the 7 bits that all known flags start with
+    uint8_t const preamble[] = {0x00, 0x00, 0x00, 0x4c};
 
-    // Check for incorrect number of bits received
-    if (bitbuffer->bits_per_row[0] != 120)
+    if (bitbuffer->num_rows != 1) {
+        return DECODE_ABORT_EARLY;
+    }
+    // 130 bits is GM-Aftermarket
+    if (bitbuffer->bits_per_row[0] < 24 + 80 || bitbuffer->bits_per_row[0] >= 130) {
         return DECODE_ABORT_LENGTH;
-
-    // Discard the first 40 bits
-    bitbuffer_extract_bytes(bitbuffer, 0, 40, b, 80);
-
-    // No need to decode/extract values for simple test
-    // check serial flags pressure temperature value not zero
-    if (!b[1] && !b[2] && !b[4] && !b[5] && !b[7] && !b[8]) {
-        decoder_log(decoder, 2, __func__, "DECODE_FAIL_SANITY data all 0x00");
-        return DECODE_FAIL_SANITY;
     }
 
-    // Calculate the checksum
-    checksum = add_bytes(b, 9) & 0xff;
-    if (checksum != b[9]) {
+    unsigned pos = bitbuffer_search(bitbuffer, 0, 0, preamble, 31) + 24;
+    if (pos + 80 > bitbuffer->bits_per_row[0]) {
+        return DECODE_ABORT_EARLY;
+    }
+
+    uint8_t b[10];
+    bitbuffer_extract_bytes(bitbuffer, 0, pos, b, 80);
+
+    if ((add_bytes(b, 9) & 0xff) != b[9]) {
         return DECODE_FAIL_MIC;
     }
 
-    // Get data
-    serial_id   = (b[4] << 16) | (b[5] << 8) | b[6];
-    flags       = ((unsigned)b[0] << 24) | (b[1] << 16) | (b[2] << 8) | b[3];
-    pressure    = b[7] * 25;
-    temperature = b[8];
-    snprintf(id_str, sizeof(id_str), "%06X", serial_id);
+    unsigned flags      = ((unsigned)b[0] << 24) | (b[1] << 16) | (b[2] << 8) | b[3];
+    int id              = (b[4] << 16) | (b[5] << 8) | b[6];
+    float pressure_kpa  = b[7] * 2.5f;
+    float temperature_f = b[8];
+
+    if (!id) {
+        return DECODE_FAIL_SANITY;
+    }
+
+    char id_str[9];
+    snprintf(id_str, sizeof(id_str), "%06X", id);
+    char flags_str[9];
     snprintf(flags_str, sizeof(flags_str), "%08x", flags);
 
     /* clang-format off */
-    data = data_new();
+    data_t *data = data_new();
     data_str(data, "model",            "",             NULL,         "Schrader-EG53MA4");
     data_str(data, "type",             "",             NULL,         "TPMS");
     data_str(data, "flags",            "",             NULL,         flags_str);
     data_str(data, "id",               "ID",           NULL,         id_str);
-    data_dbl(data, "pressure_kPa",     "Pressure",     "%.1f kPa",   pressure * 0.1f);
-    data_dbl(data, "temperature_F",    "Temperature",  "%.1f F",     (double)temperature);
+    data_dbl(data, "pressure_kPa",     "Pressure",     "%.1f kPa",   pressure_kpa);
+    data_dbl(data, "temperature_F",    "Temperature",  "%.1f F",     temperature_f);
     data_str(data, "mic",              "Integrity",    NULL,         "CHECKSUM");
     /* clang-format on */
 
