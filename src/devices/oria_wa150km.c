@@ -100,6 +100,10 @@ static int oria_wa150km_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     // Manchester decode the row
     bitbuffer_t manchester_buffer = {0};
     bitbuffer_manchester_decode(bitbuffer, r, 0, &manchester_buffer, ORIA_WA150KM_BITLEN);
+    if (manchester_buffer.bits_per_row[0] < 96) {
+        decoder_log(decoder, 2, __func__, "Manchester coding error");
+        return DECODE_FAIL_SANITY; // the missing bits are 0, which is a valid checksum
+    }
 
     // Checksum: Oregon Scientific v3 style nibble checksum, computed
     // before reflect_bytes() (see file doc comment).
