@@ -341,10 +341,19 @@ R_API data_t *data_dat(data_t *first, char const *key, char const *pretty_key, c
 {
     return data_append(first, key, pretty_key, DATA_FORMAT, format, DATA_DATA, val, NULL);
 }
-R_API data_t *data_hex(data_t *first, char const *key, char const *pretty_key, char const *format, uint8_t const *val, unsigned len, char *buf)
+R_API data_t *data_hex(data_t *first, char const *key, char const *pretty_key, char const *format, uint8_t const *val, unsigned len)
 {
     if (!format || !*format) {
         format = "%02x";
+    }
+
+    int byte_size = snprintf(NULL, 0, format, 128); // "-128" should be the widest value
+    int hex_size = byte_size * len;
+
+    char *buf = malloc(hex_size + 1);
+    if (!buf) {
+        WARN_MALLOC("data_hex()");
+        return first; // skip this output
     }
 
     char *p = buf;
@@ -353,7 +362,10 @@ R_API data_t *data_hex(data_t *first, char const *key, char const *pretty_key, c
     }
     *p = '\0';
 
-    return data_append(first, key, pretty_key, DATA_FORMAT, NULL, DATA_STRING, buf, NULL);
+    // TODO: move our buffer instead of using dup and free
+    data_t *data = data_append(first, key, pretty_key, DATA_FORMAT, NULL, DATA_STRING, buf, NULL);
+    free(buf);
+    return data;
 }
 
 R_API void data_array_free(data_array_t *array)

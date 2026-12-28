@@ -374,9 +374,6 @@ static int deltadore_x3d_decode(r_device *decoder, bitbuffer_t *bitbuffer)
         struct deltadore_x3d_message_payload body = {0};
         bytes_read += deltadore_x3d_parse_message_payload(&frame[bytes_read], &body);
 
-        // Max hex string len is 2 * (maximum packet length - crc) + NUL character
-        char raw_str[2 * (DELTADORE_X3D_MAX_PKT_LEN - 2) + 1];
-
         /* clang-format off */
         data = data_int(data, "retry",         "Retry",             NULL, body.retry);
         data = data_int(data, "transfer",      "Transfer",          NULL, body.transfer);
@@ -386,7 +383,7 @@ static int deltadore_x3d_decode(r_device *decoder, bitbuffer_t *bitbuffer)
         data = data_int(data, "action",        "Action",            NULL, body.action);
         data = data_int(data, "register_high", "Reg High",          NULL, body.register_high);
         data = data_int(data, "register_low",  "Reg Low",           NULL, body.register_low);
-        data = data_hex(data, "raw_msg",       "Raw Register Data", NULL, &frame[bytes_read], len - bytes_read - 2, raw_str);
+        data = data_hex(data, "raw_msg",       "Raw Register Data", NULL, &frame[bytes_read], len - bytes_read - 2);
         /* clang-format on */
     }
 

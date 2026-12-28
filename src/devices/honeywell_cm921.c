@@ -408,13 +408,12 @@ static int honeywell_cm921_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     }
 
 #ifdef _DEBUG
-    char tstr[256];
-    data = data_hex(data, "Packet", "", NULL, packet.bb[row], packet.bits_per_row[row] / 8, tstr);
-    data = data_hex(data, "Header", "", NULL, &msg.header, 1, tstr);
+    data = data_hex(data, "Packet", "", NULL, packet.bb[row], packet.bits_per_row[row] / 8);
+    data = data_hex(data, "Header", "", NULL, &msg.header, 1);
     uint8_t cmd[2] = {msg.command >> 8, msg.command & 0x00FF};
-    data = data_hex(data, "Command", "", NULL, cmd, 2, tstr);
-    data = data_hex(data, "Payload", "", NULL, msg.payload, msg.payload_length, tstr);
-    data = data_hex(data, "CRC", "", NULL, &msg.crc, 1, tstr);
+    data = data_hex(data, "Command", "", NULL, cmd, 2);
+    data = data_hex(data, "Payload", "", NULL, msg.payload, msg.payload_length);
+    data = data_hex(data, "CRC", "", NULL, &msg.crc, 1);
     data = data_int(data, "# man errors", "", NULL, man_errors);
 #endif
 
