@@ -21,6 +21,9 @@ Decodes to 9 tri-state DIP-switches and a 2-bit button.
 Remember to set the correct freq with -f 27.195M
 May be useful for other Cardin product too
 
+The message is repeated while the button is pressed. There is no integrity check, so 3 identical
+rows are required.
+
 - "11R"  = on-on    Right button used
 - "10R"  = on-off   Right button used
 - "01R"  = off-on   Right button used
@@ -28,11 +31,12 @@ May be useful for other Cardin product too
 */
 static int cardin_decode(r_device *decoder, bitbuffer_t *bitbuffer)
 {
-    if (bitbuffer->bits_per_row[0] != 24) {
+    int row = bitbuffer_find_repeated_row(bitbuffer, 3, 24);
+    if (row < 0 || bitbuffer->bits_per_row[row] != 24) {
         return DECODE_ABORT_LENGTH;
     }
 
-    uint8_t *b = bitbuffer->bb[0];
+    uint8_t *b = bitbuffer->bb[row];
 
     // validate message as best as we can
     // constrain b[2] & 0x3f (the button) to 0x03, 0x06, 0x09, 0x0c
