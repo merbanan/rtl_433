@@ -103,6 +103,12 @@ static int calibeur_rf104_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     bits |= ((b[2] & 0x08) << 1);   // [4]
     humidity = bits;
 
+    // There are only 3 channels
+    if (id > 3 || bits > 100) {
+        decoder_log(decoder, 2, __func__, "DECODE_FAIL_SANITY channel or humidity");
+        return DECODE_FAIL_SANITY;
+    }
+
     /* clang-format off */
     data_t *data = data_new();
     data_str(data, "model",         "",            NULL,         "Calibeur-RF104");
