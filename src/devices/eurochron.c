@@ -56,6 +56,9 @@ static int eurochron_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     if (b[1] & 0x0F) // is lower nibble of second byte zero?
         return DECODE_FAIL_SANITY;
 
+    if (b[2] > 100) // is the humidity valid?
+        return DECODE_FAIL_SANITY;
+
     /* Extract data */
     device = b[0];
 
