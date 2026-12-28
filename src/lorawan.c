@@ -359,7 +359,7 @@ int lorawan_parse_frame(lorawan_session_t *session, uint8_t const *bytes,
     frame->len = len;
     frame->message_type = bytes[0] >> 5;
     frame->major = bytes[0] & 0x03;
-    if (frame->major != 0) {
+    if (frame->major != 0 || (bytes[0] & 0x1c) != 0) { // reserved bits are 0
         return LORAWAN_ERROR_FORMAT;
     }
     if (frame->message_type == 0) {
