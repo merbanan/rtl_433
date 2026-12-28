@@ -100,10 +100,10 @@ static int honeywell_wdb_callback(r_device *decoder, bitbuffer_t *bitbuffer)
     secret_knock = (bytes[5] & 0x10) >> 4;
     tampered=secret_knock;
     if (type == 0x5) {
-    	secret_knock=0;
+        secret_knock=0;
     }
     else {
-    	tampered=0;
+        tampered=0;
     }
     relay = (bytes[5] & 0x8) >> 3;
     battery = (bytes[5] & 0x2) >> 1;
@@ -111,13 +111,13 @@ static int honeywell_wdb_callback(r_device *decoder, bitbuffer_t *bitbuffer)
     closed = (bytes[5] & 0x40) >> 6;
     /* this catches the tamper signal when the open/close is not valid */
     if (opened && !closed) {
-    	open = 1;
+        open = 1;
     }
     else if (!opened && closed) {
-    	open = 0;
+        open = 0;
     }
     else {
-    	open = -1;
+        open = -1;
     }
 
     /* clang-format off */
@@ -128,8 +128,8 @@ static int honeywell_wdb_callback(r_device *decoder, bitbuffer_t *bitbuffer)
     data_int(data, "battery_ok",    "Battery",     NULL,         !battery);
     data_str(data, "alert",         "Alert",       NULL,         alert);
     data_int(data, "secret_knock",  "Secret Knock","%d",         secret_knock);
-    data_int(data, "open",  		 "Open",		"%d",         open);
-    data_int(data, "tampered",  	 "Tampered",	"%d",         tampered);
+    data_int(data, "open",          "Open",        "%d",         open);
+    data_int(data, "tampered",      "Tampered",    "%d",         tampered);
     data_int(data, "relay",         "Relay",       "%d",         relay);
     data_str(data, "mic",           "Integrity",   NULL,         "PARITY");
     /* clang-format on */

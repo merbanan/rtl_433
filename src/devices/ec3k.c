@@ -213,7 +213,7 @@ static int ec3k_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     double power_max        = unpack_nibbles(packetbuffer, 35, 4) / 10.0;
     // unknown? (seems to be used for internal calculations)
     uint32_t energy2 = unpack_nibbles(packetbuffer, 39, 6);
-    // 						nibbles[45:59]
+    // nibbles[45:59]
     uint16_t time_total_high = unpack_nibbles(packetbuffer, 59, 3);
     uint32_t pad_3           = unpack_nibbles(packetbuffer, 62, 5);
     uint64_t energy_high     = (uint64_t)unpack_nibbles(packetbuffer, 67, 4) << 28;
