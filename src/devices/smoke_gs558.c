@@ -86,8 +86,8 @@ static int smoke_gs558_callback(r_device *decoder, bitbuffer_t *bitbuffer)
 
     b = bitbuffer->bb[r];
 
-    // if ((b[2] & 0x0f) != 0x03)
-    //     return DECODE_ABORT_EARLY; // last nibble is always 0x3?
+    if ((b[2] & 0x0f) != 0x03)
+        return DECODE_ABORT_EARLY; // last nibble is always 0x3
 
     b[0] = reverse8(b[0]);
     b[1] = reverse8(b[1]);
@@ -96,9 +96,8 @@ static int smoke_gs558_callback(r_device *decoder, bitbuffer_t *bitbuffer)
     unit = b[0] & 0x1f; // 5 bits
     id = ((b[2] & 0x0f) << 11) | (b[1] << 3) | (b[0] >> 5); // 15 bits
 
-    // Reject min/max to reduce false positives. ID 0 is used by some EMOS GS558,
-    // accept it if the last nibble sent is 0x3 like in all other samples.
-    if ((id == 0 && (b[2] & 0xf0) != 0xc0) || id == 0x7fff) {
+    // Reject max to reduce false positives. ID 0 is used by some EMOS GS558.
+    if (id == 0x7fff) {
         return DECODE_FAIL_SANITY;
     }
 
