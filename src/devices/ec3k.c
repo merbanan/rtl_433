@@ -146,7 +146,7 @@ static int ec3k_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     }
 
     int rc = DECODE_ABORT_EARLY;
-    uint8_t packetbuffer[DECODED_PAKET_LEN_BYTES];
+    uint8_t packetbuffer[DECODED_PAKET_LEN_BYTES] = {0};
     struct ec3k_decode_ctx ctx;
     ec3k_resync_decoder(&ctx);
 
