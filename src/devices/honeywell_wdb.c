@@ -80,6 +80,11 @@ static int honeywell_wdb_callback(r_device *decoder, bitbuffer_t *bitbuffer)
         return DECODE_FAIL_MIC;
     }
 
+    // 16 bits are always 0
+    if ((bytes[2] & 0x0f) || (bytes[3] & 0x8f) || (bytes[4] & 0xfc) || (bytes[5] & 0x80)) {
+        return DECODE_FAIL_SANITY;
+    }
+
     device = bytes[0] << 12 | bytes[1] << 4 | (bytes[2] >> 4);
     type = (bytes[3] & 0x70) >> 4;
     switch (type) {
