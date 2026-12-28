@@ -15,6 +15,8 @@ The PPM consists of a 220µs high followed by 340µs or 1400µs of gap.
 
 There is another type of remotes that have an ID prefix of 0x56 and slightly shorter timing.
 
+Each data bit is sent as a pair of 01 or 10, the 64 bit row has 32 data bits.
+
  */
 
 #include "decoder.h"
@@ -26,6 +28,13 @@ static int intertechno_callback(r_device *decoder, bitbuffer_t *bitbuffer)
 
     if (bb[0][0] != 0 || (bb[1][0] != 0x56 && bb[1][0] != 0x69))
         return DECODE_ABORT_EARLY;
+
+    // Only 01 and 10 are valid pairs, this also rejects rows shorter than 64 bits
+    for (int i = 0; i < 8; ++i) {
+        if (((b[i] ^ (b[i] << 1)) & 0xaa) != 0xaa) {
+            return DECODE_FAIL_SANITY;
+        }
+    }
 
     char id_str[11];
     snprintf(id_str, sizeof(id_str), "%02x%02x%02x%02x%02x", b[0], b[1], b[2], b[3], b[4]);
