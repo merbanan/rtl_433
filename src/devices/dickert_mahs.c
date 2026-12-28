@@ -65,6 +65,9 @@ static int dickert_pwm_decode(r_device *decoder, bitbuffer_t *bitbuffer)
         int byte_idx = field / 4;
         int nib      = 3 - (field % 4);
         uint8_t val  = (b[byte_idx] >> (2 * nib)) & 0x3;
+        if (val == 2) {
+            return DECODE_FAIL_SANITY; // "10" is invalid
+        }
         char c       = trinary[val];
 
         if (field < 10) {
