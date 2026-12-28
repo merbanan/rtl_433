@@ -454,7 +454,7 @@
 # Microchip HCS361 KeeLoq Hopping Encoder based remotes (-f 315.1M) (Sync, 1667 bit/s)
 {7}fe{67}51d1ab6bda280502a0{6}fc{67}51d1ab6bda280502a0{6}fc{67}51d1ab6bda280502a0{6}fc{67}51d1ab6bda280502a0
 # Microchip HCS361 KeeLoq Hopping Encoder based remotes (-f 315.1M) (No Sync, 833 bit/s)
-{6}fc{67}51d1ab6bda280502a0
+{6}fc{67}51d1ab6bda280502a0{6}fc{67}51d1ab6bda280502a0{6}fc{67}51d1ab6bda280502a0
 # Microchip HCS361 KeeLoq Hopping Encoder based remotes (-f 315.1M) (PIWM, 2500 bit/s)
 {12}aaa0{67}51ca8964552f9d5740{0}
 # Microchip HCS361 KeeLoq Hopping Encoder based remotes (-f 315.1M) (PIWM, 5000 bit/s)

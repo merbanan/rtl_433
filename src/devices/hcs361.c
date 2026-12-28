@@ -62,9 +62,9 @@ Timing is selected by the two flags coded into the EEPROM.
 
 */
 
-static int hcs361_decode(r_device *decoder, bitbuffer_t *bitbuffer)
+static int hcs361_decode_row(r_device *decoder, bitbuffer_t *bitbuffer, int row)
 {
-    if (bitbuffer->num_rows < 2 || bitbuffer->bits_per_row[1] != 67) {
+    if (row < 0 || row >= bitbuffer->num_rows || bitbuffer->bits_per_row[row] != 67) {
         return DECODE_ABORT_LENGTH;
     }
 
@@ -89,8 +89,7 @@ static int hcs361_decode(r_device *decoder, bitbuffer_t *bitbuffer)
         }
     }
 
-    // Second row is data
-    uint8_t *b = bitbuffer->bb[1];
+    uint8_t *b = bitbuffer->bb[row];
 
     // No need to decode/extract values for simple test
     if (b[0] == 0xff && b[1] == 0xff && b[2] == 0xff && b[3] == 0xff && b[4] == 0xff && b[5] == 0xff && b[6] == 0xff && b[7] == 0xff) {
@@ -154,6 +153,32 @@ static int hcs361_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     return 1;
 }
 
+/**
+Microchip HCS361 decoder for a single message.
+@sa hcs361_decode_row()
+*/
+static int hcs361_decode(r_device *decoder, bitbuffer_t *bitbuffer)
+{
+    // Second row is data
+    return hcs361_decode_row(decoder, bitbuffer, 1);
+}
+
+/**
+Microchip HCS361 decoder for repeated messages.
+@sa hcs361_decode_row()
+
+The CRC has only 2 bits, so 2 identical messages are required. The guard time has to be short
+enough to get them in one package.
+*/
+static int hcs361_repeat_decode(r_device *decoder, bitbuffer_t *bitbuffer)
+{
+    int row = bitbuffer_find_repeated_row(bitbuffer, 2, 67);
+    if (row < 1 || bitbuffer->bits_per_row[row - 1] < 6) {
+        return DECODE_ABORT_LENGTH; // there is a header of 6 or 7 bits before the data
+    }
+    return hcs361_decode_row(decoder, bitbuffer, row);
+}
+
 static char const *const output_fields[] = {
         "model",
         "id",
@@ -198,7 +223,7 @@ r_device const hcs361_txwak_0_bsel_1 = {
         .reset_limit = 13600,          // Reset     34x TE
         .tolerance   = 70,             // Tolerance 70  us
         .sync_width  = 2000,           // Sync      10x TE
-        .decode_fn   = &hcs361_decode, // 111111     [sync 10x TE] [header 10x TE] [data] [guard time]
+        .decode_fn   = &hcs361_repeat_decode, // 111111     [sync 10x TE] [header 10x TE] [data] [guard time]
         .fields      = output_fields,
 };
 
@@ -214,9 +239,9 @@ r_device const hcs361_txwak_1_bsel_0 = {
         .short_width = 200,            // Short     1x  TE
         .long_width  = 400,            // Long      2x  TE
         .gap_limit   = 1200,           // Gap       6x  TE
-        .reset_limit = 6800,           // Reset     34x TE
+        .reset_limit = 13600,          // Reset     68x TE, longer than the guard time
         .tolerance   = 140,            // Tolerance 70  us
-        .decode_fn   = &hcs361_decode, // 1111111111               [header 10x TE] [data] [guard time]
+        .decode_fn   = &hcs361_repeat_decode, // 1111111111               [header 10x TE] [data] [guard time]
         .fields      = output_fields,
 };
 
