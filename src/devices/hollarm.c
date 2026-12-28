@@ -60,6 +60,11 @@ static int hollarm_decode(r_device *decoder, bitbuffer_t *bitbuffer)
             ret = DECODE_FAIL_SANITY;
             continue;
         }
+        // The message is repeated, require 2 copies
+        if (bitbuffer_count_repeats(bitbuffer, row, 41) < 2) {
+            ret = DECODE_FAIL_SANITY;
+            continue;
+        }
 
         int id     = (b[0] << 16) | (b[1] << 8) | b[2];
         int button = b[3] & 0x0f;
