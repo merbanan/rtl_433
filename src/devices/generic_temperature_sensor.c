@@ -18,6 +18,8 @@ Generic temperature sensor 1.
 - I: 8 bit ID
 - B: 2 bit? Battery ?
 - T: 12 bit Temp
+
+There is no integrity check, so 3 identical frames are required.
 */
 
 #include "decoder.h"
@@ -25,7 +27,6 @@ Generic temperature sensor 1.
 static int generic_temperature_sensor_callback(r_device *decoder, bitbuffer_t *bitbuffer)
 {
     data_t *data;
-    uint8_t *b = bitbuffer->bb[1];
     int i, device, battery, temp_raw;
     float temp_f;
 
@@ -35,6 +36,12 @@ static int generic_temperature_sensor_callback(r_device *decoder, bitbuffer_t *b
             return DECODE_ABORT_LENGTH;
         }
     }
+
+    int row = bitbuffer_find_repeated_row(bitbuffer, 3, 24);
+    if (row < 0 || bitbuffer->bits_per_row[row] != 24) {
+        return DECODE_ABORT_EARLY;
+    }
+    uint8_t *b = bitbuffer->bb[row];
 
     // reduce false positives
     if ((b[0] == 0 && b[1] == 0 && b[2] == 0)
