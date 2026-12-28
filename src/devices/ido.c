@@ -26,8 +26,8 @@ Data layout, sent LSB first, fix part then hop part:
 - B: 4 bit button
 - H: 24 bit hop code, changes with every message
 
-There is no integrity check, so two messages with the same fix part are required. The hop code
-of the first message is reported.
+There is no integrity check, so two messages with the same fix part and different hop codes are
+required. The hop code of the first message is reported.
 
 Protocol from the Flipper Zero firmware, `lib/subghz/protocols/ido.c`.
 
@@ -40,7 +40,7 @@ static int ido_decode(r_device *decoder, bitbuffer_t *bitbuffer)
 {
     bitbuffer_invert(bitbuffer);
 
-    // First row of 48 bits with a second row of the same fix part
+    // First row of 48 bits with a second row of the same fix part and another hop code
     int row = -1;
     for (int i = 0; i < bitbuffer->num_rows && row < 0; ++i) {
         if (bitbuffer->bits_per_row[i] != 48) {
@@ -49,7 +49,8 @@ static int ido_decode(r_device *decoder, bitbuffer_t *bitbuffer)
         for (int j = i + 1; j < bitbuffer->num_rows; ++j) {
             uint8_t *ri = bitbuffer->bb[i];
             uint8_t *rj = bitbuffer->bb[j];
-            if (bitbuffer->bits_per_row[j] == 48 && ri[0] == rj[0] && ri[1] == rj[1] && ri[2] == rj[2]) {
+            if (bitbuffer->bits_per_row[j] == 48 && ri[0] == rj[0] && ri[1] == rj[1] && ri[2] == rj[2]
+                    && (ri[3] != rj[3] || ri[4] != rj[4] || ri[5] != rj[5])) {
                 row = i;
                 break;
             }
