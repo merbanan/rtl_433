@@ -80,6 +80,9 @@ Changes:
 
 - TX141TH-BV3 bitlen is 41
 
+- TX141-Bv2 and TX141-Bv3 have a checksum after the temperature, the sum of the
+  first 3 bytes and 0x56, modulo 255
+
 Addition of TX141W and TX145wsdth:
 
     PRE5b ID19h BAT1b TEST?1b CH?2h TYPE4h TEMP_WIND12d HUM_DIR12d CHK8h 1x
@@ -215,6 +218,13 @@ static int lacrosse_tx141x_decode(r_device *decoder, bitbuffer_t *bitbuffer)
         return 1;
     }
 
+    if (device == LACROSSE_TX141 || device == LACROSSE_TX141BV3) {
+        if ((b[0] + b[1] + b[2] + 0x56 - b[3]) % 255 != 0) {
+            decoder_log(decoder, 1, __func__, "Checksum TX141 failed");
+            return DECODE_FAIL_MIC;
+        }
+    }
+
     int id = b[0];
     int battery_low;
     if (device == LACROSSE_TX141TH) {
@@ -257,6 +267,7 @@ static int lacrosse_tx141x_decode(r_device *decoder, bitbuffer_t *bitbuffer)
         data_dbl(data, "temperature_C", "Temperature",   "%.2f C",     temp_c);
         data_int(data, "battery_ok",    "Battery",       NULL,         !battery_low);
         data_str(data, "test",          "Test?",         NULL,         test ? "Yes" : "No");
+        data_str(data, "mic",           "Integrity",     NULL,         "CHECKSUM");
         /* clang-format on */
     }
     else if (device == LACROSSE_TX141BV3) {
@@ -268,6 +279,7 @@ static int lacrosse_tx141x_decode(r_device *decoder, bitbuffer_t *bitbuffer)
         data_int(data, "battery_ok",    "Battery",       NULL,         !battery_low);
         data_dbl(data, "temperature_C", "Temperature",   "%.2f C",     temp_c);
         data_str(data, "test",          "Test?",         NULL,         test ? "Yes" : "No");
+        data_str(data, "mic",           "Integrity",     NULL,         "CHECKSUM");
         /* clang-format on */
     }
     else {
