@@ -62,8 +62,6 @@ static int ismartalarm_decode(r_device *decoder, bitbuffer_t *bitbuffer)
 
     char id_str[9];
     snprintf(id_str, sizeof(id_str), "%02X%02X%02X%02X", b[5], b[6], b[7], b[8]);
-    char bytes_str[17];
-    snprintf(bytes_str, sizeof(bytes_str), "%02x%02x%02x%02x%02x%02x%02x%02x", b[12], b[13], b[14], b[15], b[16], b[17], b[18], b[19]);
 
     /* clang-format off */
     data_t *data = data_new();
@@ -73,10 +71,10 @@ static int ismartalarm_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     data_int(data, "device_info",  "Device info",      "%02x",       b[10]);
     data_int(data, "transaction",  "Transaction",      NULL,         b[11]);
     if (b[9] & 0x40) {
-        data_str(data, "encrypted",    "Encrypted",        NULL,         bytes_str);
+        data_hex(data, "encrypted",    "Encrypted",        NULL,         &b[12], 8);
     }
     if (!(b[9] & 0x40)) {
-        data_str(data, "data",         "Data",             NULL,         bytes_str);
+        data_hex(data, "data",         "Data",             NULL,         &b[12], 8);
     }
     data_str(data, "mic",          "Integrity",        NULL,         "CRC");
     /* clang-format on */

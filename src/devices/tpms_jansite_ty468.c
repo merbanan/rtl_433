@@ -107,17 +107,13 @@ static int tpms_jansite_ty468_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     float temperature_C = temp_offset - ((b[2] + b[5]) & 0xff);
     float pressure_kPa  = (pressure_offset - ((b[5] + b[6]) & 0xff)) * 2.5f;
 
-    char code_str[7 * 2 + 1];
-    snprintf(code_str, sizeof(code_str), "%02x%02x%02x%02x%02x%02x%02x",
-            b[0], b[1], b[2], b[3], b[4], b[5], b[6]);
-
     /* clang-format off */
     data_t *data = data_new();
     data_str(data, "model",            "",             NULL,         "Jansite-TY468");
     data_str(data, "type",             "",             NULL,         "TPMS");
     data_dbl(data, "temperature_C",    "Temperature",  "%.0f C",     (double)temperature_C);
     data_dbl(data, "pressure_kPa",     "Pressure",     "%.1f kPa",   (double)pressure_kPa);
-    data_str(data, "code",             "",             NULL,         code_str);
+    data_hex(data, "code",             "",             NULL,         b, 7);
     data_str(data, "mic",              "Integrity",    NULL,         "CHECKSUM");
     /* clang-format on */
 

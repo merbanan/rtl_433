@@ -63,9 +63,6 @@ static int code_alarm_frdpc2000_car_remote_decode(r_device *decoder, bitbuffer_t
     uint8_t code[5];
     bitbuffer_extract_bytes(bitbuffer, 0, 23, code, 36); // manual tied to FCC id states a 36bit rolling code
 
-    char bytes_str[11];
-    snprintf(bytes_str, sizeof(bytes_str), "%02X%02X%02X%02X%02X", bytes[0], bytes[1], bytes[2], bytes[3], bytes[4]);
-
     uint32_t id = ((code[0] ^ code[1]) << 16) | ((code[1] ^ code[2]) << 8) | (code[2] ^ code[3]);
     char id_str[7];
     snprintf(id_str, sizeof(id_str), "%06X", id);
@@ -117,7 +114,7 @@ static int code_alarm_frdpc2000_car_remote_decode(r_device *decoder, bitbuffer_t
     data_str(data, "id",          "ID",          NULL,         id_str);
     data_int(data, "button_code", "Button Code", NULL,         button);
     data_str(data, "button_str",  "Button",      NULL,         button_str);
-    data_str(data, "data",        "Data",        NULL,         bytes_str);
+    data_hex(data, "data",        "Data",        "%02X",       bytes, 5);
     /* clang-format on */
 
     decoder_output_data(decoder, data);

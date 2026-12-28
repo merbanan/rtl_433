@@ -196,10 +196,8 @@ R_API data_t *data_dat(data_t *first, char const *key, char const *pretty_key, c
 /** Adds to a structured data object, by appending hex string data.
 
     If `format` is NULL or empty then a default of "%02x" is used.
-
-    Caller needs to provide a sufficiently sized buffer.
 */
-R_API data_t *data_hex(data_t *first, char const *key, char const *pretty_key, char const *format, uint8_t const *val, unsigned len, char *buf);
+R_API data_t *data_hex(data_t *first, char const *key, char const *pretty_key, char const *format, uint8_t const *val, unsigned len);
 
 /** Constructs an array from given data of the given uniform type.
 

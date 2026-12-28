@@ -1167,9 +1167,7 @@ static int m_bus_output_data(r_device *decoder, bitbuffer_t *bitbuffer, const m_
 //                "L",        "Length",       DATA_INT,       block1->L,
         /* clang-format on */
     }
-    // Buffer for data string
-    char str_buf[1024];
-    data = data_hex(data, "data", "Data", NULL, out->data, out->length, str_buf);
+    data = data_hex(data, "data", "Data", NULL, out->data, out->length);
 
     if (block1->block2.ell_ci) {
         /* clang-format off */
