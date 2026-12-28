@@ -62,6 +62,9 @@ static int abmt_callback(r_device *decoder, bitbuffer_t *bitbuffer)
 
     // sync bitstream
     bitbuffer_manchester_decode(bitbuffer, row, bitpos - SYNC_PATTERN_START_OFF, &packet_bits, 48);
+    if (packet_bits.bits_per_row[0] != 48) {
+        return DECODE_FAIL_SANITY; // invalid Manchester coding
+    }
     bitbuffer_invert(&packet_bits);
 
     b      = packet_bits.bb[0];
