@@ -40,6 +40,15 @@ static int ht680_callback(r_device *decoder, bitbuffer_t *bitbuffer)
             (b[4] & 0xf0) != 0xa0) // AD16, AD17 always "open" on HT680
         continue; // DECODE_ABORT_EARLY
 
+        // Reject the invalid tristate code 01
+        int invalid = 0;
+        for (int i = 0; i < 5; i++) {
+            invalid |= b[i] & ~(b[i] >> 1) & 0x55;
+        }
+        if (invalid) {
+            continue; // DECODE_FAIL_SANITY
+        }
+
         // Tristate coding
         char tristate[21];
         char *p = tristate;
