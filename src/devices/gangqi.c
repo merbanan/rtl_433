@@ -60,6 +60,11 @@ static int gangqi_decode(r_device *decoder, bitbuffer_t *bitbuffer)
             ret = DECODE_FAIL_MIC;
             continue;
         }
+        // The message is repeated, require 2 copies
+        if (bitbuffer_count_repeats(bitbuffer, row, 0) < 2) {
+            ret = DECODE_FAIL_SANITY;
+            continue;
+        }
 
         int id     = (b[0] << 8) | b[1];
         int button = b[2] & 0x0f;
