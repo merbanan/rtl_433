@@ -110,6 +110,7 @@ static int nice_flor_s_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     /* clang-format off */
     data_t *data = data_new();
     data_str(data, "model",  "",              NULL,         "Nice-FlorS");
+    data_int(data, "id",     "",              "%07x",       serial);
     data_int(data, "button", "Button ID",     NULL,         button_id);
     data_int(data, "serial", "Serial",        "%07x",       serial);
     data_int(data, "code",   "Code",          "%04x",       code);
@@ -122,6 +123,7 @@ static int nice_flor_s_decode(r_device *decoder, bitbuffer_t *bitbuffer)
 
 static char const *const output_fields[] = {
         "model",
+        "id",
         "button",
         "serial",
         "code",
