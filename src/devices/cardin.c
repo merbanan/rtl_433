@@ -121,11 +121,8 @@ static int cardin_decode(r_device *decoder, bitbuffer_t *bitbuffer)
             dip[8] = '+';
     }
 
-    // 2 bits for each switch, switch 1 first: 0 is '-', 1 is 'o', 2 is '+'
-    int id = 0;
-    for (int i = 0; i < 9; ++i) {
-        id = (id << 2) | (dip[i] == '+' ? 2 : dip[i] == 'o' ? 1 : 0);
-    }
+    // All bits of the DIP switches
+    int id = (b[0] << 10) | (b[1] << 2) | (b[2] >> 6);
 
     /* clang-format off */
     data_t *data = data_new();
