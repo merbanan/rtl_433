@@ -200,11 +200,13 @@ static int rtltcp_open(sdr_dev_t **out_dev, char const *dev_query, int verbose)
     ret = recv(sock, (char *)&info, sizeof (info), 0);
     if (ret != 12) {
         print_logf(LOG_ERROR, __func__, "Bad rtl_tcp header (%d)", ret);
+        closesocket(sock);
         return -1;
     }
     if (strncmp(info.magic, "RTL0", 4)) {
         info.tuner_number = 0; // terminate magic
         print_logf(LOG_ERROR, __func__, "Bad rtl_tcp header magic \"%s\"", info.magic);
+        closesocket(sock);
         return -1;
     }
 
@@ -219,6 +221,7 @@ static int rtltcp_open(sdr_dev_t **out_dev, char const *dev_query, int verbose)
     sdr_dev_t *dev = calloc(1, sizeof(sdr_dev_t));
     if (!dev) {
         WARN_CALLOC("rtltcp_open()");
+        closesocket(sock);
         return -1; // NOTE: returns error on alloc failure.
     }
 #ifdef THREADS
@@ -444,6 +447,9 @@ static int sdr_open_rtl(sdr_dev_t **out_dev, char const *dev_query, int verbose)
         }
     }
     if (r < 0) {
+#ifdef THREADS
+        pthread_mutex_destroy(&dev->lock);
+#endif
         free(dev);
         if (verbose)
             print_log(LOG_ERROR, __func__, "Unable to open a device");
@@ -902,6 +908,9 @@ static int sdr_open_soapy(sdr_dev_t **out_dev, char const *dev_query, int verbos
     if (!dev->soapy_dev) {
         if (verbose)
             print_logf(LOG_ERROR, __func__, "Failed to open sdr device matching '%s'.", dev_query);
+#ifdef THREADS
+        pthread_mutex_destroy(&dev->lock);
+#endif
         free(dev);
         return -1;
     }
@@ -971,6 +980,9 @@ static int sdr_open_soapy(sdr_dev_t **out_dev, char const *dev_query, int verbos
     else {
         // No supported sample formats, log and abort
         print_log(LOG_ERROR, __func__, "No supported sample formats for sdr device");
+#ifdef THREADS
+        pthread_mutex_destroy(&dev->lock);
+#endif
         free(dev);
         return -3;
     }
@@ -1006,6 +1018,9 @@ static int sdr_open_soapy(sdr_dev_t **out_dev, char const *dev_query, int verbos
         if (verbose) {
             print_log(LOG_ERROR, __func__, "Failed to setup sdr device");
         }
+#ifdef THREADS
+        pthread_mutex_destroy(&dev->lock);
+#endif
         free(dev->dev_info);
         free(dev);
         return -3;

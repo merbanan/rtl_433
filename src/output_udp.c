@@ -86,6 +86,9 @@ typedef struct {
 
 static int datagram_client_open(datagram_client_t *client, const char *host, const char *port)
 {
+    if (!client)
+        return -1;
+    client->sock = INVALID_SOCKET;
     if (!host || !port)
         return -1;
 
@@ -223,6 +226,7 @@ struct data_output *data_output_syslog_create(int log_level, const char *host, c
     }
 #endif
 
+    syslog->client.sock = INVALID_SOCKET;
     syslog->output.log_level    = log_level;
     syslog->output.output_print = data_output_syslog_print;
     syslog->output.output_free  = data_output_syslog_free;
@@ -241,7 +245,10 @@ struct data_output *data_output_syslog_create(int log_level, const char *host, c
     gethostname(syslog->hostname, _POSIX_HOST_NAME_MAX + 1);
     #endif
     syslog->hostname[_POSIX_HOST_NAME_MAX] = '\0';
-    datagram_client_open(&syslog->client, host, port);
+    if (datagram_client_open(&syslog->client, host, port) < 0) {
+        data_output_syslog_free((data_output_t *)syslog);
+        return NULL;
+    }
 
     return (struct data_output *)syslog;
 }
