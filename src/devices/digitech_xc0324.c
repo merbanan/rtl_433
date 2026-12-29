@@ -95,6 +95,19 @@ static int decode_xc0324_message(r_device *decoder, bitbuffer_t *bitbuffer,
         return DECODE_FAIL_MIC; // No message was able to be decoded
     }
 
+    // Decode temperature (b[2]), plus 1st 4 bits b[3], LSB first order!
+    // Tenths of degrees C, offset from the minimum possible (-40.0 degrees)
+    int temp          = ((uint16_t)(reverse8(b[3]) & 0x0f) << 8) | reverse8(b[2]);
+    float temperature = (temp - 400) * 0.1f;
+
+    // Decode humidity (b[4]), LSB first order!
+    // Whole Number Integers in Percentage
+    int humidity = reverse8(b[4]);
+
+    if (temperature < -40.0f || temperature > 70.0f || humidity > 100) {
+        return DECODE_FAIL_SANITY;
+    }
+
     // Log good message rows
     decoder_logf_bitrow(decoder, 2, __func__, b, XC0324_MESSAGE_BITLEN,
             "at row %03d bit %03d", row, bitpos);
@@ -104,15 +117,6 @@ static int decode_xc0324_message(r_device *decoder, bitbuffer_t *bitbuffer,
         // Extract the id as hex string
         char id[3] = {0};
         snprintf(id, sizeof(id), "%02X", b[1]);
-
-        // Decode temperature (b[2]), plus 1st 4 bits b[3], LSB first order!
-        // Tenths of degrees C, offset from the minimum possible (-40.0 degrees)
-        int temp = ((uint16_t)(reverse8(b[3]) & 0x0f) << 8) | reverse8(b[2]);
-        float temperature   = (temp - 400) * 0.1f;
-
-        // Decode humiddity (b[4]), LSB first order!
-        // Whole Number Integers in Percentage
-        int humidity = reverse8(b[4]);
 
         /* clang-format off */
         data_t *data = data_new();
