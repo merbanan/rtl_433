@@ -55,6 +55,8 @@ samp_grab_t *samp_grab_create(unsigned size, int fileformat)
 
 void samp_grab_free(samp_grab_t *g)
 {
+    if (!g)
+        return;
     if (g->sg_buf) {
         free(g->sg_buf);
     }
@@ -213,6 +215,7 @@ void samp_grab_write(samp_grab_t *g, unsigned grab_len, unsigned grab_end)
     int r = sigmf_writer_open(&sigmf, f_name, 0);
     if (r) {
         fprintf(stderr, "Failed to open %s\n", f_name);
+        sigmf_free_items(&sigmf);
         return;
     }
 
@@ -227,6 +230,7 @@ void samp_grab_write(samp_grab_t *g, unsigned grab_len, unsigned grab_end)
     r = sigmf_writer_close(&sigmf);
     if (r) {
         fprintf(stderr, "Failed to close %s\n", f_name);
+        sigmf_free_items(&sigmf);
         return;
     }
 
