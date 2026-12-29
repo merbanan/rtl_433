@@ -94,6 +94,12 @@ static int s3318p_callback(r_device *decoder, bitbuffer_t *bitbuffer)
     int temp_raw    = ((b[2] & 0x0f) << 8) | (b[2] & 0xf0) | (b[1] & 0x0f);
     float temp_f    = (temp_raw - 900) * 0.1f;
     int humidity    = ((b[3] & 0x0f) << 4) | ((b[3] & 0xf0) >> 4);
+
+    // reject below -50 C or above 70 C, the CRC-4 is weak
+    if (temp_f < -58.0f || temp_f > 158.0f) {
+        return DECODE_FAIL_SANITY;
+    }
+
     int button      = b[4] >> 7;
     int battery_low = (b[4] & 0x40) >> 6;
 
