@@ -201,7 +201,7 @@ See [CONTRIBUTING.md](./docs/CONTRIBUTING.md).
     [104]  Wireless M-Bus, Mode C&T, 100kbps (-f 868.95M -s 1200k)
     [105]  Wireless M-Bus, Mode S, 32.768kbps (-f 868.3M -s 1000k)
     [106]* Wireless M-Bus, Mode R, 4.8kbps (-f 868.33M)
-    [107]* Wireless M-Bus, Mode F&N, 2.4kbps (-f 169.47M -s 250k -Y minmax,filter=200)
+    [107]  Wireless M-Bus, Mode F&N, 2.4kbps (-f 169.47M -s 250k -Y minmax,filter=200)
     [108]  Hyundai WS SENZOR Remote Temperature Sensor
     [109]  WT0124 Pool Thermometer
     [110]  PMV-107J (Toyota) TPMS
@@ -529,7 +529,7 @@ See [CONTRIBUTING.md](./docs/CONTRIBUTING.md).
     [432]  Atlantic HP 270 CH heat pump water heater and remote
     [433]  Renault remote key fob
     [434]  iSmartAlarm sensors (-f 907.9M -s 1000k)
-    [435]* Wireless M-Bus, Mode N, 4.8kbps (-f 169.47M -s 250k -Y minmax,filter=200)
+    [435]  Wireless M-Bus, Mode N, 4.8kbps (-f 169.47M -s 250k -Y minmax,filter=200)
 
 * Disabled by default, use -R n or a conf file to enable
 

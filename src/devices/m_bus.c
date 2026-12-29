@@ -1380,13 +1380,19 @@ static int m_bus_mode_f_n_decode(r_device *decoder, bitbuffer_t *bitbuffer, char
     return ret;
 }
 
-/// Wireless M-Bus, Mode F and Mode N at 2.4 kbps, @sa m_bus_mode_f_n_decode()
+/**
+Wireless M-Bus, Mode F and Mode N at 2.4 kbps.
+@sa m_bus_output_data()
+*/
 static int m_bus_mode_f_callback(r_device *decoder, bitbuffer_t *bitbuffer)
 {
     return m_bus_mode_f_n_decode(decoder, bitbuffer, "F/N");
 }
 
-/// Wireless M-Bus, Mode N at 4.8 kbps, @sa m_bus_mode_f_n_decode()
+/**
+Wireless M-Bus, Mode N at 4.8 kbps.
+@sa m_bus_output_data()
+*/
 static int m_bus_mode_n_callback(r_device *decoder, bitbuffer_t *bitbuffer)
 {
     return m_bus_mode_f_n_decode(decoder, bitbuffer, "N");
@@ -1559,7 +1565,6 @@ r_device const m_bus_mode_f = {
         .long_width  = 1000.0f / 2.4f, // NRZ encoding (bit width = pulse width)
         .reset_limit = 1000.0f / 2.4f * 128, // not whitened, runs of 75 zero bits are common
         .decode_fn   = &m_bus_mode_f_callback,
-        .disabled    = 1, // Disable per default, as it runs on non-standard frequency
         .fields      = output_fields,
 };
 
@@ -1570,7 +1575,6 @@ r_device const m_bus_mode_n = {
         .long_width  = 1000.0f / 4.8f, // NRZ encoding (bit width = pulse width)
         .reset_limit = 1000.0f / 4.8f * 128, // not whitened, long runs of zero bits are common
         .decode_fn   = &m_bus_mode_n_callback,
-        .disabled    = 1, // Disable per default, as it runs on non-standard frequency
         .fields      = output_fields,
 };
 
