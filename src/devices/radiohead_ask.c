@@ -196,6 +196,11 @@ static int sensible_living_callback(r_device *decoder, bitbuffer_t *bitbuffer)
         return msg_len; // pass error code on
     }
 
+    // length, 10 bytes of data, and the CRC
+    if (msg_len != 13) {
+        return DECODE_ABORT_LENGTH;
+    }
+
     house_id        = rh_payload[1];
     module_id       = (rh_payload[2] << 8) | rh_payload[3];
     sensor_type     = rh_payload[4];
