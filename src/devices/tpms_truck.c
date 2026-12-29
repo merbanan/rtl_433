@@ -75,7 +75,7 @@ static int tpms_truck_decode(r_device *decoder, bitbuffer_t *bitbuffer, unsigned
     int wheel          = b[4];
     int flags          = (b[5] >> 4);
     int pressure       = ((b[5] & 0x0f) << 8) | b[6];
-    int temperature    = b[7];
+    int temperature    = (int8_t)b[7]; // signed
     int pressure_alert = (flags & 0x4) == 0x4;
     int battery_ok     = (flags & 0x3) == 0x3; // 0x3 = battery ok, 0x0 = battery low, else unknown.
 
