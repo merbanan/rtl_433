@@ -128,7 +128,8 @@ static int srsmith_pool_srs_2c_tx_decode(r_device *decoder, bitbuffer_t *bitbuff
             "total_length: %d, sub_packet_length: %d, sub_packet_parity: %hhx, calculated_sub_packet_parity: %hhx, total_crc: %04x, calculated_total_crc: %04x, button_id: %hhx, button_string: %s, pin_string: %s",
             total_length, sub_packet_length, sub_packet_parity, calculated_sub_packet_parity, total_crc, calculated_total_crc, button_id, button_string, pin_string);
 
-    if (total_crc != calculated_total_crc) {
+    // other CC1101 based devices have the same CRC-16, but not the CRC-8
+    if (total_crc != calculated_total_crc || sub_packet_parity != calculated_sub_packet_parity) {
         // parity fail.
         return DECODE_FAIL_MIC;
     }
