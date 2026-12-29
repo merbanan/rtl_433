@@ -44,7 +44,7 @@ Data layout{56} 7 byte:
     Sample            7    f    f 8     f    d    4    2    0    b    3    d    d    c    5    3    5    2
 
 - pp:{13} Preamble, fixed 0b0111111111111 = {13}0x7ff8
-- FF: {6} Looks fixed, was always 0b111111 from sample codes
+- FF: {6} Unknown flags, mostly 0b111111, but 0b111011 and 0b111101 were seen too
 - II:{24} Sensor ID, decimal value
 - PP:{10} Tire pressure, kPa scale 2
 - TT:{8}: Temperature in C offset 50
