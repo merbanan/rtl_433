@@ -2003,6 +2003,11 @@ static int acurite_590tx_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     temp_raw     = temp_raw >> 4; // sign-extend
     float temp_c = (temp_raw - 500) * 0.1f; // a 50 degree offset
 
+    // there is only a parity bit, reject implausible temperatures
+    if (temp_c > 70.0f) {
+        return DECODE_FAIL_SANITY;
+    }
+
     int humidity = -1;
     if (temp_raw >= 0 && temp_raw <= 100) { // NOTE: no other way to differentiate humidity from temperature?
         humidity = temp_raw;
