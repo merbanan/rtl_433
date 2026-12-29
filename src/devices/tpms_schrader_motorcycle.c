@@ -94,6 +94,12 @@ static int tpms_schrader_motorcycle_decode(r_device *decoder, bitbuffer_t *bitbu
     float pressure_kPa      = pressure_raw * 0.5f;
     float temperature_C     = (b[5] - 50);
 
+    // The CRC-8 alone lets some noise through
+    if (temperature_C < -40.0f || temperature_C > 125.0f) {
+        decoder_logf(decoder, 2, __func__, "Temperature out of range");
+        return DECODE_FAIL_SANITY;
+    }
+
     /* clang-format off */
     data_t *data = data_new();
     data_str(data, "model",               "",                NULL,         "Schrader-Motorcycle");
