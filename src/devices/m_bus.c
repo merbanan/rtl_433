@@ -1112,14 +1112,14 @@ static int m_bus_decode_format_b(r_device *decoder, const m_bus_data_t *in, m_bu
     // Get data from Block 2
     memcpy(out->data, in->data, (MIN(block1->L-11, BLOCK2B_SIZE-2))+BLOCK1B_SIZE);
 
-    // Extract extra block for long telegrams (not tested!)
+    // Extract extra block for long telegrams
     uint8_t L_OFFSET = BLOCK1B_SIZE+BLOCK2B_SIZE-1;     // How much to subtract from L (127)
     if (block1->L > (L_OFFSET+2)) {        // Any more data? (besided 2 extra CRC)
         // Validate CRC
         if (!m_bus_crc_valid(decoder, in->data+BLOCK1B_SIZE+BLOCK2B_SIZE, block1->L-L_OFFSET-2)) return 0;
 
         // Get Block 3
-        memcpy(out->data+(BLOCK2B_SIZE-2), in->data+BLOCK2B_SIZE, block1->L-L_OFFSET-2);
+        memcpy(out->data+(BLOCK1B_SIZE+BLOCK2B_SIZE-2), in->data+BLOCK1B_SIZE+BLOCK2B_SIZE, block1->L-L_OFFSET-2);
 
         out->length -= 2;   // Subtract the two extra CRC bytes
     }
