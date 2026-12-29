@@ -121,9 +121,16 @@ static int cardin_decode(r_device *decoder, bitbuffer_t *bitbuffer)
             dip[8] = '+';
     }
 
+    // 2 bits for each switch, switch 1 first: 0 is '-', 1 is 'o', 2 is '+'
+    int id = 0;
+    for (int i = 0; i < 9; ++i) {
+        id = (id << 2) | (dip[i] == '+' ? 2 : dip[i] == 'o' ? 1 : 0);
+    }
+
     /* clang-format off */
     data_t *data = data_new();
     data_str(data, "model",      "",                       NULL,         "Cardin-S466");
+    data_int(data, "id",         "",                       "%05x",       id);
     data_str(data, "dipswitch",  "dipswitch",              NULL,         dip);
     data_str(data, "rbutton",    "right button switches",  NULL,         button);
     /* clang-format on */
@@ -134,6 +141,7 @@ static int cardin_decode(r_device *decoder, bitbuffer_t *bitbuffer)
 
 static char const *const output_fields[] = {
         "model",
+        "id",
         "dipswitch",
         "rbutton",
         NULL,
