@@ -91,6 +91,11 @@ static int tfa_twin_plus_303049_callback(r_device *decoder, bitbuffer_t *bitbuff
 
     float tempC = (negative_sign ? -((1 << 9) - temp) : temp) * 0.1F;
 
+    // the checksum is only 4 bits, reject invalid humidity
+    if (humidity < 0 || humidity > 100) {
+        return DECODE_FAIL_SANITY;
+    }
+
     /* clang-format off */
     data = data_new();
     data_str(data, "model",         "",            NULL,         "TFA-TwinPlus");
