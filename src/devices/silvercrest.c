@@ -20,32 +20,30 @@ static int silvercrest_callback(r_device *decoder, bitbuffer_t *bitbuffer)
 {
     uint8_t const cmd_lu_tab[16] = {2, 3, 0, 1, 4, 5, 7, 6, 0xC, 0xD, 0xF, 0xE, 8, 9, 0xB, 0xA};
 
-    uint8_t *b; // bits of a row
-    uint8_t cmd;
-    data_t *data;
-
     if (bitbuffer->bits_per_row[1] != 33)
         return DECODE_ABORT_LENGTH;
 
     /* select second row, first might be bad */
-    b = bitbuffer->bb[1];
-    if ((b[0] == 0x7c) && (b[1] == 0x26)) {
-        cmd = b[2] & 0xF;
-        // Validate button
-        if ((b[3] & 0xF) != cmd_lu_tab[cmd])
-            return DECODE_ABORT_EARLY;
-
-        /* clang-format off */
-        data = data_new();
-        data_str(data, "model",    "", NULL,         "Silvercrest-Remote");
-        data_int(data, "button",   "", NULL,         cmd);
-        /* clang-format on */
-
-        decoder_output_data(decoder, data);
-
-        return 1;
+    uint8_t *b = bitbuffer->bb[1];
+    if ((b[0] != 0x7c) || (b[1] != 0x26)) {
+        return DECODE_ABORT_EARLY;
     }
-    return DECODE_ABORT_EARLY;
+
+    uint8_t cmd = b[2] & 0xF;
+    // Validate button
+    if ((b[3] & 0xF) != cmd_lu_tab[cmd]) {
+        return DECODE_ABORT_EARLY;
+    }
+
+    /* clang-format off */
+    data_t *data = data_new();
+    data_str(data, "model",    "", NULL,         "Silvercrest-Remote");
+    data_int(data, "button",   "", NULL,         cmd);
+    /* clang-format on */
+
+    decoder_output_data(decoder, data);
+
+    return 1;
 }
 
 static char const *const output_fields[] = {

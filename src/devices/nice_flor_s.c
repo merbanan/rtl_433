@@ -9,7 +9,7 @@
     (at your option) any later version.
 */
 
-/**
+/** @fn int nice_flor_s_decode(r_device *decoder, bitbuffer_t *bitbuffer)
 Nice Flor-s remote for gates.
 
 Protocol description:
