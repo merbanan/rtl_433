@@ -64,12 +64,10 @@ static int chrysler_car_remote_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     for (int row = 0; row < bitbuffer->num_rows; row++) {
         int offset;
 
-        if (bitbuffer->bits_per_row[row] >= 49) {
-            // try 49 bits from the end
+        if (bitbuffer->bits_per_row[row] == 49) {
             offset = 49;
         }
         else if (bitbuffer->bits_per_row[row] == 48) {
-            // try 48 bits from the end
             offset = 48;
         }
         else {
