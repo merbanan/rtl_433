@@ -314,6 +314,8 @@ static int fs20_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     if (is_fht) {
         data_str(data, "model",        "", NULL,         "FHT");
     }
+    data_int(data, "id",           "", "%x",         hc_b4);
+    data_int(data, "channel",      "", "%x",         ad_b4);
     data_int(data, "housecode",    "", "%x",         hc_b4);
     data_int(data, "address",      "", "%x",         ad_b4);
     data_str(data, "command",      "", NULL,         is_fs20 ? cmd_tab[cmd & 0x1f] : fht_cmd_tab[cmd & 0xf]);
@@ -328,6 +330,8 @@ static int fs20_decode(r_device *decoder, bitbuffer_t *bitbuffer)
 
 static char const *const output_fields[] = {
         "model",
+        "id",
+        "channel",
         "housecode",
         "address",
         "command",
