@@ -71,6 +71,11 @@ static int prologue_callback(r_device *decoder, bitbuffer_t *bitbuffer)
     temp_raw = temp_raw >> 4;
     humidity = ((b[3] & 0x0F) << 4) | (b[4] >> 4);
 
+    // there is no checksum, reject implausible values, 0xcc is no humidity sensor
+    if (temp_raw < -500 || temp_raw > 700 || (humidity > 100 && humidity != 0xcc)) {
+        return DECODE_FAIL_SANITY;
+    }
+
     /* clang-format off */
     data = data_new();
     data_str(data, "model",         "",            NULL,         "Prologue-TH");
