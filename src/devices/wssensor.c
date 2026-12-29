@@ -67,6 +67,11 @@ static int wssensor_decode(r_device *decoder, bitbuffer_t *bitbuffer)
 
     temperature_c = (temperature >> 4) * 0.1f;
 
+    // there is no checksum, reject implausible temperatures
+    if (temperature_c < -50.0f || temperature_c > 80.0f) {
+        return DECODE_FAIL_SANITY;
+    }
+
     /* clang-format off */
     data = data_new();
     data_str(data, "model",         "",            NULL,         "Hyundai-WS");
