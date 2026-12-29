@@ -111,6 +111,11 @@ static int gt_tmbbq05_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     // temperature: concat the upper bits to the lower bits and subtract the fixed offset 90
     int tempf = (((b[3] & 0xc0) << 2) | b[1]) - 90;
 
+    // the highest known value (HI) is 558 F, allow up to 300 C
+    if (tempf > 572) {
+        return DECODE_FAIL_SANITY;
+    }
+
     // device id: concat the two bytes
     int device_id = (b[0] << 8) | b[2];
 
