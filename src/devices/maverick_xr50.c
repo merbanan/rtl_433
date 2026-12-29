@@ -81,6 +81,11 @@ static int maverick_xr50_decode(r_device *decoder, bitbuffer_t *bitbuffer)
         return DECODE_FAIL_MIC;
     }
 
+    // a shorter message with the same CRC is still valid if it is followed by zeros
+    if (!b[17] && !b[18] && !b[19] && !b[20] && !b[21]) {
+        return DECODE_FAIL_SANITY;
+    }
+
     decoder_log_bitrow(decoder, 1, __func__, b, 23 * 8, "MSG");
 
     int id = b[0] << 8 | b[1];
