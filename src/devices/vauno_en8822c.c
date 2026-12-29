@@ -53,6 +53,10 @@ static int vauno_en8822c_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     if (row < 0) {
         return DECODE_ABORT_EARLY;
     }
+    // allow an extra bit at the end
+    if (bitbuffer->bits_per_row[row] > 43) {
+        return DECODE_ABORT_LENGTH;
+    }
 
     uint8_t *b = bitbuffer->bb[row];
 
