@@ -44,7 +44,7 @@ Message layout
     WWWWWWWW WWWWWWWW XXXXXXXX YYYYYYYY
 
 - A : 4 bit: ? Type code ?, fixed 0xe
-- B : 8 bit: ? Indoor serial number or flags. Changes in reset.
+- B : 8 bit: ID, changes in reset
 - C : 4 bit: ? Flags, normally 0x3, Battery indicator 0 = Ok, 4 = Battery low ?
 - Z : 1 bit: ? Unknown, possibly not used
 - D : 9 bit: Wind Avg, scaled by 10. MSB in byte 2
@@ -116,7 +116,7 @@ static int telldus_ft0385r_decode(r_device *decoder, bitbuffer_t *bitbuffer)
 
     // Extract data from buffer
     //int header    = (b[0] & 0xf0) >> 4;                           // [0:4]
-    //int serial    = ((b[0] & 0x0f) << 4) | ((b[1] & 0xf0) >> 4);  // [8:8]
+    int id        = ((b[0] & 0x0f) << 4) | ((b[1] & 0xf0) >> 4);  // [8:8]
     //int flags     = (b[1] & 0x0f);                                // [12:4]
     //int unk16     = (b[1] & 0x80) >> 7;                           // [16:1]
     //int deg3_msb  = (b[2] & 0x40) >> 6;                           // [17:1]
@@ -160,6 +160,7 @@ static int telldus_ft0385r_decode(r_device *decoder, bitbuffer_t *bitbuffer)
         data = data_new();
         data_str(data, "model",            "",                 NULL,         "Telldus-FT0385R");
             //"battery_ok",       "Battery",          DATA_INT,    !batt_low,
+        data_int(data, "id",               "",                 "%02x",      id);
         data_dbl(data, "temperature_F",    "Temperature",      "%.1f F",     temp_f);
         data_int(data, "humidity",         "Humidity",         "%u %%",      humidity);
         data_dbl(data, "temperature_2_F",  "Temperature in",   "%.1f F",     temp2_f);
@@ -175,6 +176,7 @@ static int telldus_ft0385r_decode(r_device *decoder, bitbuffer_t *bitbuffer)
         // No outdoor data
         data = data_new();
         data_str(data, "model",            "",                 NULL,         "Telldus-FT0385R");
+        data_int(data, "id",               "",                 "%02x",       id);
             //"battery_ok",       "Battery",          DATA_INT,    !batt_low,
         data_dbl(data, "temperature_2_F",  "Temperature in",   "%.1f F",     temp2_f);
         data_int(data, "humidity_2",       "Humidity in",      "%u %%",      humidity2);
@@ -189,6 +191,7 @@ static int telldus_ft0385r_decode(r_device *decoder, bitbuffer_t *bitbuffer)
 
 static char const *const telldus_ft0385r_output_fields[] = {
         "model",
+        "id",
         "battery_ok",
         "temperature_F",
         "humidity",
