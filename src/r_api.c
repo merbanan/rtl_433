@@ -211,6 +211,25 @@ static void silenced_handler(struct mg_connection *nc, int ev, void *ev_data)
     UNUSED(ev_data);
 }
 
+static void close_dumper(file_info_t *dumper)
+{
+    if (!dumper) {
+        return;
+    }
+    if (dumper->container == FILEFMT_SIGMF && dumper->file_aux) {
+        sigmf_writer_close((sigmf_t *)dumper->file_aux);
+        sigmf_free_items((sigmf_t *)dumper->file_aux);
+        free(dumper->file_aux);
+        dumper->file_aux = NULL;
+        dumper->file = NULL;
+    }
+
+    if (dumper->file && (dumper->file != stdout)) {
+        fclose(dumper->file);
+        dumper->file = NULL;
+    }
+}
+
 void r_free_cfg(r_cfg_t *cfg)
 {
     if (cfg->dev) {
@@ -223,9 +242,7 @@ void r_free_cfg(r_cfg_t *cfg)
     cfg->gain_str = NULL;
 
     for (void **iter = cfg->demod->dumper.elems; iter && *iter; ++iter) {
-        file_info_t const *dumper = *iter;
-        if (dumper->file && (dumper->file != stdout))
-            fclose(dumper->file);
+        close_dumper(*iter);
     }
     list_free_elems(&cfg->demod->dumper, free);
 
@@ -325,8 +342,13 @@ void free_protocol(r_device *r_dev)
 
 void unregister_protocol(r_cfg_t *cfg, r_device *r_dev)
 {
+    if (!cfg || !cfg->demod || !r_dev || !r_dev->name) {
+        return;
+    }
     for (size_t i = 0; i < cfg->demod->r_devs.len; ++i) { // list might contain NULLs
         r_device *p = cfg->demod->r_devs.elems[i];
+        if (!p || !p->name)
+            continue;
         if (!strcmp(p->name, r_dev->name)) {
             list_remove(&cfg->demod->r_devs, i, (list_elem_free_fn)free_protocol);
             i--; // so we don't skip the next elem now shifted down
@@ -1385,18 +1407,7 @@ void reopen_dumpers(struct r_cfg *cfg)
 void close_dumpers(struct r_cfg *cfg)
 {
     for (void **iter = cfg->demod->dumper.elems; iter && *iter; ++iter) {
-        file_info_t *dumper = *iter;
-
-        if (dumper->container == FILEFMT_SIGMF) {
-            sigmf_writer_close((sigmf_t *)dumper->file_aux);
-            sigmf_free_items((sigmf_t *)dumper->file_aux);
-            dumper->file = NULL;
-        }
-
-        if (dumper->file && (dumper->file != stdout)) {
-            fclose(dumper->file);
-            dumper->file = NULL;
-        }
+        close_dumper(*iter);
     }
 
     char const *labels[] = {
@@ -1489,7 +1500,7 @@ void add_dumper(r_cfg_t *cfg, char const *spec, int overwrite)
     else if (strcmp(dumper->path, "-") == 0) { /* Write samples to stdout */
         dumper->file = stdout;
 #ifdef _WIN32
-        _setmode(_fileno(stdin), _O_BINARY);
+        _setmode(_fileno(stdout), _O_BINARY);
 #endif
     }
     else {
