@@ -1340,55 +1340,56 @@ static int m_bus_mode_r_callback(r_device *decoder, bitbuffer_t *bitbuffer)
 }
 
 /**
-Wireless M-Bus, Mode F.
+Wireless M-Bus, Mode F and Mode N, NRZ coded with the same sync words.
 @sa m_bus_output_data()
 
-Untested code, signal samples missing.
+- Format A: sync word 0xF68D
+- Format B: sync word 0xF672, also used by Wize meters (WM2400 and WM4800)
 */
+static int m_bus_mode_f_n_decode(r_device *decoder, bitbuffer_t *bitbuffer, char const *mode)
+{
+    static const uint8_t PREAMBLE_FN[] = {0x55, 0x55, 0xF6}; // the next byte is the format
+
+    int ret = DECODE_ABORT_EARLY;
+    for (unsigned row = 0; row < bitbuffer->num_rows; ++row) {
+        unsigned bit_offset = 0;
+        while ((bit_offset = bitbuffer_search(bitbuffer, row, bit_offset, PREAMBLE_FN, sizeof(PREAMBLE_FN) * 8))
+                + sizeof(PREAMBLE_FN) * 8 + 8 + 13 * 8 <= bitbuffer->bits_per_row[row]) {
+            bit_offset += sizeof(PREAMBLE_FN) * 8;
+            uint8_t format = bitrow_get_byte(bitbuffer->bb[row], bit_offset);
+            if (format != 0x8D && format != 0x72) {
+                continue;
+            }
+
+            m_bus_data_t   data_in  = {0}; // Data from Physical layer decoded to bytes
+            m_bus_data_t   data_out = {0}; // Data from Data Link layer
+            m_bus_block1_t block1   = {0}; // Block1 fields from Data Link layer
+
+            data_in.length = MIN((bitbuffer->bits_per_row[row] - bit_offset - 8) / 8, sizeof(data_in.data));
+            bitbuffer_extract_bytes(bitbuffer, row, bit_offset + 8, data_in.data, data_in.length * 8);
+
+            int valid = format == 0x8D
+                    ? m_bus_decode_format_a(decoder, &data_in, &data_out, &block1)
+                    : m_bus_decode_format_b(decoder, &data_in, &data_out, &block1);
+            if (valid) {
+                return m_bus_output_data(decoder, bitbuffer, &data_out, &block1, mode);
+            }
+            ret = DECODE_FAIL_MIC;
+        }
+    }
+    return ret;
+}
+
+/// Wireless M-Bus, Mode F and Mode N at 2.4 kbps, @sa m_bus_mode_f_n_decode()
 static int m_bus_mode_f_callback(r_device *decoder, bitbuffer_t *bitbuffer)
 {
-    static const uint8_t PREAMBLE_F[]  = {0x55, 0xF6};      // Mode F Preamble
-//  static const uint8_t PREAMBLE_FA[] = {0x55, 0xF6, 0x8D};  // Mode F, format A Preamble
-//  static const uint8_t PREAMBLE_FB[] = {0x55, 0xF6, 0x72};  // Mode F, format B Preamble
+    return m_bus_mode_f_n_decode(decoder, bitbuffer, "F/N");
+}
 
-    //m_bus_data_t    data_in     = {0};  // Data from Physical layer decoded to bytes
-    //m_bus_data_t    data_out    = {0};  // Data from Data Link layer
-    //m_bus_block1_t  block1      = {0};  // Block1 fields from Data Link layer
-
-    // Validate package length
-    if (bitbuffer->bits_per_row[0] < (32+13*8) || bitbuffer->bits_per_row[0] > (64+256*8)) {  // Min/Max (Preamble + payload)
-        return 0;
-    }
-
-    // Find a Mode F data package
-    unsigned bit_offset = bitbuffer_search(bitbuffer, 0, 0, PREAMBLE_F, sizeof(PREAMBLE_F)*8);
-    if (bit_offset + 13*8 >= bitbuffer->bits_per_row[0]) {  // Did not find a big enough package
-        return 0;
-    }
-    bit_offset += sizeof(PREAMBLE_F)*8;     // skip preamble
-
-    uint8_t next_byte = bitrow_get_byte(bitbuffer->bb[0], bit_offset);
-    // bit_offset += 8;
-    // Format A
-    if (next_byte == 0x8D) {
-        decoder_log(decoder, 1, __func__, "M-Bus: Mode F, Format A");
-        decoder_log(decoder, 1, __func__, "Not implemented");
-        return 1;
-    }
-    // Format B
-    else if (next_byte == 0x72) {
-        decoder_log(decoder, 1, __func__, "M-Bus: Mode F, Format B");
-        decoder_log(decoder, 1, __func__, "Not implemented");
-        return 1;
-    }
-    // Unknown Format
-    else {
-        decoder_logf_bitbuffer(decoder, 1, __func__, bitbuffer, "M-Bus: Mode F, Unknown format: 0x%X", next_byte);
-        return 0;
-    }
-
-    //m_bus_output_data(decoder, bitbuffer, &data_out, &block1, "F");
-    return 1;
+/// Wireless M-Bus, Mode N at 4.8 kbps, @sa m_bus_mode_f_n_decode()
+static int m_bus_mode_n_callback(r_device *decoder, bitbuffer_t *bitbuffer)
+{
+    return m_bus_mode_f_n_decode(decoder, bitbuffer, "N");
 }
 
 /**
@@ -1539,26 +1540,38 @@ r_device const m_bus_mode_r = {
 
 // Mode N
 // Frequency 169.400 MHz to 169.475 MHz in 12.5/25/50 kHz bands
-// Bitrate 2.4/4.8 kbps, Modulation GFSK,
+// Bitrate 2.4/4.8 kbps, Modulation GFSK with 2.4 kHz deviation, NRZ
 //      Preamble {0x55, 0xF6, 0x8D} (Format A)
 //      Preamble {0x55, 0xF6, 0x72} (Format B)
-//      Note: FDMA currently not supported, but Mode F2 may be usable for 2.4
 // Bitrate 19.2 kbps, Modulation 4 GFSK (9600 BAUD)
 //      Note: Not currently possible with rtl_433
+// Needs a low sample rate and FM filter because of the small deviation.
 
 // Mode F2
 // Frequency 433.82 MHz, Bitrate 2.4 kbps, Modulation NRZ FSK
 //      Preamble {0x55, 0xF6, 0x8D} (Format A)
 //      Preamble {0x55, 0xF6, 0x72} (Format B)
-// Untested stub!!! (Need samples)
+//      Note: same as Mode N 2.4 kbps, no samples of Mode F yet
 r_device const m_bus_mode_f = {
-        .name        = "Wireless M-Bus, Mode F, 2.4kbps",
+        .name        = "Wireless M-Bus, Mode F&N, 2.4kbps (-f 169.47M -s 250k -Y minmax,filter=200)",
         .modulation  = FSK_PULSE_PCM,
         .short_width = 1000.0f / 2.4f, // ~417 us
         .long_width  = 1000.0f / 2.4f, // NRZ encoding (bit width = pulse width)
-        .reset_limit = 5000,           // ??
+        .reset_limit = 1000.0f / 2.4f * 128, // not whitened, runs of 75 zero bits are common
         .decode_fn   = &m_bus_mode_f_callback,
         .disabled    = 1, // Disable per default, as it runs on non-standard frequency
+        .fields      = output_fields,
+};
+
+r_device const m_bus_mode_n = {
+        .name        = "Wireless M-Bus, Mode N, 4.8kbps (-f 169.47M -s 250k -Y minmax,filter=200)",
+        .modulation  = FSK_PULSE_PCM,
+        .short_width = 1000.0f / 4.8f, // ~208 us
+        .long_width  = 1000.0f / 4.8f, // NRZ encoding (bit width = pulse width)
+        .reset_limit = 1000.0f / 4.8f * 128, // not whitened, long runs of zero bits are common
+        .decode_fn   = &m_bus_mode_n_callback,
+        .disabled    = 1, // Disable per default, as it runs on non-standard frequency
+        .fields      = output_fields,
 };
 
 #define RADIAN_MAX_FRAME_BYTES 256
