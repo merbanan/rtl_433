@@ -83,7 +83,7 @@ static int revolt_nc5462_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     int energy    = b[10] | b[9] << 8;
 
     // The meter is powered by the mains it measures, reduces false positives
-    if (voltage == 0 || frequency == 0) {
+    if (voltage == 0 || frequency < 45 || frequency > 65) {
         return DECODE_FAIL_SANITY;
     }
 
