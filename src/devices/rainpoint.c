@@ -77,6 +77,9 @@ static int rainpoint_decode(r_device *decoder, bitbuffer_t *bitbuffer)
 
     // Checksum, add nibbles with carry
     int sum = add_nibbles(b, 10);
+    if (sum == 0) {
+        return DECODE_FAIL_SANITY; // an all zero message has a valid checksum
+    }
     if ((sum & 0xff) != b[10]) {
         decoder_logf(decoder, 2, __func__, "Checksum failed %04x vs %04x", b[10], sum);
         return DECODE_FAIL_MIC;
