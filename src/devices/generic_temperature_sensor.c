@@ -54,6 +54,11 @@ static int generic_temperature_sensor_callback(r_device *decoder, bitbuffer_t *b
     temp_raw = (int16_t)(((b[1] & 0x3f) << 10) | (b[2] << 2));
     temp_f  = (temp_raw >> 4) * 0.1f;
 
+    // there is no checksum, reject implausible temperatures
+    if (temp_f < -50.0f || temp_f > 80.0f) {
+        return DECODE_FAIL_SANITY;
+    }
+
     /* clang-format off */
     data = data_new();
     data_str(data, "model",            "",             NULL,         "Generic-Temperature");
