@@ -95,6 +95,11 @@ static int nexus_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     float temp_c = (temp_raw >> 4) * 0.1f;
     int humidity = (((b[3] & 0x0F) << 4) | (b[4] >> 4));
 
+    // reject implausible temperatures
+    if (temp_c < -50.0f || temp_c > 100.0f) {
+        return DECODE_FAIL_SANITY;
+    }
+
     // This decoder has no real checksum, only a 4-bit constant-nibble check,
     // and shares an all but identical field layout with the Rubicson/
     // Solight-TE44/EMOS E0107T family (whose last byte is actually a CRC,
