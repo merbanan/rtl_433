@@ -132,6 +132,11 @@ static int tpms_bmw_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     float pressure_kPa      = b[5] * 2.45;
     int temperature_C       = b[6] - 52;
 
+    // TPMS sensors are rated up to 125 C
+    if (temperature_C > 125) {
+        return DECODE_FAIL_SANITY;
+    }
+
     char id_str[9];
     snprintf(id_str, sizeof(id_str), "%02x%02x%02x%02x", b[1], b[2], b[3], b[4]);
 
