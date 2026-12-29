@@ -68,6 +68,11 @@ static int marlec_solar_decode(r_device *decoder, bitbuffer_t *bitbuffer)
         decoder_logf(decoder, 1, __func__, "packet to large (%d bytes), drop it", len);
         return DECODE_ABORT_LENGTH;
     }
+    // other CC1101 based devices with the same sync word and CRC have shorter messages
+    if (len < 37) {
+        decoder_logf(decoder, 1, __func__, "packet too short (%d bytes), drop it", len);
+        return DECODE_ABORT_LENGTH;
+    }
 
     uint8_t frame[108] = {0}; // arbitrary limit of 1 len byte + 105 data bytes + 2 bytes crc
     frame[0] = len;
