@@ -55,6 +55,11 @@ static int tpms_renault_decode(r_device *decoder, bitbuffer_t *bitbuffer, unsign
     int temp_c          = b[2] - 30;
     int unknown         = b[7] << 8 | b[6]; // little-endian, fixed 0xffff?
 
+    // TPMS sensors are rated up to 125 C
+    if (temp_c > 125) {
+        return 0; // DECODE_FAIL_SANITY
+    }
+
     char flags_str[3];
     snprintf(flags_str, sizeof(flags_str), "%02x", flags);
     char id_str[7];
