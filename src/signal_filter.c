@@ -18,6 +18,8 @@
     - Two moving averages filter the samples around the center.
     - FSK with a large deviation is also tried with a filter for each tone, the
       frequency is the difference of the magnitudes.
+    - FSK with a small deviation is also tried with a narrow filter and a slow
+      low-pass filter for the frequency, such signals have a low bit rate.
 
     Everything is fixed point, an angle is a uint32_t with a full turn of 2^32.
 */
@@ -61,6 +63,15 @@
 #define SF_MIN_TONE 12000
 #define SF_MAX_TONE 25000
 
+/// Deviations to also filter with a narrow filter, in Hz.
+#define SF_MIN_NARROW 1000
+#define SF_MAX_NARROW 5000
+
+/// Time constant of the low-pass filter for the frequency in samples, and the largest one
+/// for a narrow filter. The FSK pulse detectors don't follow slower edges.
+#define SF_SMOOTH     4
+#define SF_MAX_SMOOTH 16
+
 /// Magnitude of the filtered signal.
 #define SF_LEVEL_BITS 13
 
@@ -102,6 +113,7 @@ struct signal_filter {
 
     mixer_t mixers[2];
     int two_tones;  ///< use both mixers
+    int smooth;     ///< time constant of the low-pass filter for the frequency in samples
     unsigned width; ///< length of the filter in samples
     int32_t scale;  ///< scale of the filtered samples, 24 fractional bits
     unsigned pos;   ///< next sample to filter
@@ -425,15 +437,22 @@ unsigned signal_filter_analyze(signal_filter_t *sf, int32_t *offset_hz, unsigned
 
     *level     = sf->level;
     *offset_hz = (int32_t)(((int64_t)(int32_t)sf->center * sf->samp_rate) >> 32);
-    return step_to_hz(sf, sf->deviation) > SF_MIN_TONE ? 2 : 1;
+    unsigned const hz = step_to_hz(sf, sf->deviation);
+    return hz > SF_MIN_TONE || (hz >= SF_MIN_NARROW && hz <= SF_MAX_NARROW) ? 2 : 1;
 }
 
 void signal_filter_start(signal_filter_t *sf, unsigned filter)
 {
     unsigned const deviation = step_to_hz(sf, sf->deviation);
 
-    sf->two_tones        = filter > 0;
-    unsigned const half  = sf->two_tones ? MIN(deviation, SF_MAX_TONE) : deviation * 5 / 4 + SF_MARGIN;
+    int const narrow     = filter > 0 && deviation <= SF_MAX_NARROW;
+    sf->two_tones        = filter > 0 && !narrow;
+    unsigned const half  = sf->two_tones ? MIN(deviation, SF_MAX_TONE)
+             : narrow                    ? deviation * 5 / 4 + SF_MARGIN / 3
+                                         : deviation * 5 / 4 + SF_MARGIN;
+    // a bit is usually not shorter than 1 / (2 * deviation), use up to a third of that
+    int const third      = (int)(sf->samp_rate / 6 / MAX(deviation, SF_MIN_NARROW));
+    sf->smooth           = narrow ? MIN(MAX(third, SF_SMOOTH), SF_MAX_SMOOTH) : SF_SMOOTH;
     unsigned const width = sf->samp_rate / 10 * 3 / half;
     sf->width            = MIN(MAX(width, 1), SF_MAX_WIDTH);
     sf->scale            = (int32_t)(((int64_t)1 << (24 + SF_LEVEL_BITS - 1)) / (sf->width * sf->width * sf->level));
@@ -515,7 +534,7 @@ unsigned signal_filter_read(signal_filter_t *sf, int16_t *am, int16_t *fm, unsig
         // remove the noise outside of the filter
         mag = MIN((int32_t)((uint32_t)mag * sf->level >> SF_LEVEL_BITS), INT16_MAX);
         sf->am += (mag * 256 - sf->am) * 37 / 256;
-        sf->fm += (freq * 256 - sf->fm) / 4;
+        sf->fm += (freq * 256 - sf->fm) / sf->smooth;
         if (sf->pos++ < sf->width - 1) {
             continue; // delay
         }

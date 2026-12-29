@@ -108,7 +108,7 @@ static void run(uint32_t samp_rate, int sample_size, float bit_us, float offset_
         found += 1;
         CHECK(fabsf(offset - offset_hz) < 8000.0f, "offset %d Hz instead of %.0f", offset, offset_hz);
         CHECK(fabsf(level / 16384.0f - amplitude) < amplitude * 0.5f, "level %u for an amplitude of %.3f", level, amplitude);
-        CHECK(num_filters == 2 || deviation_hz < 15000.0f, "%u filters", num_filters);
+        CHECK(num_filters == 2 || deviation_hz == 0.0f || (deviation_hz > 4000.0f && deviation_hz < 15000.0f), "%u filters", num_filters);
 
         unsigned const start = pos - signal_filter_len(sf); // position of the stored samples
         for (unsigned filter = 0; filter < num_filters; ++filter) {
@@ -189,6 +189,9 @@ int main(void)
         run(250000, sample_size, 250, 30000, 55000, 0.2f, 0.04f);
         run(1000000, sample_size, 250, 200000, 50000, 0.1f, 0.05f);
         run(2400000, sample_size, 250, -700000, 5000, 0.2f, 0.05f);
+        // FSK with a small deviation, the first filter has a lot of noise
+        run(250000, sample_size, 416, 20000, 2400, 0.2f, 0.03f);
+        run(1000000, sample_size, 416, -200000, 2400, 0.2f, 0.03f);
     }
     run_edge_cases();
 

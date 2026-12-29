@@ -607,7 +607,7 @@ static int process_filtered_signals(struct dm_state *demod, uint8_t const *iq_bu
                 }
                 int package_type;
                 while ((package_type = detect_package(demod, NULL, demod->filtered_am, demod->filtered_fm, len, NULL))) {
-                    // the filter for two tones is only for FSK
+                    // the other filters are only for FSK
                     if (package_type == PULSE_DATA_FSK || n == 0) {
                         p_events += process_filtered_package(demod, package_type, offset_hz, ago);
                     }

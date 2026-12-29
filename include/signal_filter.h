@@ -53,7 +53,7 @@ unsigned signal_filter_analyze(signal_filter_t *sf, int32_t *offset_hz, unsigned
 /// Start to filter the current signal.
 ///
 /// @param sf the signal filter
-/// @param filter number of the filter: 0 for the whole channel, 1 for two tones
+/// @param filter number of the filter: 0 for the whole channel, 1 for two tones or a narrow channel
 void signal_filter_start(signal_filter_t *sf, unsigned filter);
 
 /// Filter and demodulate the next samples of the current signal.
