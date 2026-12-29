@@ -38,6 +38,7 @@ Protocol Specification:
 Data bits are NRZ encoded with logical 1 and 0 bits 104us in length.
 
 Checksum is CRC-8 poly 0x31 init 0x00 over 7 (10 for R3) bytes following SYNC.
+The LTV-R1 also has a sum of the first 8 bytes after the CRC.
 
 Note that the rain zero value seems to be `00aa00` with a known byte order of `HH??LL`.
 It's unknown if the 16-bit value would reset or roll over into the middle byte (with whitening)?
@@ -46,7 +47,7 @@ It's unknown if the 16-bit value would reset or roll over into the middle byte (
 
 Full preamble is `fff00000 aaaaaaaa d2aa2dd4`.
 
-    PRE:32h SYNC:32h ID:24h ?:4b SEQ:3d ?:1b RAIN:24h CRC:8h CHK?:8h TRAILER:96h
+    PRE:32h SYNC:32h ID:24h ?:4b SEQ:3d ?:1b RAIN:24h CRC:8h SUM:8h TRAILER:96h
 
     {164} 380322  0e  00aa14  6a  93  00...
     {164} 380322  00  00aa1a  60  81  00...
@@ -154,12 +155,22 @@ static int lacrosse_r1_decode(r_device *decoder, bitbuffer_t *bitbuffer)
             decoder_log(decoder, 1, __func__, "LTV-WSDTH01 message");
             return DECODE_FAIL_SANITY;
         }
+        // The TX231RW has the same CRC, but is followed by a sum, where the LTV-R3 is all zeros
+        if (b[11] != 0 && (add_bytes(b, 11) & 0xff) == b[11]) {
+            decoder_log(decoder, 1, __func__, "TX231RW message");
+            return DECODE_FAIL_SANITY;
+        }
         rev = 3; // LTV-R3 and TFA 30.3802.02
     }
     else {
         chk = crc8(b, 8, 0x31, 0x00);
         if (b[10] != 0 || chk != 0) { // make sure this really is a LTV-R1 and not just a CRC collision
             decoder_log(decoder, 1, __func__, "CRC failed!");
+            return DECODE_FAIL_MIC;
+        }
+        // The LTV-TH3 and TX232TH have the same CRC, but no sum
+        if ((add_bytes(b, 8) & 0xff) != b[8]) {
+            decoder_log(decoder, 1, __func__, "Checksum failed!");
             return DECODE_FAIL_MIC;
         }
     }
