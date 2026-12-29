@@ -621,6 +621,9 @@ static int silver_spring_mesh_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     /* clang-format off */
     data_t *data = data_new();
     data_str(data, "model",        "",              NULL,         "SilverSpring-Mesh");
+    if (src_str[0] != '\0') {
+        data_str(data, "id",           "",              NULL,         src_str);
+    }
     if (dst_str[0] != '\0') {
         data_str(data, "dst_id",       "Destination EUI-64", NULL,         dst_str);
     }
@@ -685,6 +688,7 @@ static int silver_spring_mesh_decode(r_device *decoder, bitbuffer_t *bitbuffer)
 
 static char const *const output_fields_silver_spring_mesh[] = {
         "model",
+        "id",
         "dst_id",
         "src_id",
         "channel",
