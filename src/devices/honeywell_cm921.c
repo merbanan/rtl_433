@@ -257,6 +257,11 @@ static int honeywell_cm921_decode(r_device *decoder, bitbuffer_t *bitbuffer)
         strcat(ds, buf);
     }
 
+    if (msg.num_device_ids > 0) {
+        // The first address is the sender
+        int id = (msg.device_id[0][0] << 16) | (msg.device_id[0][1] << 8) | msg.device_id[0][2];
+        data   = data_int(data, "id", "", "%06x", id);
+    }
     data = data_str(data, "ids", "Device IDs", NULL, ds);
 
     // Interpret Message
@@ -428,6 +433,7 @@ static int honeywell_cm921_decode(r_device *decoder, bitbuffer_t *bitbuffer)
 
 static char const *const output_fields[] = {
         "model",
+        "id",
         "ids",
 #ifdef _DEBUG
         "Packet",
