@@ -96,6 +96,11 @@ static int lacrosse_ws6868_tx232th_decode(r_device *decoder, bitbuffer_t *bitbuf
     int humidity = ((b[5] & 0x0f) << 8) | b[6];
     float temp_c = (temp_raw - 500) * 0.1f;
 
+    // other LaCrosse View sensors have the same sync word and CRC
+    if (humidity > 100) {
+        return DECODE_FAIL_SANITY;
+    }
+
     /* clang-format off */
     data_t *data = data_new();
     data_str(data, "model",         "",             NULL,         "LaCrosse-TX232TH");
