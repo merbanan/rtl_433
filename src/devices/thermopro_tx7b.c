@@ -100,6 +100,11 @@ static int thermopro_tx7b_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     int humidity  = b[4];
     float temp    = (temp_raw - 400) * 0.1f;
 
+    // reject values an outdoor sensor can not have
+    if (temp > 70.0f || humidity > 100) {
+        return DECODE_FAIL_SANITY;
+    }
+
     /* clang-format off */
     data_t *data = data_new();
     data_str(data, "model",          "",             NULL,         "ThermoPro-TX7B");
