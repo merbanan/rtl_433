@@ -78,6 +78,11 @@ static int tpms_hyundai_vdo_decode(r_device *decoder, bitbuffer_t *bitbuffer, un
     temperature   = b[7];
     maybe_battery = b[8];
 
+    // the sensor is rated up to 125 C
+    if (temperature > 125 + 50) {
+        return DECODE_FAIL_SANITY;
+    }
+
     char id_str[9 + 1];
     snprintf(id_str, sizeof(id_str), "%08x", id);
 
