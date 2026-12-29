@@ -79,6 +79,11 @@ static int tpms_truck_decode(r_device *decoder, bitbuffer_t *bitbuffer, unsigned
     int pressure_alert = (flags & 0x4) == 0x4;
     int battery_ok     = (flags & 0x3) == 0x3; // 0x3 = battery ok, 0x0 = battery low, else unknown.
 
+    // the sensor measures up to 12 bar
+    if (pressure > 1200) {
+        return 0; // DECODE_FAIL_SANITY;
+    }
+
     char id_str[4 * 2 + 1];
     snprintf(id_str, sizeof(id_str), "%08x", id);
 
