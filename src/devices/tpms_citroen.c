@@ -49,6 +49,11 @@ static int tpms_citroen_decode(r_device *decoder, bitbuffer_t *bitbuffer, unsign
         return DECODE_FAIL_SANITY; // sanity check failed
     }
 
+    // the trailer 01111110 ends the Manchester coding after one more bit
+    if (packet_bits.bits_per_row[0] > 81) {
+        return DECODE_ABORT_LENGTH;
+    }
+
     b = packet_bits.bb[0];
 
     if (b[6] == 0 || b[7] == 0) {
