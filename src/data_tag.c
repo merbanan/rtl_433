@@ -64,6 +64,9 @@ static void gpsd_client_event(struct mg_connection *nc, int ev, void *ev_data)
         if (connect_status == 0) {
             // Success
             fprintf(stderr, "GPSd Connected...\n");
+            if (!ctx) {
+                break;
+            }
             if (ctx->init_str && *ctx->init_str) {
                 mg_send(nc, ctx->init_str, strlen(ctx->init_str));
             }
@@ -90,6 +93,9 @@ static void gpsd_client_event(struct mg_connection *nc, int ev, void *ev_data)
             io->buf[len - 1] = '\0';
             if (len >= 2 && io->buf[len - 2] == '\r') {
                 io->buf[len - 2] = '\0';
+            }
+            if (!ctx) {
+                break;
             }
             gpsd_client_line(ctx, io->buf);
             mbuf_remove(io, len); // Discard line from recv buffer

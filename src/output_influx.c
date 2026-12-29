@@ -83,7 +83,7 @@ static void influx_client_event(struct mg_connection *nc, int ev, void *ev_data)
         }
         else {
             if (ctx && ctx->prev_resp_code != hm->resp_code)
-                print_logf(LOG_WARNING, "InfluxDB", "InfluxDB replied HTTP code: %d with message:\n%s", hm->resp_code, hm->body.p);
+                print_logf(LOG_WARNING, "InfluxDB", "InfluxDB replied HTTP code: %d with message:\n%.*s", hm->resp_code, (int)hm->body.len, hm->body.p);
         }
         if (ctx) {
             ctx->prev_resp_code = hm->resp_code;
@@ -115,6 +115,9 @@ static void influx_client_timer(struct mg_connection *nc, int ev, void *ev_data)
 
     switch (ev) {
     case MG_EV_TIMER: {
+        if (!ctx) {
+            break;
+        }
         // Try to reconnect, ends if no data to send
         influx_client_send(ctx);
         break;
@@ -511,6 +514,11 @@ static void R_API_CALLCONV data_output_influx_free(data_output_t *output)
     if (influx->conn) {
         influx->conn->user_data = NULL;
         influx->conn->flags |= MG_F_CLOSE_IMMEDIATELY;
+    }
+    if (influx->timer) {
+        influx->timer->user_data = NULL;
+        influx->timer->flags |= MG_F_CLOSE_IMMEDIATELY;
+        influx->timer = NULL;
     }
 
     mbuf_free(&influx->databufs[0]);
