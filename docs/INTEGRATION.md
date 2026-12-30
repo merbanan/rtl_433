@@ -180,6 +180,17 @@ InfluxDB also comes with MQTT integration through Telegraf,
 see [MQTT Monitoring](https://www.influxdata.com/integration/mqtt-monitoring/)
 and [MQTT Consumer Input Plugin](https://github.com/influxdata/telegraf/tree/master/plugins/inputs/mqtt_consumer).
 
+### Apache IoTDB
+
+The community-maintained
+[rtl-433-iotdb-connector](https://github.com/iotdb-ecosystem/rtl-433-iotdb-connector)
+relay receives the JSON output of rtl_433 and stores it in
+[Apache IoTDB](https://iotdb.apache.org/) 2.x. It uses the
+[Python native API](https://iotdb.apache.org/UserGuide/latest-Table/API/Programming-Python-Native-API_apache.html)
+to write one table per device model in the Table model, with the `id`, `channel`
+and `subtype` tags. See the repository README for requirements, usage and data
+mapping.
+
 ### MySQL
 
 TBD.
