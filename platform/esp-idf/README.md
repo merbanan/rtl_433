@@ -17,6 +17,7 @@ rtl_433_esp_start(5, argv, NULL);
 ```
 
 Start the network first if you use a network output. The options are the same as on the command line.
+rtl_433 starts lwIP itself (`esp_netif_init()`), its threads talk over the loopback interface (`CONFIG_LWIP_NETIF_LOOPBACK`, on by default).
 An error that ends rtl_433 does not restart the chip, use `on_exit` in the config to get the exit code.
 rtl_433 also ends, with code 2, if the input does not start, for example with no dongle after 15 seconds.
 

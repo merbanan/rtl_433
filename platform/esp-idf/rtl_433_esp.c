@@ -16,6 +16,7 @@
 #include <pthread.h>
 
 #include "esp_log.h"
+#include "esp_netif.h"
 #include "esp_pthread.h"
 
 int rtl_433_main(int argc, char **argv); // main() in rtl_433.c
@@ -76,11 +77,18 @@ int rtl_433_esp_start(int argc, char **argv, rtl_433_esp_config_t const *config)
     if (config)
         app.config = *config;
 
-    esp_pthread_cfg_t caller = esp_pthread_get_default_config();
-    esp_pthread_get_cfg(&caller);
-    set_thread_config("rtl_433", app.config.stack_size ? app.config.stack_size : 64 * 1024);
+    // rtl_433 always has a mongoose manager, and that opens lwIP sockets, also with no network output
+    if (esp_netif_init() != ESP_OK)
+        return -1;
+
+    size_t stack_size = app.config.stack_size ? app.config.stack_size : 64 * 1024;
+    esp_pthread_cfg_t caller;
+    if (esp_pthread_get_cfg(&caller) != ESP_OK) // the caller has none, and that call zeroed ours
+        caller = esp_pthread_get_default_config();
+    set_thread_config("rtl_433", stack_size);
     pthread_attr_t attr;
     pthread_attr_init(&attr);
+    pthread_attr_setstacksize(&attr, stack_size); // with an attr ESP-IDF takes the size from it, not from the config
     pthread_attr_setdetachstate(&attr, PTHREAD_CREATE_DETACHED);
     pthread_t thread;
     int r       = pthread_create(&thread, &attr, main_thread, NULL);

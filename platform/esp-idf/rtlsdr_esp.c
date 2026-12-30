@@ -309,9 +309,22 @@ static void check(char const *what, esp_err_t err)
         ESP_LOGW(TAG, "setting the %s failed: %s", what, esp_rtl_sdr_err_to_name(err));
 }
 
+/// The tuner does not have the frequency in @p want: go on at the one in @p have, as librtlsdr does.
+/// Ending the stream would restart it at this frequency for ever, rtl_433 only hops on when it gets samples.
+static void keep_frequency(rtlsdr_dev_t *dev, settings_t const *have, settings_t *want)
+{
+    ESP_LOGE(TAG, "this tuner can not tune to %u Hz, staying at %u Hz", (unsigned)want->freq, (unsigned)have->freq);
+    pthread_mutex_lock(&dev->lock);
+    if (dev->want.freq == want->freq)
+        dev->want.freq = have->freq; // so that nothing tries it again
+    pthread_mutex_unlock(&dev->lock);
+    want->freq = have->freq;
+}
+
 /// Bring the stream from the settings in @p have to @p want, @p have is NULL if there is no stream yet.
+/// A frequency that the tuner does not have is taken back, in @p want and in @p dev.
 /// @return 1 if the samples in the driver's buffer are outdated, 0 if not, -1 if the stream failed
-static int stream_apply(settings_t const *have, settings_t const *want)
+static int stream_apply(rtlsdr_dev_t *dev, settings_t const *have, settings_t *want)
 {
     int restart = !have || have->rate != want->rate;
     int retune  = 0;
@@ -331,6 +344,10 @@ static int stream_apply(settings_t const *have, settings_t const *want)
             esp_rtl_sdr_reset(driver);
             err = esp_rtl_sdr_start_hz(driver, want->freq, want->rate);
         }
+        if (err == ESP_RTL_SDR_ERR_BAD_FREQ && have && have->freq != want->freq) {
+            keep_frequency(dev, have, want);
+            err = esp_rtl_sdr_start_hz(driver, want->freq, want->rate);
+        }
         if (err != ESP_OK) {
             unsigned wait_s  = start_failures < 5 ? 1u << start_failures : 30;
             start_not_before = xTaskGetTickCount() + pdMS_TO_TICKS(wait_s * 1000);
@@ -343,12 +360,17 @@ static int stream_apply(settings_t const *have, settings_t const *want)
     }
     else if (have->freq != want->freq) {
         esp_err_t err = esp_rtl_sdr_set_center_freq(driver, want->freq);
-        if (err != ESP_OK) {
+        if (err == ESP_RTL_SDR_ERR_BAD_FREQ) {
+            keep_frequency(dev, have, want);
+        }
+        else if (err != ESP_OK) {
             // The driver is still on the old frequency, and sdr.c labels the blocks with the new one
             ESP_LOGE(TAG, "tuning to %u Hz failed: %s", (unsigned)want->freq, esp_rtl_sdr_err_to_name(err));
             return -1;
         }
-        retune = 1;
+        else {
+            retune = 1;
+        }
     }
 
     // These need a running stream, and start from the driver's defaults
@@ -397,7 +419,7 @@ int rtlsdr_read_async(rtlsdr_dev_t *dev, rtlsdr_read_async_cb_t cb, void *ctx, u
     while (!is_cancelled(dev)) {
         settings_t want = get_settings(dev);
         if (!streaming || memcmp(&want, &have, sizeof(want))) {
-            r = stream_apply(streaming ? &have : NULL, &want);
+            r = stream_apply(dev, streaming ? &have : NULL, &want);
             if (r < 0)
                 break;
             if (r > 0) {
