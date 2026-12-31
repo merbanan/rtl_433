@@ -443,6 +443,7 @@
     DECL(renault_keyfob) \
     DECL(ismartalarm) \
     DECL(m_bus_mode_n) \
+    DECL(stiebel_eltron_ffb) \
     /* Add new decoders here. */
 
 #define DECL(name) extern r_device const name;

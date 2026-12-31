@@ -431,7 +431,7 @@ See [CONTRIBUTING.md](./docs/CONTRIBUTING.md).
     [334]  RfxMeter, RFXPwr
     [335]  Martec MPLCD Ceiling Fan Remote
     [336]  NetAtmo temp/hum and wind sensors
-    [337]  Omni Multisensor
+    [337]  Custom Omni Multisensor
     [338]  Elster/Honeywell R2S/REXU power meter
     [339]  Florabest FB-TH-1 BBQ Thermometer
     [340]  Holman Industries iWeather WS5029 weather station (older PWM, OOK), BIOWIN 270208
@@ -530,6 +530,7 @@ See [CONTRIBUTING.md](./docs/CONTRIBUTING.md).
     [433]  Renault remote key fob
     [434]  iSmartAlarm sensors (-f 907.9M -s 1000k)
     [435]  Wireless M-Bus, Mode N, 4.8kbps (-f 169.47M -s 250k -Y minmax,filter=200)
+    [436]  Stiebel Eltron FFB water heater remote control
 
 * Disabled by default, use -R n or a conf file to enable
 
