@@ -224,3 +224,8 @@ SET(Threads_FOUND TRUE)
 * good luck!
 
 If your system is missing or you find these steps are outdated please PR an update or open an issue.
+
+## ESP-IDF
+
+rtl_433 also builds as an ESP-IDF component, with an RTL-SDR dongle on the USB host port of an ESP32-P4 as input,
+see [platform/esp-idf](../platform/esp-idf/README.md).

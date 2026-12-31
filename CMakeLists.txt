@@ -1,3 +1,9 @@
+# ESP-IDF builds this as a component, see platform/esp-idf
+if(ESP_PLATFORM)
+    include(${CMAKE_CURRENT_LIST_DIR}/platform/esp-idf/component.cmake)
+    return()
+endif()
+
 ########################################################################
 # Project setup
 ########################################################################
