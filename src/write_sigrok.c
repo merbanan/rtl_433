@@ -251,6 +251,7 @@ void open_pulseview(char const *filename)
     pid_t pid = fork();
     if (pid < 0) {
         perror("forking pulseview");
+        free(abspath);
         return;
     }
     else if (pid == 0) {
