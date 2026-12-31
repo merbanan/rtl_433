@@ -169,7 +169,7 @@ void r_init_cfg(r_cfg_t *cfg)
         FATAL_CALLOC("r_init_cfg()");
 
     cfg->demod->level_limit = 0.0f;
-    cfg->demod->min_level = -12.1442f;
+    cfg->demod->min_level = DEFAULT_MIN_LEVEL;
     cfg->demod->min_snr = 9.0f;
     // Pulse detect will only print LOG_NOTICE and lower.
     cfg->demod->detect_verbosity = LOG_WARNING;
@@ -256,6 +256,10 @@ void r_free_cfg(r_cfg_t *cfg)
     cfg->demod->pulse_detect = NULL;
     psk_demod_free(cfg->demod->psk_demod);
     cfg->demod->psk_demod = NULL;
+    signal_filter_free(cfg->demod->signal_filter);
+    cfg->demod->signal_filter = NULL;
+    pulse_detect_free(cfg->demod->filtered_pulse_detect);
+    cfg->demod->filtered_pulse_detect = NULL;
 
     lora_fm_demod_free(cfg->demod->lora_fm_demod);
     cfg->demod->lora_fm_demod = NULL;
@@ -590,6 +594,26 @@ void init_psk_demod(r_cfg_t *cfg)
             print_logf(LOG_WARNING, "Protocol", "No PSK demodulation for \"%s\", too many bit rates", r_dev->name);
         }
     }
+}
+
+void init_signal_filter(r_cfg_t *cfg)
+{
+    struct dm_state *demod = cfg->demod;
+
+    if (demod->no_retry || demod->signal_filter) {
+        return;
+    }
+    demod->signal_filter = signal_filter_create();
+    if (!demod->signal_filter) {
+        FATAL_CALLOC("init_signal_filter()");
+    }
+    demod->filtered_pulse_detect = pulse_detect_create();
+    if (!demod->filtered_pulse_detect) {
+        FATAL_CALLOC("init_signal_filter()");
+    }
+    // the noise is known, only a manual level is a limit
+    demod->filtered_min_level = demod->min_level != DEFAULT_MIN_LEVEL ? (int)DB_TO_MAG(demod->min_level) : 1;
+    pulse_detect_set_levels(demod->filtered_pulse_detect, 1, demod->level_limit, demod->min_level, demod->min_snr, demod->detect_verbosity);
 }
 
 int run_psk_demods(list_t *r_devs, pulse_data_t *pulse_data)

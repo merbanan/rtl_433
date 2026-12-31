@@ -21,6 +21,13 @@ if(UNIX)
 endif()
 add_test(psk-demod-test psk-demod-test)
 
+add_executable(signal-filter-test signal-filter-test.c)
+target_link_libraries(signal-filter-test r_433)
+if(UNIX)
+    target_link_libraries(signal-filter-test m)
+endif()
+add_test(signal-filter-test signal-filter-test)
+
 # Sends valid, changed, and random messages to all decoders.
 # Memory errors and undefined behavior are found with a Debug build.
 add_executable(decoder-fuzz-test decoder-fuzz-test.c)

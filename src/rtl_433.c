@@ -142,6 +142,7 @@ static void usage(int exit_code)
             "  [-Y autolevel] Set minlevel automatically based on average estimated noise (default: off).\n"
             "  [-Y squelch] Skip frames below estimated noise level to reduce cpu load (default: off).\n"
             "  [-Y ampest | magest] Choose amplitude or magnitude level estimator.\n"
+            "  [-Y noretry] Don't filter signals that did not decode and try again, to reduce cpu load (default: off).\n"
             "  [-Y filter=<value>] Manual FM low-pass filter cutoff to separate simultaneous transmissions: us (1-9999, e.g. 20), Hz (10000+), or ratio of sample rate (0.0-1.0).\n",
             DEFAULT_FREQUENCY, DEFAULT_HOP_TIME, DEFAULT_SAMPLE_RATE);
     term_help_fprintf(exit_code ? stderr : stdout,
@@ -1010,6 +1011,9 @@ static void parse_conf_option(r_cfg_t *cfg, int opt, char *arg)
             else if (kwargs_match(p, "minsnr", &val)) {
                 cfg->demod->min_snr = arg_float(val, "-Y minsnr: ");
             }
+            else if (kwargs_match(p, "noretry", &val)) {
+                cfg->demod->no_retry = atoiv(val, 1);
+            }
             else if (kwargs_match(p, "filter", &val)) {
                 cfg->demod->fm_low_pass = arg_float(val, "-Y filter: ");
             }
@@ -1582,6 +1586,7 @@ int main(int argc, char **argv) {
     }
 
     init_psk_demod(cfg);
+    init_signal_filter(cfg);
 
     // check if we need FM demod
     for (void **iter = demod->r_devs.elems; iter && *iter; ++iter) {

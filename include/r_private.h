@@ -19,6 +19,27 @@
 #include "lora.h"
 #include "lora_fm.h"
 #include "psk_demod.h"
+#include "signal_filter.h"
+
+/// Minimum detection level in dB if not set with an option.
+#define DEFAULT_MIN_LEVEL -12.1442f
+
+/// Signals to remember as decoded.
+#define DECODED_SIGNALS 16
+
+/// Samples to filter at once.
+#define FILTERED_SAMPLES 4096
+
+/// Pulse detection of a stream of samples.
+typedef struct {
+    pulse_detect_t *pulse_detect;
+    pulse_detect_fsk_t pulse_detect_fsk[FSK_PULSE_DETECTOR_COUNT];
+    pulse_data_t pulse_data;
+    pulse_data_t fsk_pulse_data;
+    pulse_data_t fsk_pulse_data_all[FSK_PULSE_DETECTOR_COUNT];
+    unsigned fsk_ready;
+    int fsk_rejected;
+} detect_state_t;
 
 struct dm_state {
     float auto_level;
@@ -56,6 +77,17 @@ struct dm_state {
     unsigned fm_start; ///< first FM sample of the buffer that is demodulated
     psk_demod_t *psk_demod; // only allocated if there are PSK decoders
     pulse_data_t psk_pulse_data;
+    signal_filter_t *signal_filter; ///< filters signals that did not decode, NULL if disabled
+    int no_retry;                   ///< don't filter and try again
+    int is_filtered;                ///< a filtered signal is processed
+    int filtered_min_level;         ///< minimum magnitude of filtered signals
+    pulse_detect_t *filtered_pulse_detect;
+    int16_t filtered_am[FILTERED_SAMPLES];
+    int16_t filtered_fm[FILTERED_SAMPLES];
+    detect_state_t detect_state;                 ///< pulse detection to continue after a filtered signal
+    uint64_t decoded_start[DECODED_SIGNALS];     ///< positions of the last decoded signals
+    uint64_t decoded_end[DECODED_SIGNALS];
+    unsigned decoded_count;
     samp_grab_t *samp_grab;
     am_analyze_t *am_analyze;
     int analyze_pulses;

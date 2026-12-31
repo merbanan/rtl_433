@@ -52,6 +52,9 @@ int run_ook_demods(struct list *r_devs, struct pulse_data *pulse_data);
 /// Enable the PSK demodulation if there are PSK decoders.
 void init_psk_demod(struct r_cfg *cfg);
 
+/// Enable the second decode attempt with filtered signals.
+void init_signal_filter(struct r_cfg *cfg);
+
 int run_psk_demods(struct list *r_devs, struct pulse_data *pulse_data);
 
 int run_fsk_demods(struct list *r_devs, struct pulse_data *fsk_pulse_data);
