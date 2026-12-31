@@ -256,7 +256,7 @@ void am_analyze_classify(am_analyze_t *aa)
             //             fprintf(stderr, "Fixing a[0] = %d\n", min);
         }
         if (a[2] > max) {
-            a[0] = max;
+            a[2] = max;
             //             fprintf(stderr, "Fixing a[2] = %d\n", max);
         }
         //         if (a[1] == 0) {
