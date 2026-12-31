@@ -14,6 +14,13 @@ if(UNIX)
 endif()
 add_test(pulse-detect-test pulse-detect-test)
 
+add_executable(pulse-data-test pulse-data-test.c)
+target_link_libraries(pulse-data-test r_433)
+if(UNIX)
+    target_link_libraries(pulse-data-test m)
+endif()
+add_test(pulse-data-test pulse-data-test)
+
 add_executable(psk-demod-test psk-demod-test.c)
 target_link_libraries(psk-demod-test r_433)
 if(UNIX)

@@ -182,9 +182,11 @@ void pulse_data_load(FILE *file, struct timeval *now, pulse_data_t *data, uint32
         // parse two ints.
         char const *p = s;
         char *endptr;
-        long mark  = strtol(p, &endptr, 10);
-        p          = endptr + 1;
-        long space = strtol(p, &endptr, 10);
+        long mark = strtol(p, &endptr, 10);
+        if (endptr == p) {
+            continue;
+        }
+        long space = *endptr ? strtol(endptr + 1, NULL, 10) : 0;
         // fprintf(stderr, "read: mark %ld space %ld\n", mark, space);
         if (mark < 0 || space < 0) {
             print_logf(LOG_WARNING, __func__, "skipping invalid mark %ld space %ld line", mark, space);
