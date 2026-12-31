@@ -672,6 +672,10 @@ static void parse_conf_option(r_cfg_t *cfg, int opt, char *arg)
         if (!strncasecmp(arg, "sigmf", 5)) {
             grab_fileformat = 1;
             arg = arg_param(arg);
+            if (!arg) {
+                fprintf(stderr, "Missing signal grabber mode for sigmf (e.g. -S sigmf:all)\n");
+                usage(1);
+            }
         }
         if (strcasecmp(arg, "all") == 0) {
             cfg->grab_mode = 1;
@@ -1832,6 +1836,9 @@ int main(int argc, char **argv) {
                 // ignore
             } else {
                 print_logf(LOG_ERROR, "Input", "Input format invalid \"%s\"", file_info_string(&demod->load_info));
+                if (in_file != stdin) {
+                    fclose(in_file);
+                }
                 break;
             }
             if (cfg->verbosity >= LOG_NOTICE) {
