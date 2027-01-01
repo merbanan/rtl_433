@@ -115,7 +115,8 @@ static int emontx_callback(r_device *decoder, bitbuffer_t *bitbuffer)
         /* clang-format off */
         data = data_new();
         data_str(data, "model",        "",             NULL,         "emonTx-Energy");
-        data_int(data, "node",         "",             "%02x",       pkt.p.node & 0x1f);
+        data_int(data, "id",           "",             "%02x",       pkt.p.node & 0x1f);
+        data_int(data, "node",         "",             "%02x",       pkt.p.node & 0x1f); // deprecated, use "id"
         data_int(data, "ct1",          "",             "%d",         (int16_t)words[0]);
         data_int(data, "ct2",          "",             "%d",         (int16_t)words[1]);
         data_int(data, "ct3",          "",             "%d",         (int16_t)words[2]);
@@ -151,6 +152,7 @@ static int emontx_callback(r_device *decoder, bitbuffer_t *bitbuffer)
 
 static char const *const output_fields[] = {
         "model",
+        "id",
         "node",
         "ct1",
         "ct2",

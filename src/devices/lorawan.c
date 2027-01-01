@@ -54,6 +54,7 @@ static int lorawan_decode(r_device *decoder, bitbuffer_t *bitbuffer)
         char dev_eui[17];
         lorawan_format_reverse(join_eui, frame.join_eui, 8);
         lorawan_format_reverse(dev_eui, frame.dev_eui, 8);
+        data = data_str(data, "id", "", NULL, dev_eui);
         data = data_str(data, "join_eui", "JoinEUI", NULL, join_eui);
         data = data_str(data, "dev_eui", "DevEUI", NULL, dev_eui);
         data = data_int(data, "dev_nonce", "DevNonce", NULL, frame.dev_nonce);
@@ -69,6 +70,7 @@ static int lorawan_decode(r_device *decoder, bitbuffer_t *bitbuffer)
             lorawan_format_reverse(join_nonce, &frame.join_accept[0], 3);
             lorawan_format_reverse(net_id, &frame.join_accept[3], 3);
             lorawan_format_reverse(dev_addr, &frame.join_accept[6], 4);
+            data = data_str(data, "id", "", NULL, dev_addr);
             data = data_str(data, "join_nonce", "JoinNonce", NULL, join_nonce);
             data = data_str(data, "net_id", "NetID", NULL, net_id);
             data = data_str(data, "dev_addr", "DevAddr", NULL, dev_addr);
@@ -84,6 +86,7 @@ static int lorawan_decode(r_device *decoder, bitbuffer_t *bitbuffer)
         char counter[11];
         lorawan_format_reverse(dev_addr, &b[1], 4);
         snprintf(counter, sizeof(counter), "%u", frame.fcnt);
+        data = data_str(data, "id", "", NULL, dev_addr);
         data = data_str(data, "dev_addr", "DevAddr", NULL, dev_addr);
         data = data_int(data, "fctrl", "FCtrl", "0x%02x", frame.fctrl);
         data = data_int(data, "fcnt", "FCnt", NULL, b[6] | b[7] << 8);
@@ -162,6 +165,7 @@ static char const *const output_fields[] = {
         "model",
         "message_type",
         "major",
+        "id",
         "join_eui",
         "dev_eui",
         "dev_nonce",

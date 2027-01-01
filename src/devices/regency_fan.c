@@ -171,7 +171,8 @@ static int regency_fan_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     /* clang-format off */
     data_t *data = data_new();
     data_str(data, "model",            "",     NULL,         "Regency-Remote");
-    data_int(data, "channel",          "",     NULL,         channel);
+    data_int(data, "id",               "",     NULL,         channel);
+    data_int(data, "channel",          "",     NULL,         channel); // deprecated, use "id"
     data_str(data, "command",          "",     NULL,         command_names[command]);
     data_str(data, "value",            "",     NULL,         value_string);
     data_str(data, "mic",              "",     NULL,         "CHECKSUM");
@@ -183,6 +184,7 @@ static int regency_fan_decode(r_device *decoder, bitbuffer_t *bitbuffer)
 
 static char const *const output_fields[] = {
         "model",
+        "id",
         "type",
         "channel",
         "command",
