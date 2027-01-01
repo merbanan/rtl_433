@@ -218,7 +218,9 @@ int term_get_columns(void *ctx)
 #else
     FILE *fp = (FILE *)ctx;
     struct winsize w;
-    ioctl(fileno(fp), TIOCGWINSZ, &w);
+    if (ioctl(fileno(fp), TIOCGWINSZ, &w) < 0) {
+        return 80; // Not a terminal
+    }
     return w.ws_col;
 #endif
 }
