@@ -164,135 +164,51 @@ alloc_error:
 #pragma GCC diagnostic ignored "-Wunknown-warning-option"
 #pragma GCC diagnostic ignored "-Wanalyzer-malloc-leak"
 
-static data_t *vdata_make(data_t *first, const char *key, const char *pretty_key, va_list ap)
+static data_t *data_append(data_t *first, const char *key, const char *pretty_key, char const *format, data_type_t type, data_value_t value)
 {
-    data_type_t type;
-    data_t *prev = first;
-    while (prev && prev->next)
-        prev = prev->next;
-    char *format = NULL;
-    int skip = 0; // skip the data item if this is set
-    type = va_arg(ap, data_type_t);
-    do {
-        data_t *current;
-        data_value_t value = {0};
-        // store explicit release function, CSA checker gets confused without this
-        value_release_fn value_release = NULL; // appease CSA checker
-
-        switch (type) {
-        case DATA_COND:
-            skip |= !va_arg(ap, int);
-            type = va_arg(ap, data_type_t);
-            continue;
-        case DATA_FORMAT:
-            if (format) {
-                fprintf(stderr, "vdata_make() format type used twice\n");
-                goto alloc_error;
-            }
-            format = va_arg(ap, char *);
-            if (format) {
-                format = strdup(format);
-                if (!format) {
-                    WARN_STRDUP("vdata_make()");
-                    goto alloc_error;
-                }
-            }
-            type = va_arg(ap, data_type_t);
-            continue;
-        case DATA_COUNT:
-            assert(0);
-            break;
-        case DATA_DATA:
-            value_release = (value_release_fn)data_free; // appease CSA checker
-            value.v_ptr = va_arg(ap, data_t *);
-            break;
-        case DATA_INT:
-            value.v_int = va_arg(ap, int);
-            break;
-        case DATA_DOUBLE:
-            value.v_dbl = va_arg(ap, double);
-            break;
-        case DATA_STRING:
-            value_release = (value_release_fn)free; // appease CSA checker
-            value.v_ptr = strdup(va_arg(ap, char const *));
-            if (!value.v_ptr)
-                WARN_STRDUP("vdata_make()");
-            break;
-        case DATA_ARRAY:
-            value_release = (value_release_fn)data_array_free; // appease CSA checker
-            value.v_ptr = va_arg(ap, data_array_t *);
-            break;
-        default:
-            fprintf(stderr, "vdata_make() bad data type (%d)\n", type);
-            goto alloc_error;
+    data_t *current = calloc(1, sizeof(*current));
+    if (!current) {
+        WARN_CALLOC("data_append_str_move()");
+        if (dmt[type].value_release) {
+            dmt[type].value_release(value.v_ptr);
         }
+        return first;
+    }
+    current->type  = type;
+    current->value = value;
 
-        if (skip) {
-            if (value_release) // could use dmt[type].value_release
-                value_release(value.v_ptr);
-            free(format);
-            format = NULL;
-            skip = 0;
-        }
-        else {
-            current = calloc(1, sizeof(*current));
-            if (!current) {
-                WARN_CALLOC("vdata_make()");
-                if (value_release) // could use dmt[type].value_release
-                    value_release(value.v_ptr);
-                goto alloc_error;
-            }
-            current->type   = type;
-            current->format = format;
-            format          = NULL; // consumed
-            current->value  = value;
-            current->next   = NULL;
-
-            if (prev)
-                prev->next = current;
-            prev = current;
-            if (!first)
-                first = current;
-
-            current->key = strdup(key);
-            if (!current->key) {
-                WARN_STRDUP("vdata_make()");
-                goto alloc_error;
-            }
-            current->pretty_key = strdup(pretty_key ? pretty_key : key);
-            if (!current->pretty_key) {
-                WARN_STRDUP("vdata_make()");
-                goto alloc_error;
-            }
-        }
-
-        // next args
-        key = va_arg(ap, const char *);
-        if (key) {
-            pretty_key = va_arg(ap, const char *);
-            type = va_arg(ap, data_type_t);
-        }
-    } while (key);
+    current->key = strdup(key);
+    if (!current->key) {
+        WARN_STRDUP("data_append_str_move()");
+        data_free(current);
+        return first;
+    }
+    current->pretty_key = strdup(pretty_key ? pretty_key : key);
+    if (!current->pretty_key) {
+        WARN_STRDUP("data_append_str_move()");
+        data_free(current);
+        return first;
+    }
     if (format) {
-        fprintf(stderr, "vdata_make() format type without data\n");
-        goto alloc_error;
+        current->format = strdup(format);
+        if (!current->format) {
+            WARN_STRDUP("data_append_str_move()");
+            data_free(current);
+            return first;
+        }
     }
 
+    data_t *prev = first;
+    while (prev && prev->next) {
+        prev = prev->next;
+    }
+    if (prev) {
+        prev->next = current;
+    }
+    if (!first) {
+        first = current;
+    }
     return first;
-
-alloc_error:
-    free(format); // if not consumed
-    data_free(first);
-    return NULL;
-}
-
-static data_t *data_append(data_t *first, const char *key, const char *pretty_key, ...)
-{
-    va_list ap;
-    va_start(ap, pretty_key);
-    data_t *result = vdata_make(first, key, pretty_key, ap);
-    va_end(ap);
-    return result;
 }
 
 R_API data_t *data_prepend(data_t *tail, data_t *head)
@@ -323,23 +239,31 @@ R_API data_t *data_new(void)
 // Wrappers for now, should be refactored.
 R_API data_t *data_int(data_t *first, char const *key, char const *pretty_key, char const *format, int val)
 {
-    return data_append(first, key, pretty_key, DATA_FORMAT, format, DATA_INT, val, NULL);
+    return data_append(first, key, pretty_key, format, DATA_INT, (data_value_t){.v_int = val});
 }
 R_API data_t *data_dbl(data_t *first, char const *key, char const *pretty_key, char const *format, double val)
 {
-    return data_append(first, key, pretty_key, DATA_FORMAT, format, DATA_DOUBLE, val, NULL);
+    return data_append(first, key, pretty_key, format, DATA_DOUBLE, (data_value_t){.v_dbl = val});
 }
 R_API data_t *data_str(data_t *first, char const *key, char const *pretty_key, char const *format, char const *val)
 {
-    return data_append(first, key, pretty_key, DATA_FORMAT, format, DATA_STRING, val, NULL);
+    char *valdup = strdup(val);
+    if (!valdup) {
+        WARN_STRDUP("data_str()");
+        return first;
+    }
+#ifdef __clang_analyzer__
+    free(valdup); // appease CSA checker
+#endif
+    return data_append(first, key, pretty_key, format, DATA_STRING, (data_value_t){.v_ptr = valdup});
 }
 R_API data_t *data_ary(data_t *first, char const *key, char const *pretty_key, char const *format, data_array_t *val)
 {
-    return data_append(first, key, pretty_key, DATA_FORMAT, format, DATA_ARRAY, val, NULL);
+    return data_append(first, key, pretty_key, format, DATA_ARRAY, (data_value_t){.v_ptr = val});
 }
 R_API data_t *data_dat(data_t *first, char const *key, char const *pretty_key, char const *format, data_t *val)
 {
-    return data_append(first, key, pretty_key, DATA_FORMAT, format, DATA_DATA, val, NULL);
+    return data_append(first, key, pretty_key, format, DATA_DATA, (data_value_t){.v_ptr = val});
 }
 R_API data_t *data_hex(data_t *first, char const *key, char const *pretty_key, char const *format, uint8_t const *val, unsigned len)
 {
@@ -362,10 +286,10 @@ R_API data_t *data_hex(data_t *first, char const *key, char const *pretty_key, c
     }
     *p = '\0';
 
-    // TODO: move our buffer instead of using dup and free
-    data_t *data = data_append(first, key, pretty_key, DATA_FORMAT, NULL, DATA_STRING, buf, NULL);
-    free(buf);
-    return data;
+#ifdef __clang_analyzer__
+    free(buf); // appease CSA checker
+#endif
+    return data_append(first, key, pretty_key, NULL, DATA_STRING, (data_value_t){.v_ptr = buf});
 }
 
 R_API void data_array_free(data_array_t *array)
