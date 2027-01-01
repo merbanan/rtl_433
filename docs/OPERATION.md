@@ -521,8 +521,24 @@ See also [RFC 5424 - The Syslog Protocol](https://tools.ietf.org/html/rfc5424#pa
 Use `-F http` to add a HTTP server with a web UI, an API, and streams of the decoded events.
 The web UI is then at http://localhost:8433/
 
-The server listens on all network interfaces and can also change settings like the frequency and gain. There is no password.
-Limit it to the local computer with `-F http://127.0.0.1:8433`
+The server listens on all network interfaces and can also change settings like the frequency and gain.
+Without options anyone who can connect has full access. Limit it to the local computer with `-F http://127.0.0.1:8433`
+
+Use these options to limit the access:
+
+- `read_only`: settings can't be changed
+- `user_token=<token>`: the token is needed for all access, it does not allow changes
+- `admin_token=<token>`: this token is needed to change settings, and also allows reading
+
+E.g. everyone can read, and changes need the token: `-F "http://0.0.0.0:8433,admin_token=<token>"`
+
+Send the token as header `Authorization: Bearer <token>`:
+
+    curl -H "Authorization: Bearer <token>" "http://localhost:8433/cmd?cmd=gain&arg=20"
+
+A browser can't add headers to a WebSocket, there use the parameter `token` like `ws://localhost:8433/ws?token=<token>`.
+The connection is not encrypted, use a proxy with TLS if others can see the network traffic.
+Better set the tokens in a config file, command line arguments can be visible to other users of the computer.
 
 ### NULL output
 

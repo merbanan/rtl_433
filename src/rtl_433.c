@@ -290,8 +290,10 @@ static void help_output(void)
             "\tAdd an output that writes a \"1\" to the path for each event, use with a e.g. a GPIO\n"
             "  [-F rtl_tcp[:[//]bind[:port]] (default: localhost:1234)\n"
             "\tAdd a rtl_tcp pass-through server\n"
-            "  [-F http[:[//]bind[:port]] (default: 0.0.0.0:8433)\n"
-            "\tAdd a HTTP API server, a UI is at e.g. http://localhost:8433/\n");
+            "  [-F http[:[//]bind[:port]][,<options>] (default: 0.0.0.0:8433)\n"
+            "\tAdd a HTTP API server, a UI is at e.g. http://localhost:8433/\n"
+            "\tHTTP options are: read_only[=0|1], user_token=<token>, admin_token=<token>\n"
+            "\tE.g. -F \"http://0.0.0.0:8433,read_only\" allows no changes of the settings\n");
     exit(0);
 }
 
