@@ -159,7 +159,7 @@ static void usage(int exit_code)
             "  [-F log | kv | json | csv | mqtt | influx | syslog | trigger | rtl_tcp | http | null | help] Produce decoded output in given format.\n"
             "       Append output to file with :<filename> (e.g. -F csv:log.csv), defaults to stdout.\n"
             "       Specify host/port for syslog with e.g. -F syslog:127.0.0.1:1514\n"
-            "  [-M time[:<options>] | protocol | level | noise[:<secs>] | stats | bits | help] Add various meta data to each output.\n"
+            "  [-M time[:<options>] | protocol | level | noise[:<secs>] | stats | norepeat[:<secs>] | bits | help] Add various meta data to each output.\n"
             "  [-K FILE | PATH | <tag> | <key>=<tag>] Add an expanded token or fixed tag to every output line.\n"
             "  [-C native | si | customary] Convert units in decoded output (default: native).\n"
             "  [-n <value>] Specify number of samples to take (each sample is an I/Q pair)\n"
@@ -321,7 +321,7 @@ static void help_meta(void)
 {
     term_help_fprintf(stdout,
             "\t\t= Meta information option =\n"
-            "  [-M time[:<options>]|protocol|level|noise[:<secs>]|stats|bits] Add various metadata to every output line.\n"
+            "  [-M time[:<options>]|protocol|level|noise[:<secs>]|stats|norepeat[:<secs>]|bits] Add various metadata to every output line.\n"
             "\tUse \"time\" to add current date and time meta data (preset for live inputs).\n"
             "\tUse \"time:rel\" to add sample position meta data (preset for read-file and stdin).\n"
             "\tUse \"time:unix\" to show the seconds since unix epoch as time meta data. This is always UTC.\n"
@@ -333,6 +333,7 @@ static void help_meta(void)
             "\t\t(this may also be accomplished by invocation with TZ environment variable set).\n"
             "\t\t\"usec\" and \"utc\" can be combined with other options, eg. \"time:iso:utc\" or \"time:unix:usec\".\n"
             "\tUse \"replay[:N]\" to replay file inputs at (N-times) realtime.\n"
+            "\tUse \"norepeat[:<secs>]\" to drop repeats of the same message within this time (default: 2 seconds).\n"
             "\tUse \"protocol\" / \"noprotocol\" to output the decoder protocol number meta data.\n"
             "\tUse \"level\" to add Modulation, Frequency, RSSI, SNR, and Noise meta data.\n"
             "\tUse \"noise[:<secs>]\" to report estimated noise level at intervals (default: 10 seconds).\n"
@@ -783,6 +784,10 @@ static void parse_conf_option(r_cfg_t *cfg, int opt, char *arg)
         }
         else if (!strncasecmp(arg, "noise", 5)) {
             cfg->report_noise = atoiv(arg_param(arg), 10); // atoi_time_default()
+        }
+        else if (!strcasecmp(arg, "norepeat") || !strncasecmp(arg, "norepeat:", 9)) {
+            char const *val = arg_param(arg);
+            cfg->dedup_time = val && *val ? arg_float(val, "-M norepeat: ") : 2.0f;
         }
         else if (!strcasecmp(arg, "bits")) {
             cfg->verbose_bits = 1;

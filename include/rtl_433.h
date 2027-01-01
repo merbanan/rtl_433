@@ -105,6 +105,8 @@ typedef struct r_cfg {
     int report_time_tz;
     int report_time_utc;
     int report_description;
+    float dedup_time; ///< Drop repeated messages within this time in seconds, 0 is off.
+    struct dedup_entry *dedup_cache; ///< The last messages, allocated if used.
     int report_stats;
     int stats_interval;
     volatile sig_atomic_t stats_now; ///< flag to cause stats to be printed, async written by signal handler and push_sdr_flow()
