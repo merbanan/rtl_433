@@ -101,6 +101,14 @@ Please don't open a new github issue for device support or request decoding help
 until you've added test signals and the description to the repository.
 
 The rtl_433_test repository is also used to help test that changes to rtl_433 haven't caused any regressions.
+
+Every push and pull request is checked against the samples of the rtl_433_tests commit in `tests/rtl_433_tests_commit.txt`.
+If a change adds samples or alters the expected output, first get the samples into rtl_433_tests, then update that commit hash.
+To run the same check locally:
+
+    pip install -r rtl_433_tests/requirements.txt
+    rtl_433_tests/bin/run_test.py -I time --first-line -c build/src/rtl_433 -C conf -t rtl_433_tests/tests
+
 To check that a change to the demodulators doesn't alter any output, compare two builds over all captures
 with `tests/compare-demod.py`, e.g.
 `python3 tests/compare-demod.py build-base/src/rtl_433 build/src/rtl_433 rtl_433_tests --modes auto classic minmax`.
