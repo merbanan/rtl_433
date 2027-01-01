@@ -90,9 +90,11 @@ Weather Rain/Wind station : humidity not at same byte position as temp/hum senso
 default empty/null = 0x01 => value = 0
 
 The last two layouts both end their filler sequence at byte 29 == 0x16
-and are only told apart by bytes 14-15: EM3551H always has the fixed
-0x01 0x01 placeholder there (no UV/Lux data in this layout), while the
-LaCrosse WS6262 has real UV/Lux data in those bytes. See
+and are told apart by the subtype bits and bytes 14-15: EM3551H always has
+the fixed 0x01 0x01 placeholder there (no UV/Lux data in this layout), while the
+LaCrosse WS6262 has real UV/Lux data in those bytes. At night (0 lux) the WS6262
+also sends 0x01 0x01, but its subtype bits are 0b11 (temperature in C), where the
+EM3551H has 0b01 (temperature in F). See
 merbanan/rtl_433#3199.
 
 - K: (4 bit) Kind of device, = A if Temp/Hum Sensor or = 0 if Weather Rain/Wind station
@@ -276,7 +278,9 @@ static int emax_decode(r_device *decoder, bitbuffer_t *bitbuffer)
                 decoder_output_data(decoder, data);
                 return 1;
             }
-            if (b[29] == 0x16 && b[14] == 0x01 && b[15] == 0x01) { //without UV/Lux with Wind Gust
+            // A WS6262 (subtype 0b11, temperature in C) also sends 0x01 0x01 in bytes 14-15 when its light
+            // sensor reads 0 lux (at night), so only a non-Celsius subtype can be an EM3551H.
+            if (b[29] == 0x16 && subtype != 0x3 && b[14] == 0x01 && b[15] == 0x01) { //without UV/Lux with Wind Gust
                 float gust_kmh = b[16] / 1.5f;
                 /* clang-format off */
                 data_t *data = data_new();
