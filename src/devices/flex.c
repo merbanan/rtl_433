@@ -148,6 +148,15 @@ static void render_getters(data_t *data, uint8_t *bits, struct flex_params *para
     }
 }
 
+/// Check if a row has the wanted length and repeats.
+static int is_wanted_row(bitbuffer_t *bitbuffer, unsigned row, struct flex_params const *params)
+{
+    unsigned len = bitbuffer->bits_per_row[row];
+    return len >= params->min_bits
+            && (!params->max_bits || len <= params->max_bits)
+            && bitbuffer_count_repeats(bitbuffer, row, 0) >= params->min_repeats;
+}
+
 /**
 Generic flex decoder.
 */
@@ -175,9 +184,15 @@ static int flex_callback(r_device *decoder, bitbuffer_t *bitbuffer)
     if (!match_count)
         return DECODE_ABORT_LENGTH;
 
-    // discard unless min_repeats, min_bits
-    // TODO: check max_repeats, max_bits
-    int r = bitbuffer_find_repeated_row(bitbuffer, params->min_repeats, params->min_bits);
+    // discard unless min_repeats, min_bits, max_bits
+    // TODO: check max_repeats
+    int r = -1;
+    uint8_t wanted[BITBUF_ROWS] = {0}; // needs to be checked before rows are changed
+    for (i = 0; i < bitbuffer->num_rows; i++) {
+        wanted[i] = is_wanted_row(bitbuffer, i, params);
+        if (r < 0 && wanted[i])
+            r = i;
+    }
     if (r < 0)
         return DECODE_ABORT_EARLY;
     // TODO: set match_count to count of repeated rows
@@ -199,12 +214,12 @@ static int flex_callback(r_device *decoder, bitbuffer_t *bitbuffer)
         match_count = 0;
         for (i = 0; i < bitbuffer->num_rows; i++) {
             if (bitbuffer_search(bitbuffer, i, 0, params->match_bits, params->match_len) < bitbuffer->bits_per_row[i]) {
-                if (r < 0)
+                if (r < 0 && wanted[i])
                     r = i;
                 match_count++;
             }
         }
-        if (!match_count)
+        if (r < 0)
             return DECODE_FAIL_SANITY;
     }
 
@@ -215,7 +230,7 @@ static int flex_callback(r_device *decoder, bitbuffer_t *bitbuffer)
         for (i = 0; i < bitbuffer->num_rows; i++) {
             unsigned pos = bitbuffer_search(bitbuffer, i, 0, params->preamble_bits, params->preamble_len);
             if (pos < bitbuffer->bits_per_row[i]) {
-                if (r < 0)
+                if (r < 0 && wanted[i])
                     r = i;
                 match_count++;
                 pos += params->preamble_len;
@@ -227,7 +242,7 @@ static int flex_callback(r_device *decoder, bitbuffer_t *bitbuffer)
                 bitbuffer->bits_per_row[i] = len;
             }
         }
-        if (!match_count)
+        if (r < 0)
             return DECODE_FAIL_SANITY;
     }
 
