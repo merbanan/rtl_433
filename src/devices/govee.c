@@ -200,9 +200,8 @@ static int govee_decode(r_device *decoder, bitbuffer_t *bitbuffer)
 
     // Only valid for event nibble 0xc
     // voltage fit value from 8 different sensor units, observed 2 to 3.1 volts
-    int battery         = event_type == 0xc ? b[3] : 0; // percentage gauge
-    float battery_level = battery * 0.01f;
-    int battery_mv      = 1800 + 12 * battery;
+    int battery_lvl = event_type == 0xc ? b[3] : 0; // percentage gauge
+    int battery_mv  = 1800 + 12 * battery_lvl;
 
     // Strip off the upper nibble
     event &= 0x0FFF;
@@ -248,11 +247,10 @@ static int govee_decode(r_device *decoder, bitbuffer_t *bitbuffer)
         data_str(data, "model",        "",                 NULL,         "Govee-Contact");
     }
     data_int(data, "id",           "",                 NULL,         id);
-    if (battery) {
-        data_dbl(data, "battery_ok",   "Battery level",    NULL,         battery_level);
-    }
-    if (battery) {
-        data_int(data, "battery_mV",   "Battery",          "%d mV",      battery_mv);
+    if (battery_lvl) {
+        data_int(data, "battery_ok",   "Battery",           NULL,         battery_lvl > 20);
+        data_int(data, "battery_pct",  "Battery level",     "%d %%",      battery_lvl); // Note: this might change with #3103
+        data_int(data, "battery_mV",   "Battery",           "%d mV",      battery_mv);
     }
     if (wet >= 0) {
         data_int(data, "detect_wet",   "",                 NULL,         wet);
@@ -381,7 +379,7 @@ static int govee_h5054_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     char const *event_str;
     int wet = -1;
     int leak_num = -1;
-    int battery  = -1;
+    int battery_lvl  = -1;
     switch (event) {
     case 0x0:
         event_str = "Button Press";
@@ -395,7 +393,7 @@ static int govee_h5054_decode(r_device *decoder, bitbuffer_t *bitbuffer)
         break;
     case 0x1:
         event_str = "Battery Report";
-        battery   = event_data;
+        battery_lvl = event_data;
         break;
     case 0x2:
         event_str = "Water Leak";
@@ -407,17 +405,15 @@ static int govee_h5054_decode(r_device *decoder, bitbuffer_t *bitbuffer)
         break;
     }
 
-    float battery_level = battery * 0.01f;
-    int battery_mv      = 1800 + 12 * battery;
+    int battery_mv      = 1800 + 12 * battery_lvl;
 
     /* clang-format off */
     data_t *data = data_new();
     data_str(data, "model",        "",                 NULL,         "Govee-Water");
     data_int(data, "id",           "",                 NULL,         id);
-    if (battery >= 0) {
-        data_dbl(data, "battery_ok",   "Battery level",    NULL,         battery_level);
-    }
-    if (battery >= 0) {
+    if (battery_lvl >= 0) {
+        data_int(data, "battery_ok",   "Battery",          NULL,         battery_lvl > 20);
+        data_int(data, "battery_pct",  "Battery level",    "%d %%",      battery_lvl); // Note: this might change with #3103
         data_int(data, "battery_mV",   "Battery",          "%d mV",      battery_mv);
     }
     data_str(data, "event",        "",                 NULL,         event_str);

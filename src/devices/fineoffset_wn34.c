@@ -106,7 +106,7 @@ static int fineoffset_wn34_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     else
         battery_bars = 1;
 
-    float battery_ok  = (battery_bars - 1) * 0.25f;
+    int battery_lvl  = (battery_bars - 1) * 25;
 
     /* clang-format off */
     data = data_new();
@@ -120,7 +120,8 @@ static int fineoffset_wn34_decode(r_device *decoder, bitbuffer_t *bitbuffer)
         data_str(data, "model",         "",                NULL,         "Fineoffset-WN34D");
     }
     data_int(data, "id",            "ID",              "%x",         id);
-    data_dbl(data, "battery_ok",    "Battery level",   "%.1f",       battery_ok);
+    data_int(data, "battery_ok",    "Battery",         NULL,         battery_lvl > 20);
+    data_int(data, "battery_pct",   "Battery level",   "%d %%",      battery_lvl); // Note: this might change with #3103
     data_int(data, "battery_mV",    "Battery Voltage", "%d mV",      battery_mv);
     data_dbl(data, "temperature_C", "Temperature",     "%.1f C",     temperature);
     data_str(data, "mic",           "Integrity",       NULL,         "CRC");

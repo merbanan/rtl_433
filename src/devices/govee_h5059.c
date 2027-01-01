@@ -278,7 +278,7 @@ static int govee_h5059_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     int leak_bottom = enc_len > GOVEE_H5059_LEAK_BOTTOM_OFFSET ? dec[GOVEE_H5059_LEAK_BOTTOM_OFFSET] : -1;
     int leak_alarm  = enc_len > GOVEE_H5059_LEAK_ALARM_OFFSET ? dec[GOVEE_H5059_LEAK_ALARM_OFFSET] : -1;
     int leak_status = GOVEE_H5059_LEAK_UNKNOWN;
-    int battery_pct = -1;
+    int battery_lvl = -1;
     int is_h5830    = 0;
 
     char const *event;
@@ -288,7 +288,7 @@ static int govee_h5059_decode(r_device *decoder, bitbuffer_t *bitbuffer)
             is_h5830 = 1;
         }
         if (dec[GOVEE_H5059_BATTERY_OFFSET] <= 100) {
-            battery_pct = dec[GOVEE_H5059_BATTERY_OFFSET];
+            battery_lvl = dec[GOVEE_H5059_BATTERY_OFFSET];
         }
         if (subtype == GOVEE_H5059_SUBTYPE_POWER_ON) {
             event = "Power On";
@@ -336,15 +336,11 @@ static int govee_h5059_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     }
     if (leak_status == GOVEE_H5059_LEAK_WET) {
         data_int(data, "leak_top",     "",                 NULL,         leak_top == GOVEE_H5059_LEAK_FLAG_ACTIVE);
-    }
-    if (leak_status == GOVEE_H5059_LEAK_WET) {
         data_int(data, "leak_bottom",  "",                 NULL,         leak_bottom == GOVEE_H5059_LEAK_FLAG_ACTIVE);
     }
-    if (battery_pct >= 0) {
-        data_dbl(data, "battery_ok",   "Battery level",    NULL,         battery_pct * 0.01);
-    }
-    if (battery_pct >= 0) {
-        data_int(data, "battery_pct",  "Battery level",    "%d %%",      battery_pct);
+    if (battery_lvl >= 0) {
+        data_int(data, "battery_ok",   "Battery",          NULL,         battery_lvl > 20);
+        data_int(data, "battery_pct",  "Battery level",    "%d %%",      battery_lvl); // Note: this might change with #3103
     }
     data_str(data, "mic",          "Integrity",        NULL,         "CRC");
     /* clang-format on */

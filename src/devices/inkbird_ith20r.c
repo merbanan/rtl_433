@@ -102,7 +102,7 @@ static int inkbird_ith20r_callback(r_device *decoder, bitbuffer_t *bitbuffer)
     uint32_t subtype = ((uint32_t)msg[3] << 24 | msg[2] << 16 | msg[1] << 8 | msg[0]);
     int sensor_num = msg[4];
     uint16_t word56 = (msg[6] << 8 | msg[5]);
-    float battery_ok = msg[7] * 0.01f;
+    int battery_lvl = msg[7];
     uint16_t sensor_id = (msg[9] << 8 | msg[8]);
     float temperature = ((int16_t)(msg[11] << 8 | msg[10])) * 0.1f;
     float temperature_ext = ((int16_t)(msg[13] << 8 | msg[12])) * 0.1f;
@@ -115,7 +115,8 @@ static int inkbird_ith20r_callback(r_device *decoder, bitbuffer_t *bitbuffer)
     data = data_new();
     data_str(data, "model",            "",             NULL,         "Inkbird-ITH20R");
     data_int(data, "id",               "",             NULL,         sensor_id);
-    data_dbl(data, "battery_ok",       "Battery level",    NULL,         battery_ok);
+    data_int(data, "battery_ok",       "Battery",      NULL,         battery_lvl > 20);
+    data_int(data, "battery_pct",      "Battery level", "%d %%",     battery_lvl); // Note: this might change with #3103
     data_int(data, "sensor_num",       "",             NULL,         sensor_num);
     data_dbl(data, "temperature_C",    "Temperature",  "%.1f C",     temperature);
     data_dbl(data, "temperature_2_C",  "Temperature2", "%.1f C",     temperature_ext);

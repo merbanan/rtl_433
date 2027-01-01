@@ -98,7 +98,7 @@ static int tpms_ave_decode(r_device *decoder, bitbuffer_t *bitbuffer, unsigned r
     data_dbl(data, "pressure_kPa",     "Pressure",      "%.1f kPa",   pressure);
     data_dbl(data, "temperature_C",    "Temperature",   "%.0f C",     (double)temperature - 50.0);
     data_int(data, "battery_ok",       "Battery",       NULL,         battery_raw != 7); // Value 7 means "Low"
-    data_int(data, "battery_pct",      "Battery level", NULL,         battery_pct); // Note: this might change with #3103
+    data_int(data, "battery_pct",      "Battery level", "%d %%",      battery_pct); // Note: this might change with #3103
     data_int(data, "flags",            "Flags",         "0x%x",       flags);
     data_str(data, "mic",              "Integrity",     NULL,         "CRC");
     /* clang-format on */

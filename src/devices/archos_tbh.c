@@ -177,13 +177,14 @@ static int archos_tbh_decode(r_device *decoder, bitbuffer_t *bitbuffer)
     }
     else if (type == 3) {
         // bat level, 0-100%
-        int batt_level = payload[5];
+        int battery_lvl = payload[5];
 
         /* clang-format off */
         data = data_new();
         data_str(data, "model",        "",                 NULL,         "Archos-TBH");
         data_int(data, "id",           "Station ID",       "%08X",       id);
-        data_dbl(data, "battery_ok",   "Battery level",    "%0.2f",      batt_level * 0.01);
+        data_int(data, "battery_ok",   "Battery",          NULL,         battery_lvl > 20);
+        data_int(data, "battery_pct",  "Battery level",    "%d %%",      battery_lvl); // Note: this might change with #3103
         data_str(data, "mic",          "Integrity",        NULL,         "CRC");
         /* clang-format on */
         decoder_output_data(decoder, data);
@@ -196,7 +197,7 @@ static int archos_tbh_decode(r_device *decoder, bitbuffer_t *bitbuffer)
         data = data_new();
         data_str(data, "model",        "",                 NULL,         "Archos-TBH");
         data_int(data, "id",           "Station ID",       "%08X",       id);
-        data_int(data, "battery_ok",   "Battery level",    NULL,         0); // fixed
+        data_int(data, "battery_ok",   "Battery",          NULL,         0); // fixed
         data_str(data, "mic",          "Integrity",        NULL,         "CRC");
         /* clang-format on */
         decoder_output_data(decoder, data);

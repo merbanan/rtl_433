@@ -171,7 +171,7 @@ static int holman_ws5029pcm_decode(r_device *decoder, bitbuffer_t *bitbuffer)
         data_dbl(data, "uvi",              "UV Index",         "%.0f",       (double)uv_index);
         data_int(data, "light_lux",        "Lux",              "%u",         light_lux);
         data_int(data, "counter",          "Counter",          "%u",         counter);
-        data_int(data, "battery_ok",       "battery",          "%u",         !battery_low);
+        data_int(data, "battery_ok",       "Battery",          NULL,         !battery_low);
         data_str(data, "mic",              "Integrity",        NULL,         "CHECKSUM");
         /* clang-format on */
 
